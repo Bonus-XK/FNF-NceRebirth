@@ -13,7 +13,7 @@ import flixel.group.FlxGroup;
 import flixel.input.gamepad.FlxGamepad;
 import flixel.math.FlxPoint;
 import flixel.math.FlxRect;
-import flixel.system.FlxSound;
+import flixel.sound.FlxSound;
 import flixel.system.ui.FlxSoundTray;
 import flixel.text.FlxText;
 import flixel.tweens.FlxEase;
@@ -29,6 +29,7 @@ import core.Conductor;
 import core.Highscore;
 import net.NGio;
 import core.PlayerSettings;
+import APIStuff;
 
 using StringTools;
 

@@ -4,13 +4,14 @@ import flixel.FlxG;
 import flixel.util.FlxSignal;
 import flixel.util.FlxTimer;
 import io.newgrounds.NG;
+import io.newgrounds.Call.CallError;
+import io.newgrounds.NGLite.LoginFail;
 import io.newgrounds.components.ScoreBoardComponent.Period;
 import io.newgrounds.objects.Medal;
 import io.newgrounds.objects.Score;
 import io.newgrounds.objects.ScoreBoard;
-import io.newgrounds.objects.events.Response;
-import io.newgrounds.objects.events.Result.GetCurrentVersionResult;
-import io.newgrounds.objects.events.Result.GetVersionResult;
+import io.newgrounds.objects.events.Outcome;
+import io.newgrounds.objects.events.Result.GetCurrentVersionData;
 import lime.app.Application;
 import openfl.display.Stage;
 
@@ -44,12 +45,19 @@ class NGio
 
 			new FlxTimer().start(2, function(tmr:FlxTimer)
 			{
-				var call = NG.core.calls.app.getCurrentVersion(GAME_VER).addDataHandler(function(response:Response<GetCurrentVersionResult>)
+				// Newgrounds 2.x uses outcome handlers instead of data handlers.
+				var call = NG.core.calls.app.getCurrentVersion(GAME_VER).addOutcomeHandler(function(outcome)
 				{
-					GAME_VER = response.result.data.currentVersion;
-					GAME_VER_NUMS = GAME_VER.split(" ")[0].trim();
-					trace('CURRENT NG VERSION: ' + GAME_VER);
-					gotOnlineVer = true;
+					switch (outcome)
+					{
+						case SUCCESS(data):
+							GAME_VER = data.currentVersion;
+							GAME_VER_NUMS = GAME_VER.split(" ")[0].trim();
+							trace('CURRENT NG VERSION: ' + GAME_VER);
+							gotOnlineVer = true;
+						case FAIL(_):
+							trace('Could not fetch Newgrounds version');
+					}
 				});
 
 				call.send();
@@ -75,7 +83,8 @@ class NGio
 			 * and we should login shortly. lets wait for that to happen
 			 */
 			trace("attempting login");
-			NG.core.onLogin.add(onNGLogin);
+			// Newgrounds 2.x Dispatcher callbacks take no arguments.
+			NG.core.onLogin.add(function() onNGLogin());
 		}
 		else
 		{
@@ -86,7 +95,7 @@ class NGio
 		}
 	}
 
-	function onNGLogin():Void
+	function onNGLogin(?outcome:Outcome<LoginFail>):Void
 	{
 		trace('logged in! user:${NG.core.user.name}');
 		isLoggedIn = true;
@@ -95,14 +104,14 @@ class NGio
 		// Load medals then call onNGMedalFetch()
 		NG.core.requestMedals(onNGMedalFetch);
 
-		// Load Scoreboards hten call onNGBoardsFetch()
+		// Load Scoreboards then call onNGBoardsFetch()
 		NG.core.requestScoreBoards(onNGBoardsFetch);
 
 		ngDataLoaded.dispatch();
 	}
 
 	// --- MEDALS
-	function onNGMedalFetch():Void
+	function onNGMedalFetch(?outcome:Outcome<CallError>):Void
 	{
 		/*
 			// Reading medal info
@@ -120,7 +129,7 @@ class NGio
 	}
 
 	// --- SCOREBOARDS
-	function onNGBoardsFetch():Void
+	function onNGBoardsFetch(?outcome:Outcome<CallError>):Void
 	{
 		/*
 			// Reading medal info

@@ -1,3 +1,13 @@
+# Build outputs
 export/
+dist/bin/
+dist/*.tar.gz
+
+# Local toolchain binaries & haxelib packages (reproducible via tools/bootstrap.sh)
+tools/haxe/
+tools/neko/
+tools/haxelib/
+
+# Editor / logs
 .vscode/
-APIStuff.hx
+*.log
