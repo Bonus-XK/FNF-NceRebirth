@@ -3,7 +3,6 @@ package objects;
 import flixel.FlxSprite;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
-import core.Lang;
 
 /**
  * Detailed score HUD: Score / Combo Breaks / Accuracy - Rank.
@@ -51,12 +50,12 @@ class ScoreDisplay
 		anchorY = y;
 		rightAlign = rightAligned;
 
-		segScore = makeSeg(Lang.t("hud.score") + "0", FlxColor.WHITE);
-		segComboLabel = makeSeg(Lang.t("hud.breaks"), FlxColor.WHITE);
+		segScore = makeSeg("Score: 0", FlxColor.WHITE);
+		segComboLabel = makeSeg(" / Combo Breaks: ", FlxColor.WHITE);
 		segComboValue = makeSeg("0", FlxColor.WHITE);
-		segAccLabel = makeSeg(Lang.t("hud.accuracy"), FlxColor.WHITE);
+		segAccLabel = makeSeg(" / Accuracy: ", FlxColor.WHITE);
 		segAccValue = makeSeg("100%", FlxColor.WHITE);
-		segRankLabel = makeSeg(Lang.t("hud.rank"), FlxColor.WHITE);
+		segRankLabel = makeSeg(" - Rank: ", FlxColor.WHITE);
 		segRankValue = makeSeg("S", rankColor("S"));
 
 		layout(x, y);
@@ -65,7 +64,7 @@ class ScoreDisplay
 	function makeSeg(text:String, color:Int):FlxText
 	{
 		var t = new FlxText(0, 0, 0, text, size);
-		t.setFormat(font != null ? font : Lang.font(), size, color, LEFT, flixel.text.FlxTextBorderStyle.OUTLINE, flixel.util.FlxColor.BLACK);
+		t.setFormat(font, size, color, LEFT, flixel.text.FlxTextBorderStyle.OUTLINE, flixel.util.FlxColor.BLACK);
 		// flixel 6 maps antialiasing=false to ADVANCED+sharpness400, which turns OFF
 		// font hinting (OpenFL: autoHint = AA!=ADVANCED || sharpness<400) -> blurry at
 		// small sizes. true gives NORMAL+sharpness100, i.e. hinting ON -> crisp pixels.
@@ -158,12 +157,12 @@ class ScoreDisplay
 		var colorBreaks = comboBreaks > 0 ? 0xFFFF4444 : FlxColor.WHITE;
 		var accStr = acc >= 100 ? '100%' : (Math.round(acc * 10) / 10) + '%';
 
-		segScore.text = Lang.t("hud.score") + score;
-		segComboLabel.text = Lang.t("hud.breaks");
+		segScore.text = 'Score: $score';
+		segComboLabel.text = ' / Combo Breaks: ';
 		segComboValue.text = '$comboBreaks';
-		segAccLabel.text = Lang.t("hud.accuracy");
+		segAccLabel.text = ' / Accuracy: ';
 		segAccValue.text = accStr;
-		segRankLabel.text = Lang.t("hud.rank");
+		segRankLabel.text = ' - Rank: ';
 		segRankValue.text = rk;
 
 		segScore.color = FlxColor.WHITE;

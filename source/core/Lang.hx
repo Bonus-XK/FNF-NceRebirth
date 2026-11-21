@@ -60,10 +60,6 @@ class Lang
 			"credits.noHomepage" => "no homepage",
 			// freeplay / hud
 			"freeplay.best" => "PERSONAL BEST:",
-			"hud.score" => "Score: ",
-			"hud.breaks" => " / Combo Breaks: ",
-			"hud.accuracy" => " / Accuracy: ",
-			"hud.rank" => " - Rank: ",
 		];
 
 		tables[ZH] = [
@@ -88,10 +84,6 @@ class Lang
 			"credits.hint" => "上下键选择   -   回车打开主页   -   ESC 返回",
 			"credits.noHomepage" => "暂无主页链接",
 			"freeplay.best" => "个人最佳:",
-			"hud.score" => "分数: ",
-			"hud.breaks" => " / 断连: ",
-			"hud.accuracy" => " / 准确率: ",
-			"hud.rank" => " - 评级: ",
 		];
 	}
 
