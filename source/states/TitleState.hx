@@ -144,6 +144,8 @@ class TitleState extends MusicBeatState
 
 		switch (AutoJump.state != null ? AutoJump.state.toLowerCase() : '')
 		{
+			case 'menu':
+				FlxG.switchState(new MainMenuState());
 			case 'freeplay':
 				FlxG.switchState(new FreeplayState());
 			case 'story':

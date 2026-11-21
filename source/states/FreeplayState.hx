@@ -124,6 +124,10 @@ class FreeplayState extends MusicBeatState
 
 		add(scoreText);
 
+		// start on the difficulty chosen in Options
+		if (FlxG.save.data.defaultDiff != null)
+			curDifficulty = FlxG.save.data.defaultDiff;
+
 		changeSelection();
 		changeDiff();
 
