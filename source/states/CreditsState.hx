@@ -121,6 +121,11 @@ class CreditsState extends MusicBeatState
 		linkText.fieldWidth = R_W - 48;
 		linkText.alignment = CENTER;
 
+		// these three were created but never added -> nothing rendered on the right
+		add(nameText);
+		add(descText);
+		add(linkText);
+
 		hint = makeText(40, 662, "UP / DOWN select   -   ENTER open homepage   -   ESC back", 16, FlxColor.WHITE);
 		hint.fieldWidth = 1200;
 		hint.alignment = CENTER;
@@ -162,22 +167,23 @@ class CreditsState extends MusicBeatState
 		add(makeText(x, y, txt, size, color));
 	}
 
+	// [name, icon, description, link, bgColor]; [] = section heading
 	function buildData():Void
 	{
 		data = [
 			["NovaComet Rebirth Credits"],
-			['Real-bonuX', 'Creator of NovaComet Engine', 'https://space.bilibili.com/3461572190013717', 'FCFBFC'],
+			['Real-bonuX', 'bxk', 'Creator of NovaComet Engine', 'https://space.bilibili.com/3461572190013717', 'FCFBFC'],
 			[''],
 			["FNF Crew"],
-			['ninjamuffin99', 'FNF main programmer', 'https://twitter.com/ninja_muffin99', 'CF2D2D'],
-			['PhantomArcade', 'FNF animator', 'https://twitter.com/PhantomArcade3K', 'FADC45'],
-			['evilsk8r', 'FNF artist', 'https://twitter.com/evilsk8r', '5ABD4B'],
-			['kawaisprite', 'FNF composer', 'https://twitter.com/kawaisprite', '378FC7'],
+			['ninjamuffin99', 'ninjamuffin99', 'FNF main programmer', 'https://twitter.com/ninja_muffin99', 'CF2D2D'],
+			['PhantomArcade', 'phantomarcade', 'FNF animator', 'https://twitter.com/PhantomArcade3K', 'FADC45'],
+			['evilsk8r', 'evilsk8r', 'FNF artist', 'https://twitter.com/evilsk8r', '5ABD4B'],
+			['kawaisprite', 'kawaisprite', 'FNF composer', 'https://twitter.com/kawaisprite', '378FC7'],
 			[''],
 			["Engine & Libraries"],
-			['HaxeFlixel', 'Game engine', 'https://haxeflixel.com', '4A90D9'],
-			['OpenFL / Lime', 'Cross-platform runtime', 'https://www.openfl.org', '2FA4A8'],
-			['Newgrounds.io', 'Online API', 'https://www.newgrounds.io', 'F58A1F'],
+			['HaxeFlixel', '', 'Game engine', 'https://haxeflixel.com', '4A90D9'],
+			['OpenFL / Lime', '', 'Cross-platform runtime', 'https://www.openfl.org', '2FA4A8'],
+			['Newgrounds.io', '', 'Online API', 'https://www.newgrounds.io', 'F58A1F'],
 		];
 	}
 
@@ -188,8 +194,15 @@ class CreditsState extends MusicBeatState
 
 	function hasLink(idx:Int):Bool
 	{
-		return idx >= 0 && idx < data.length && data[idx].length > 2
-			&& data[idx][2] != null && data[idx][2].length > 4;
+		return idx >= 0 && idx < data.length && data[idx].length > 3
+			&& data[idx][3] != null && data[idx][3].length > 4;
+	}
+
+	function iconOf(idx:Int):String
+	{
+		if (idx < 0 || idx >= data.length || data[idx].length < 2) return "";
+		var s = data[idx][1];
+		return (s == null) ? "" : s;
 	}
 
 	static function colorFrom(s:String):FlxColor
@@ -222,7 +235,7 @@ class CreditsState extends MusicBeatState
 		if (scrollIndex < 0) scrollIndex = 0;
 
 		// background tint
-		var newColor = colorFrom(data[curSelected][3]);
+		var newColor = colorFrom(data[curSelected][4]);
 		if (newColor != intendedColor)
 		{
 			if (colorTween != null) colorTween.cancel();
@@ -292,27 +305,52 @@ class CreditsState extends MusicBeatState
 		nameText.text = name;
 		nameText.updateHitbox();
 
-		descText.text = (info.length > 1) ? info[1] : "";
+		descText.text = (info.length > 2) ? info[2] : "";
 		descText.updateHitbox();
 
-		linkText.text = hasLink(curSelected) ? info[2] : "no homepage";
+		linkText.text = hasLink(curSelected) ? info[3] : "no homepage";
 		linkText.color = hasLink(curSelected) ? 0xFF7FD4FF : 0xFF6A7585;
 		linkText.updateHitbox();
 
-		// big avatar: frosted circle + first letter (no portrait art in this build)
-		var letter = name.substring(0, 1).toUpperCase();
-		iconSpr.makeGraphic(Std.int(ICON_SIZE), Std.int(ICON_SIZE), FlxColor.TRANSPARENT);
-		FlxSpriteUtil.drawCircle(iconSpr, ICON_SIZE * 0.5, ICON_SIZE * 0.5, ICON_SIZE * 0.5 - 2,
-			0x33FFFFFF, {color: 0x99FFFFFF, thickness: 2});
-		iconSpr.updateHitbox();
-		iconSpr.x = ICON_X;
-		iconSpr.y = ICON_Y;
+		// Big avatar: use the real portrait when present (transparent icon art,
+		// scaled to fit), otherwise fall back to a frosted circle + initial.
+		var icon:String = iconOf(curSelected);
+		var path:String = (icon.length > 0) ? 'assets/images/credits/' + icon + '.png' : "";
+		var hasPortrait:Bool = icon.length > 0 && openfl.Assets.exists(path);
 
-		iconLetter.text = letter;
-		iconLetter.x = ICON_X;
-		iconLetter.y = ICON_Y + 48;
-		iconLetter.fieldWidth = ICON_SIZE;
-		iconLetter.visible = true;
+		if (hasPortrait)
+		{
+			iconSpr.loadGraphic(path);
+			if (iconSpr.graphic == null)
+				hasPortrait = false;
+		}
+
+		if (hasPortrait)
+		{
+			var g = iconSpr.graphic;
+			var k:Float = ICON_SIZE / Math.min(g.width, g.height);
+			iconSpr.setGraphicSize(Std.int(g.width * k), Std.int(g.height * k));
+			iconSpr.updateHitbox();
+			iconSpr.x = ICON_X + (ICON_SIZE - iconSpr.width) * 0.5;
+			iconSpr.y = ICON_Y + (ICON_SIZE - iconSpr.height) * 0.5;
+			iconLetter.visible = false;
+		}
+		else
+		{
+			var letter = name.substring(0, 1).toUpperCase();
+			iconSpr.makeGraphic(Std.int(ICON_SIZE), Std.int(ICON_SIZE), FlxColor.TRANSPARENT);
+			FlxSpriteUtil.drawCircle(iconSpr, ICON_SIZE * 0.5, ICON_SIZE * 0.5, ICON_SIZE * 0.5 - 2,
+				0x33FFFFFF, {color: 0x99FFFFFF, thickness: 2});
+			iconSpr.updateHitbox();
+			iconSpr.x = ICON_X;
+			iconSpr.y = ICON_Y;
+
+			iconLetter.text = letter;
+			iconLetter.x = ICON_X;
+			iconLetter.y = ICON_Y + 48;
+			iconLetter.fieldWidth = ICON_SIZE;
+			iconLetter.visible = true;
+		}
 	}
 
 	// ---------- input ----------
@@ -336,7 +374,7 @@ class CreditsState extends MusicBeatState
 
 			if (controls.ACCEPT && hasLink(curSelected))
 			{
-				FlxG.openURL(data[curSelected][2]);
+				FlxG.openURL(data[curSelected][3]);
 			}
 			else if (controls.BACK)
 			{

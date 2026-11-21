@@ -21,8 +21,13 @@ cp -a "$SRC/lime.ndll" "$DST/lime.ndll"
 mkdir -p "$DST/manifest"
 cp -a "$SRC/manifest/." "$DST/manifest/"
 
-# Fonts are embedded=false in Project.xml, so they must exist on disk.
-mkdir -p "$DST/assets/fonts"
-cp -a "$SRC/assets/fonts/." "$DST/assets/fonts/"
+# Images/data/sounds are external to the binary (lime writes them into
+# bin/assets). Sync the whole tree so newly added assets (e.g. credits
+# portraits, menu atlases) actually exist at runtime. rsync keeps it fast.
+if command -v rsync >/dev/null 2>&1; then
+  rsync -a "$SRC/assets/" "$DST/assets/"
+else
+  cp -a "$SRC/assets/." "$DST/assets/"
+fi
 
 echo "dist synced from export/release/linux/bin"
