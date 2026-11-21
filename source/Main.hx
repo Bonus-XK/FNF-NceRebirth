@@ -4,12 +4,17 @@ import core.ClientPrefs;
 import flixel.FlxGame;
 import flixel.FlxG;
 import flixel.system.scaleModes.StageSizeScaleMode;
-import openfl.display.FPS;
 import openfl.display.Sprite;
+import openfl.events.Event;
 import states.TitleState;
 
 class Main extends Sprite
 {
+	/** Temporary profiler: build with -Ddebug_fps to print real fps every 2s. */
+	static inline var FPS_TRACE_INTERVAL:Float = 2;
+	static var traceFrames:Int = 0;
+	static var traceTime:Float = 0;
+
 	public function new()
 	{
 		super();
@@ -33,8 +38,30 @@ class Main extends Sprite
 		ClientPrefs.load();
 
 		#if !mobile
-		addChild(new FPS(10, 3, 0xFFFFFF));
+		addChild(new FpsCounter(10, 3, 0xFFFFFF));
+		#end
+
+		#if debug_fps
+		addEventListener(Event.ENTER_FRAME, onEnterFrame);
 		#end
 	}
-}
 
+	#if debug_fps
+	function onEnterFrame(_:Event):Void
+	{
+		traceFrames++;
+		var now:Float = openfl.Lib.getTimer() / 1000;
+
+		if (traceTime == 0)
+			traceTime = now;
+
+		if (now - traceTime >= FPS_TRACE_INTERVAL)
+		{
+			var fps:Float = traceFrames / (now - traceTime);
+			Sys.println('[fps] ${Math.round(fps)} in ${Type.getClassName(Type.getClass(FlxG.state))}');
+			traceFrames = 0;
+			traceTime = now;
+		}
+	}
+	#end
+}
