@@ -25,7 +25,9 @@ class OutdatedSubState extends MusicBeatState
 			+ NGio.GAME_VER
 			+ "! Press Space to go to itch.io, or ESCAPE to ignore this!!",
 			32);
-		txt.setFormat("VCR OSD Mono", 32, FlxColor.WHITE, CENTER);
+		txt.setFormat("assets/fonts/vcr.ttf", 32, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+		// hinting ON (flixel6 false => ADVANCED/no-hint => blurry)
+		txt.antialiasing = true;
 		txt.screenCenter();
 		add(txt);
 	}

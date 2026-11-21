@@ -60,7 +60,11 @@
 		THEN UHHH I USED THE NAME OF THE FONT WITH SETFORMAT() ON THE TEXT!!!
 		NOT USING A DIRECT THING TO THE ASSET!!!
 	-->
-	<assets path="assets/fonts" embed='true'/>
+	<!-- Fonts must stay on disk (not embedded): code loads them by PATH via
+	     FlxText.setFormat("assets/fonts/vcr.ttf", ...). With embed='true' OpenFL
+	     bakes them into the binary, the path no longer resolves at runtime, and
+	     every text silently falls back to the blurry platform font. -->
+	<assets path="assets/fonts" embed='false'/>
 	<!-- _______________________________ Libraries ______________________________ -->
 
 	<haxelib name="flixel" />

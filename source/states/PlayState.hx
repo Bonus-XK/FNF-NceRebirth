@@ -50,6 +50,7 @@ import objects.HealthIcon;
 import core.Highscore;
 import net.NGio;
 import objects.Note;
+import objects.ScoreDisplay;
 import chart.Section;
 import chart.Song;
 import shaders.WiggleEffect;
@@ -126,7 +127,7 @@ class PlayState extends MusicBeatState
 
 	var talking:Bool = true;
 	var songScore:Int = 0;
-	var scoreTxt:FlxText;
+	var scoreDisplay:ScoreDisplay;
 
 	public static var campaignScore:Int = 0;
 
@@ -690,10 +691,11 @@ class PlayState extends MusicBeatState
 		// healthBar
 		add(healthBar);
 
-		scoreTxt = new FlxText(healthBarBG.x + healthBarBG.width - 190, healthBarBG.y + 30, 0, "", 20);
-		scoreTxt.setFormat("assets/fonts/vcr.ttf", 16, FlxColor.WHITE, RIGHT);
-		scoreTxt.scrollFactor.set();
-		add(scoreTxt);
+		// Detailed score HUD (Score / Combo Breaks / Accuracy - Rank).
+		// Right-aligned to the health bar's right edge, like vanilla's score text.
+		scoreDisplay = new ScoreDisplay(healthBarBG.x + healthBarBG.width, healthBarBG.y + 42,
+			"assets/fonts/vcr.ttf", 16, true);
+		for (seg in scoreDisplay.getSegments()) add(seg);
 
 		iconP1 = new HealthIcon(SONG.player1, true);
 		iconP1.y = healthBar.y - (iconP1.height / 2);
@@ -709,7 +711,7 @@ class PlayState extends MusicBeatState
 		healthBarBG.cameras = [camHUD];
 		iconP1.cameras = [camHUD];
 		iconP2.cameras = [camHUD];
-		scoreTxt.cameras = [camHUD];
+		for (seg in scoreDisplay.getSegments()) seg.cameras = [camHUD];
 		doof.cameras = [camHUD];
 
 		// if (SONG.song == 'South')
@@ -1281,7 +1283,7 @@ class PlayState extends MusicBeatState
 
 		super.update(elapsed);
 
-		scoreTxt.text = "Score:" + songScore;
+		scoreDisplay.score = songScore;
 
 		if (FlxG.keys.justPressed.ENTER && startedCountdown && canPause)
 		{
@@ -1731,6 +1733,7 @@ class PlayState extends MusicBeatState
 		}
 
 		songScore += score;
+		scoreDisplay.registerHit(daRating);
 
 		/* if (combo > 60)
 				daRating = 'sick';
@@ -2054,6 +2057,7 @@ class PlayState extends MusicBeatState
 			combo = 0;
 
 			songScore -= 10;
+			scoreDisplay.registerMiss();
 
 			FlxG.sound.play('assets/sounds/missnote' + FlxG.random.int(1, 3) + TitleState.soundExt, FlxG.random.float(0.1, 0.2));
 			// FlxG.sound.play('assets/sounds/missnote1' + TitleState.soundExt, 1, false);
