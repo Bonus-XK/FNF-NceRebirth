@@ -7,6 +7,7 @@ import flixel.tweens.FlxTween;
 import flixel.tweens.FlxEase;
 import flixel.util.FlxColor;
 import flixel.util.FlxSpriteUtil;
+import core.Lang;
 
 /**
  * Credits screen, ported from NovaComet's CreditsState.
@@ -19,8 +20,7 @@ import flixel.util.FlxSpriteUtil;
  */
 class CreditsState extends MusicBeatState
 {
-	static inline var FONT = "assets/fonts/vcr.ttf";
-
+	
 	// panels
 	static inline var L_X = 40.0;
 	static inline var L_Y = 60.0;
@@ -80,8 +80,8 @@ class CreditsState extends MusicBeatState
 		add(makePanel(R_X, R_Y, R_W, R_H, 22, PANEL_FILL, PANEL_BORDER));
 		add(makePanel(40, 650, 1200, 46, 14, PANEL_FILL, PANEL_BORDER));
 
-		addLabel(L_X + 40, L_Y + 26, "CREDITS", 26, FlxColor.WHITE);
-		addLabel(R_X + 30, R_Y + 26, "MEMBER INFO", 26, FlxColor.WHITE);
+		addLabel(L_X + 40, L_Y + 26, Lang.t("credits.title"), 26, FlxColor.WHITE);
+		addLabel(R_X + 30, R_Y + 26, Lang.t("credits.members"), 26, FlxColor.WHITE);
 
 		buildData();
 
@@ -103,7 +103,7 @@ class CreditsState extends MusicBeatState
 		add(iconSpr);
 
 		iconLetter = new FlxText(ICON_X, ICON_Y + 45, ICON_SIZE, "", 48);
-		iconLetter.setFormat(FONT, 48, FlxColor.WHITE, CENTER);
+		iconLetter.setFormat(Lang.font(), 48, FlxColor.WHITE, CENTER);
 		iconLetter.antialiasing = true;
 		iconLetter.visible = false;
 		add(iconLetter);
@@ -126,7 +126,7 @@ class CreditsState extends MusicBeatState
 		add(descText);
 		add(linkText);
 
-		hint = makeText(40, 662, "UP / DOWN select   -   ENTER open homepage   -   ESC back", 16, FlxColor.WHITE);
+		hint = makeText(40, 662, Lang.t("credits.hint"), 16, FlxColor.WHITE);
 		hint.fieldWidth = 1200;
 		hint.alignment = CENTER;
 		add(hint);
@@ -156,7 +156,7 @@ class CreditsState extends MusicBeatState
 	function makeText(x:Float, y:Float, txt:String, size:Int, color:FlxColor):FlxText
 	{
 		var t = new FlxText(x, y, 0, txt, size);
-		t.setFormat(FONT, size, color, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+		t.setFormat(Lang.font(), size, color, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		t.antialiasing = true; // hinting ON -> crisp
 		t.scrollFactor.set();
 		return t;
@@ -308,7 +308,7 @@ class CreditsState extends MusicBeatState
 		descText.text = (info.length > 2) ? info[2] : "";
 		descText.updateHitbox();
 
-		linkText.text = hasLink(curSelected) ? info[3] : "no homepage";
+		linkText.text = hasLink(curSelected) ? info[3] : Lang.t("credits.noHomepage");
 		linkText.color = hasLink(curSelected) ? 0xFF7FD4FF : 0xFF6A7585;
 		linkText.updateHitbox();
 

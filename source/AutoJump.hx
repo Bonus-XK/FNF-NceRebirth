@@ -15,7 +15,8 @@ import Sys;
  * Command line (native builds):
  *   --song=<name>     jump straight into a song (folder = name, e.g. tutorial)
  *   --diff=<0|1|2>    difficulty: 0=easy 1=normal 2=hard (default: 1)
- *   --state=<name>    jump to a menu: title|freeplay|story|options
+ *   --state=<name>    jump to a menu: title|menu|freeplay|story|options|credits
+ *   --lang=<en|zh>    force UI language (overrides the saved setting)
  *   --botplay         no-op placeholder (vanilla 0.2.7.1 has no botplay)
  *
  * Environment variables (native builds, handy for headless/automation):
@@ -26,6 +27,8 @@ class AutoJump
 	public static var song:String = null;
 	public static var state:String = null;
 	public static var diff:Int = 1;
+	/** Forced UI language override (null = use saved setting). */
+	public static var lang:String = null;
 
 	/** True when any jump was requested. */
 	public static var enabled:Bool = false;
@@ -46,12 +49,15 @@ class AutoJump
 				song = clean(arg.substr(7));
 			else if (arg.startsWith('--state='))
 				state = clean(arg.substr(8));
+			else if (arg.startsWith('--lang='))
+				lang = clean(arg.substr(7));
 			else if (arg.startsWith('--diff='))
 			{
 				var v = Std.parseInt(arg.substr(7));
 				if (v != null && v >= 0 && v <= 2) diff = v;
 			}
 		}
+		if (lang == null) lang = clean(Sys.getEnv('NC_LANG'));
 		if (song == null) song = clean(Sys.getEnv('NC_SONG'));
 		if (state == null) state = clean(Sys.getEnv('NC_STATE'));
 		var envDiff = Std.parseInt(Sys.getEnv('NC_DIFF'));

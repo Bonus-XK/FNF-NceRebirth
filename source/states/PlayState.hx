@@ -694,7 +694,7 @@ class PlayState extends MusicBeatState
 		// Detailed score HUD (Score / Combo Breaks / Accuracy - Rank).
 		// Right-aligned to the health bar's right edge, like vanilla's score text.
 		scoreDisplay = new ScoreDisplay(healthBarBG.x + healthBarBG.width, healthBarBG.y + 42,
-			"assets/fonts/vcr.ttf", 16, true);
+			null, 16, true); // null font -> follows the active language
 		for (seg in scoreDisplay.getSegments()) add(seg);
 
 		iconP1 = new HealthIcon(SONG.player1, true);

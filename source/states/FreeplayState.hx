@@ -12,6 +12,7 @@ import lime.utils.Assets;
 import objects.Alphabet;
 import core.CoolUtil;
 import core.Highscore;
+import core.Lang;
 import net.NGio;
 import chart.Song;
 
@@ -109,7 +110,7 @@ class FreeplayState extends MusicBeatState
 
 		scoreText = new FlxText(FlxG.width * 0.7, 5, 0, "", 32);
 		// scoreText.autoSize = false;
-		scoreText.setFormat("assets/fonts/vcr.ttf", 32, FlxColor.WHITE, RIGHT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+		scoreText.setFormat(Lang.font(), 32, FlxColor.WHITE, RIGHT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		// hinting ON (flixel6 false => ADVANCED/no-hint => blurry)
 		scoreText.antialiasing = true;
 		// scoreText.alignment = RIGHT;
@@ -175,7 +176,7 @@ class FreeplayState extends MusicBeatState
 		if (Math.abs(lerpScore - intendedScore) <= 10)
 			lerpScore = intendedScore;
 
-		scoreText.text = "PERSONAL BEST:" + lerpScore;
+		scoreText.text = Lang.t("freeplay.best") + lerpScore;
 
 		var upP = controls.UP_P;
 		var downP = controls.DOWN_P;
@@ -231,11 +232,11 @@ class FreeplayState extends MusicBeatState
 		switch (curDifficulty)
 		{
 			case 0:
-				diffText.text = "EASY";
+				diffText.text = Lang.t("diff.easy");
 			case 1:
-				diffText.text = 'NORMAL';
+				diffText.text = Lang.t("diff.normal");
 			case 2:
-				diffText.text = "HARD";
+				diffText.text = Lang.t("diff.hard");
 		}
 	}
 

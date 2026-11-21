@@ -6,6 +6,7 @@ import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
 import core.Highscore;
+import core.Lang;
 
 /**
  * Options menu: master volume, default difficulty, reset scores.
@@ -16,15 +17,16 @@ import core.Highscore;
  */
 class OptionsMenu extends MusicBeatState
 {
-	static inline var FONT = "assets/fonts/vcr.ttf";
 	static inline var ROW_H = 64;
 
 	static inline var ROW_VOLUME = 0;
 	static inline var ROW_DIFF = 1;
-	static inline var ROW_RESET = 2;
-	static inline var ROW_BACK = 3;
+	static inline var ROW_LANG = 2;
+	static inline var ROW_RESET = 3;
+	static inline var ROW_BACK = 4;
 
-	var rows:Array<String> = ["Master Volume", "Default Difficulty", "Reset Scores", "Back"];
+	// keys are resolved through Lang at render time so switching is instant
+	var rowKeys:Array<String> = ["opt.volume", "opt.diff", "opt.lang", "opt.reset", "opt.back"];
 	var values:Array<String> = [];
 
 	var grpRows:FlxTypedGroup<FlxText>;
@@ -49,16 +51,16 @@ class OptionsMenu extends MusicBeatState
 
 		loadSettings();
 
-		title = makeText(0, 40, "OPTIONS", 48, FlxColor.WHITE);
+		title = makeText(0, 40, Lang.t("opt.title"), 48, FlxColor.WHITE);
 		title.screenCenter(X);
 		add(title);
 
 		grpRows = new FlxTypedGroup<FlxText>();
 		add(grpRows);
 
-		for (i in 0...rows.length)
+		for (i in 0...rowKeys.length)
 		{
-			var t = makeText(FlxG.width * 0.5 - 260, 160 + i * ROW_H, "", 28, FlxColor.WHITE);
+			var t = makeText(FlxG.width * 0.5 - 260, 150 + i * ROW_H, "", 28, FlxColor.WHITE);
 			t.ID = i;
 			grpRows.add(t);
 		}
@@ -76,7 +78,7 @@ class OptionsMenu extends MusicBeatState
 	function makeText(x:Float, y:Float, txt:String, size:Int, color:FlxColor):FlxText
 	{
 		var t = new FlxText(x, y, 0, txt, size);
-		t.setFormat(FONT, size, color, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+		t.setFormat(Lang.font(), size, color, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		t.antialiasing = true; // hinting ON -> crisp
 		t.scrollFactor.set();
 		return t;
@@ -104,7 +106,8 @@ class OptionsMenu extends MusicBeatState
 		values = [
 			Std.int(volume * 100) + "%",
 			diffName(diff),
-			resetArmed ? "PRESS ENTER AGAIN" : "ENTER to reset",
+			Lang.displayName(Lang.current),
+			resetArmed ? Lang.t("opt.enterAgain") : Lang.t("opt.enterReset"),
 			""
 		];
 
@@ -113,7 +116,7 @@ class OptionsMenu extends MusicBeatState
 			var i = item.ID;
 			var selected = (i == curSelected);
 			var left = selected ? "> " : "  ";
-			var text = left + rows[i];
+			var text = left + Lang.t(rowKeys[i]);
 			if (values[i] != "")
 				text += "  :  " + values[i];
 			item.text = text;
@@ -124,10 +127,11 @@ class OptionsMenu extends MusicBeatState
 
 		hint.text = switch (curSelected)
 		{
-			case ROW_VOLUME: "< LEFT / RIGHT to change volume >";
-			case ROW_DIFF: "< LEFT / RIGHT to pick default difficulty >";
-			case ROW_RESET: "This clears all saved high scores";
-			default: "Return to the main menu";
+			case ROW_VOLUME: Lang.t("hint.volume");
+			case ROW_DIFF: Lang.t("hint.diff");
+			case ROW_LANG: Lang.t("hint.lang");
+			case ROW_RESET: Lang.t("hint.reset");
+			default: Lang.t("hint.back");
 		};
 		hint.screenCenter(X);
 	}
@@ -136,9 +140,9 @@ class OptionsMenu extends MusicBeatState
 	{
 		return switch (d)
 		{
-			case 0: "EASY";
-			case 2: "HARD";
-			default: "NORMAL";
+			case 0: Lang.t("diff.easy");
+			case 2: Lang.t("diff.hard");
+			default: Lang.t("diff.normal");
 		};
 	}
 
@@ -178,8 +182,8 @@ class OptionsMenu extends MusicBeatState
 	{
 		FlxG.sound.play('assets/sounds/scrollMenu' + TitleState.soundExt, 0.4);
 		curSelected += delta;
-		if (curSelected < 0) curSelected = rows.length - 1;
-		if (curSelected >= rows.length) curSelected = 0;
+		if (curSelected < 0) curSelected = rowKeys.length - 1;
+		if (curSelected >= rowKeys.length) curSelected = 0;
 		refreshValues();
 	}
 
@@ -198,6 +202,12 @@ class OptionsMenu extends MusicBeatState
 				if (diff > 2) diff = 0;
 				FlxG.sound.play('assets/sounds/scrollMenu' + TitleState.soundExt, 0.4);
 				saveSettings();
+			case ROW_LANG:
+				Lang.next(dir);
+				FlxG.sound.play('assets/sounds/confirmMenu' + TitleState.soundExt, 0.7);
+				// rebuild the whole state so fonts and every label follow the language
+				FlxG.resetState();
+				return;
 			default:
 		}
 		refreshValues();

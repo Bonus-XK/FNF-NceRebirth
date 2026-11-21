@@ -29,6 +29,7 @@ import core.Conductor;
 import core.Highscore;
 import net.NGio;
 import core.PlayerSettings;
+import core.Lang;
 import APIStuff;
 import AutoJump;
 import chart.Song;
@@ -79,6 +80,11 @@ class TitleState extends MusicBeatState
 		#end
 
 		FlxG.save.bind('funkin', 'ninjamuffin99');
+
+		// language must load after save.bind (it reads FlxG.save.data.lang)
+		Lang.init();
+		if (AutoJump.lang != null)
+			Lang.current = AutoJump.lang; // debug override: --lang=zh
 
 		Highscore.load();
 

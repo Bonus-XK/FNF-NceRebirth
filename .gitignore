@@ -11,3 +11,4 @@ tools/haxelib/
 # Editor / logs
 .vscode/
 *.log
+.workbuddy/tmp/
