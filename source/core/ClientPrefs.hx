@@ -32,10 +32,31 @@ class ClientPrefs
 	public static var sfxVolume:Float = 1.0;
 	public static var hitsoundVolume:Float = 0.6;
 
+	// --- framerate ---------------------------------------------------------
+	/** No frame cap at all (desktop only). */
+	public static var unlockedFramerate:Bool = true;
+	/** Cap used when unlockedFramerate is off. */
+	public static var targetFramerate:Int = 240;
+
 	/**
-	 * Reads stored values into the statics. Safe to call repeatedly and safe
-	 * when there is no save file yet.
+	 * Pushes the framerate prefs into Flixel. Must run after FlxG exists.
+	 *
+	 * NOTE: flixel 6 feeds FlxG.drawFramerate straight into stage.frameRate, so a
+	 * value of 0 really does mean "one frame per second" (unlike the official
+	 * engine, whose fork treats 0 as uncapped). "Unlimited" is 1000 here, which
+	 * renders as fast as the hardware allows.
 	 */
+	public static function applyFramerate():Void
+	{
+		#if desktop
+		var rate:Int = unlockedFramerate ? 1000 : targetFramerate;
+		FlxG.drawFramerate = rate;
+		FlxG.updateFramerate = rate;
+		#end
+	}
+
+	/** Reads stored values into the statics. Safe to call repeatedly and safe
+	 * when there is no save file yet. Must run after FlxG.save is bound. */
 	public static function load():Void
 	{
 		if (FlxG.save == null || FlxG.save.data == null)
@@ -57,9 +78,13 @@ class ClientPrefs
 		if (d.musicVolume != null) musicVolume = d.musicVolume;
 		if (d.sfxVolume != null) sfxVolume = d.sfxVolume;
 
+		if (d.unlockedFramerate != null) unlockedFramerate = d.unlockedFramerate;
+		if (d.targetFramerate != null && d.targetFramerate >= 30) targetFramerate = d.targetFramerate;
+
 		if (d.inputOffset != null) Conductor.offset = d.inputOffset;
 
 		applyVolumes();
+		applyFramerate();
 	}
 
 	/** Writes the current values out. */
@@ -80,6 +105,8 @@ class ClientPrefs
 		d.masterVolume = masterVolume;
 		d.musicVolume = musicVolume;
 		d.sfxVolume = sfxVolume;
+		d.unlockedFramerate = unlockedFramerate;
+		d.targetFramerate = targetFramerate;
 		d.inputOffset = Conductor.offset;
 		d.volume = masterVolume; // legacy key
 

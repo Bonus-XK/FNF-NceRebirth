@@ -80,9 +80,8 @@ class TitleState extends MusicBeatState
 		trace('NEWGROUNDS LOL');
 		#end
 
-		FlxG.save.bind('funkin', 'ninjamuffin99');
-
-		// language must load after save.bind (it reads FlxG.save.data.lang)
+		// save is bound in Main before any state runs (needed so framerate/volume
+		// prefs apply on boot); language still has to init here
 		Lang.init();
 		if (AutoJump.lang != null)
 			Lang.current = AutoJump.lang; // debug override: --lang=zh

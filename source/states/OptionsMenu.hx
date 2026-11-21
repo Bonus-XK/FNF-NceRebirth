@@ -259,6 +259,21 @@ class OptionsMenu extends MusicBeatState
 			ClientPrefs.save();
 		}, -200, 200, 1, function(v:Float) return (v > 0 ? "+" : "") + Std.int(v) + " ms");
 
+		// ---- video ----
+		addToggle(Lang.t("opt.unlockfps"), Lang.t("desc.unlockfps"), function() return ClientPrefs.unlockedFramerate, function(v:Bool)
+		{
+			ClientPrefs.unlockedFramerate = v;
+			ClientPrefs.applyFramerate();
+			ClientPrefs.save();
+		});
+
+		addNumber(Lang.t("opt.targetfps"), Lang.t("desc.targetfps"), function() return ClientPrefs.targetFramerate, function(v:Float)
+		{
+			ClientPrefs.targetFramerate = Std.int(v);
+			ClientPrefs.applyFramerate();
+			ClientPrefs.save();
+		}, 60, 1000, 10, function(v:Float) return Std.int(v) + " fps");
+
 		// ---- misc ----
 		addEnum(Lang.t("opt.diff"), Lang.t("desc.diff"), [Lang.t("diff.easy"), Lang.t("diff.normal"), Lang.t("diff.hard")], function()
 		{

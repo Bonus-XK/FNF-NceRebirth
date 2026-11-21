@@ -1,5 +1,6 @@
 package;
 
+import core.ClientPrefs;
 import flixel.FlxGame;
 import flixel.FlxG;
 import flixel.system.scaleModes.StageSizeScaleMode;
@@ -22,8 +23,18 @@ class Main extends Sprite
 		// Must be set AFTER FlxGame init (FlxG needs a valid game/stage).
 		FlxG.scaleMode = new StageSizeScaleMode();
 
+		// Uncapped framerates need per-frame logic updates; the vanilla 0.2.7.1
+		// fixed timestep would decouple the game clock from rendering.
+		FlxG.fixedTimestep = false;
+
+		// Bind the save before the first state runs so framerate/volume prefs
+		// apply on boot. TitleState no longer binds (it used to).
+		FlxG.save.bind('funkin', 'ninjamuffin99');
+		ClientPrefs.load();
+
 		#if !mobile
 		addChild(new FPS(10, 3, 0xFFFFFF));
 		#end
 	}
 }
+
