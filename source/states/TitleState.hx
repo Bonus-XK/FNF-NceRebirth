@@ -154,6 +154,8 @@ class TitleState extends MusicBeatState
 				FlxG.switchState(new OptionsMenu());
 			case 'charting':
 				FlxG.switchState(new ChartingState());
+			case 'credits':
+				FlxG.switchState(new CreditsState());
 			default:
 				trace('[AutoJump] unknown state, staying on title');
 		}

@@ -22,11 +22,9 @@ class MainMenuState extends MusicBeatState
 
 	var menuItems:FlxTypedGroup<FlxSprite>;
 
-	#if !switch
-	var optionShit:Array<String> = ['story mode', 'freeplay', 'options'];
-	#else
-	var optionShit:Array<String> = ['story mode', 'freeplay', 'options'];
-	#end
+	// Modern FNF menu atlas: each entry is its own Sparrow atlas
+	// (assets/images/mainmenu/<name>.png/.xml) with frames "<name> idle" / "<name> selected".
+	var optionShit:Array<String> = ['storymode', 'freeplay', 'options', 'credits'];
 
 	var magenta:FlxSprite;
 	var camFollow:FlxObject;
@@ -72,14 +70,14 @@ class MainMenuState extends MusicBeatState
 		menuItems = new FlxTypedGroup<FlxSprite>();
 		add(menuItems);
 
-		var tex = FlxAtlasFrames.fromSparrow('assets/images/FNF_main_menu_assets.png', 'assets/images/FNF_main_menu_assets.xml');
-
 		for (i in 0...optionShit.length)
 		{
-			var menuItem:FlxSprite = new FlxSprite(0, 60 + (i * 160));
-			menuItem.frames = tex;
-			menuItem.animation.addByPrefix('idle', optionShit[i] + " basic", 24);
-			menuItem.animation.addByPrefix('selected', optionShit[i] + " white", 24);
+			var name:String = optionShit[i];
+			var menuItem:FlxSprite = new FlxSprite(0, 50 + (i * 155));
+			menuItem.frames = FlxAtlasFrames.fromSparrow('assets/images/mainmenu/' + name + '.png',
+				'assets/images/mainmenu/' + name + '.xml');
+			menuItem.animation.addByPrefix('idle', name + " idle", 24);
+			menuItem.animation.addByPrefix('selected', name + " selected", 24);
 			menuItem.animation.play('idle');
 			menuItem.ID = i;
 			menuItem.screenCenter(X);
@@ -134,15 +132,6 @@ class MainMenuState extends MusicBeatState
 
 			if (controls.ACCEPT)
 			{
-				if (optionShit[curSelected] == 'donate')
-				{
-					#if linux
-					Sys.command('/usr/bin/xdg-open', ["https://ninja-muffin24.itch.io/funkin", "&"]);
-					#else
-					FlxG.openURL('https://ninja-muffin24.itch.io/funkin');
-					#end
-				}
-				else
 				{
 					selectedSomethin = true;
 					FlxG.sound.play('assets/sounds/confirmMenu' + TitleState.soundExt);
@@ -169,7 +158,7 @@ class MainMenuState extends MusicBeatState
 
 								switch (daChoice)
 								{
-									case 'story mode':
+									case 'storymode':
 										FlxG.switchState(new StoryMenuState());
 										trace("Story Menu Selected");
 									case 'freeplay':
@@ -179,6 +168,9 @@ class MainMenuState extends MusicBeatState
 
 									case 'options':
 										FlxG.switchState(new OptionsMenu());
+
+									case 'credits':
+										FlxG.switchState(new CreditsState());
 								}
 							});
 						}
