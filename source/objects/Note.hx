@@ -4,7 +4,6 @@ import flixel.FlxSprite;
 import flixel.graphics.frames.FlxAtlasFrames;
 import flixel.math.FlxMath;
 import flixel.util.FlxColor;
-import polymod.format.ParseRules.TargetSignatureElement;
 import core.Conductor;
 import core.Judgement;
 import states.PlayState;

@@ -53,6 +53,7 @@ import core.Highscore;
 import net.NGio;
 import objects.Note;
 import objects.NoteSplash;
+import script.ScriptManager;
 import objects.ScoreDisplay;
 import chart.Section;
 import chart.Song;
@@ -81,6 +82,9 @@ class PlayState extends MusicBeatState
 	private var unspawnNotes:Array<Note> = [];
 
 	private var strumLine:FlxSprite;
+
+	/** Song scripts (script.hx / script.lua in the song folder). */
+	public var scripts:ScriptManager;
 
 	private var camFollow:FlxObject;
 
@@ -336,6 +340,14 @@ class PlayState extends MusicBeatState
 		doof.finishThing = startCountdown;
 
 		Conductor.songPosition = -5000;
+
+		// Song scripts: assets/data/<song>/script.hx + script.lua (both optional).
+		scripts = new ScriptManager();
+		scripts.loadSongScripts(SONG.song);
+		scripts.bindGame(this, boyfriend, dad, gf, camHUD, SONG.song, storyDifficulty);
+		scripts.setGlobal("bpm", Conductor.bpm);
+		scripts.setGlobal("crochet", Conductor.crochet);
+		scripts.setGlobal("stepCrochet", Conductor.stepCrochet);
 
 		strumLine = new FlxSprite(0, strumLineTargetY()).makeGraphic(FlxG.width, 10);
 		strumLine.scrollFactor.set();
@@ -1026,6 +1038,9 @@ class PlayState extends MusicBeatState
 	{
 		startingSong = false;
 
+		if (scripts != null)
+			scripts.onSongStart();
+
 		if (!paused)
 			FlxG.sound.playMusic("assets/music/" + SONG.song + "_Inst" + TitleState.soundExt, 1, false);
 		FlxG.sound.music.volume = ClientPrefs.musicVolume;
@@ -1692,6 +1707,9 @@ class PlayState extends MusicBeatState
 
 	function endSong():Void
 	{
+		if (scripts != null)
+			scripts.onEnd();
+
 		canPause = false;
 		FlxG.sound.music.volume = 0;
 		vocals.volume = 0;
@@ -2107,6 +2125,9 @@ class PlayState extends MusicBeatState
 		playMissSound();
 		playPlayerMiss(direction);
 
+		if (scripts != null)
+			scripts.onNoteMiss(direction);
+
 		// `stunned` is kept for compatibility but no longer gates key handling:
 		// vanilla froze input for 5 frames after every miss, which made the next
 		// note literally unhittable and turned one mistake into a chain.
@@ -2130,6 +2151,9 @@ class PlayState extends MusicBeatState
 		scoreDisplay.registerMiss();
 
 		vocals.volume = 0;
+
+		if (scripts != null)
+			scripts.onNoteMiss(direction);
 
 		if (playFeedback)
 		{
@@ -2229,12 +2253,16 @@ class PlayState extends MusicBeatState
 			health = 2;
 
 		// Judge against the live clock, not a frame-old cached flag.
-		popUpScore(Judgement.rate(diff));
+		var rating:String = Judgement.rate(diff);
+		popUpScore(rating);
 
 		playPlayerSing(note.noteData);
 		playerStrumsConfirm(note.noteData);
 		ClientPrefs.playHitSound();
 		spawnNoteSplash(note.noteData);
+
+		if (scripts != null)
+			scripts.onNoteHit(note.noteData, rating);
 
 		note.kill();
 		notes.remove(note, true);
@@ -2342,6 +2370,9 @@ class PlayState extends MusicBeatState
 			}
 		}
 
+		if (scripts != null)
+			scripts.onStep(curStep);
+
 		if (dad.curCharacter == 'spooky' && curStep % 4 == 2)
 		{
 			// dad.dance();
@@ -2354,6 +2385,9 @@ class PlayState extends MusicBeatState
 	override function beatHit()
 	{
 		super.beatHit();
+
+		if (scripts != null)
+			scripts.onBeat(curBeat);
 
 		if (generatedMusic)
 		{

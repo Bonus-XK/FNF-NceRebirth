@@ -6,6 +6,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- Song scripting: every song can ship `script.lua` (our own Lua dialect, parsed
+  to hscript AST, no luajit dependency) and/or `script.hx` (hscript-meteoric).
+  Callbacks: onSongStart / onBeat / onStep / onEvent / onNoteHit / onNoteMiss /
+  onEnd, with `game` / `boyfriend` / `dad` / `gf` / `hud` and song info bound as
+  globals (docs in Modding.md)
+- `tools/test_scripts.sh`: 47 semantic tests for the script layer
+- The FPS badge shows a VER line with the build's git state, baked by
+  `tools/gen_gitinfo.sh` on every build
+### Changed
+- Removed polymod: its hscript integration conflicts with hscript-meteoric and
+  vanilla only used it for the introMod folder; song scripting now runs on the
+  script layer instead (see Modding.md)
+### Added
 - Options screen rebuilt after the official 0.8 rewrite: root page with large centred categories, preferences page with checkbox / number / enum rows (control left of the label like the original), selected-row highlight + indent, bottom description box and a scrolling list
 - New preferences: Downscroll, Middlescroll, Note Splashes, Flashing Lights, Hit Sounds, Hit Sound Volume, Music / SFX / Master volume split
 - Note splashes use the official `noteSplashes` atlas; the note hit click is a generated sound

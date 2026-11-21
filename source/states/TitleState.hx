@@ -24,7 +24,7 @@ import flixel.util.FlxTimer;
 import io.newgrounds.NG;
 import lime.app.Application;
 import openfl.Assets;
-import polymod.Polymod;
+import states.PlayState;
 import objects.Alphabet;
 import core.Conductor;
 import core.Highscore;
@@ -34,7 +34,6 @@ import core.Lang;
 import APIStuff;
 import AutoJump;
 import chart.Song;
-import states.PlayState;
 import states.FreeplayState;
 import states.StoryMenuState;
 import states.OptionsMenu;
@@ -59,7 +58,8 @@ class TitleState extends MusicBeatState
 
 	override public function create():Void
 	{
-		Polymod.init({modRoot: "mods", dirs: ['introMod']});
+		// (polymod was removed: its hscript integration conflicts with
+		// hscript-meteoric, and song scripting now runs on script/ instead)
 
 		#if (!web)
 		TitleState.soundExt = '.ogg';
