@@ -6,6 +6,7 @@ import flixel.math.FlxMath;
 import flixel.util.FlxColor;
 import polymod.format.ParseRules.TargetSignatureElement;
 import core.Conductor;
+import core.Judgement;
 import states.PlayState;
 
 using StringTools;
@@ -19,6 +20,8 @@ class Note extends FlxSprite
 	public var canBeHit:Bool = false;
 	public var tooLate:Bool = false;
 	public var wasGoodHit:Bool = false;
+	/** Set once this note has been booked as a miss, so it can't be counted twice. */
+	public var missed:Bool = false;
 	public var prevNote:Note;
 
 	public var sustainLength:Float = 0;
@@ -122,7 +125,7 @@ class Note extends FlxSprite
 
 		if (isSustainNote && prevNote != null)
 		{
-			noteScore * 0.2;
+			noteScore *= 0.2;
 			alpha = 0.6;
 
 			x += width / 2;
@@ -173,17 +176,13 @@ class Note extends FlxSprite
 
 		if (mustPress)
 		{
-			// The * 0.5 us so that its easier to hit them too late, instead of too early
-			if (strumTime > Conductor.songPosition - Conductor.safeZoneOffset
-				&& strumTime < Conductor.songPosition + (Conductor.safeZoneOffset * 0.5))
-			{
-				canBeHit = true;
-			}
-			else
-				canBeHit = false;
-
-			if (strumTime < Conductor.songPosition - Conductor.safeZoneOffset)
-				tooLate = true;
+			// Symmetric window: the old code gave 166ms of lateness but only 83ms
+			// of earliness, which made early presses feel "ignored". Judgement owns
+			// the numbers now, and PlayState judges against the live clock instead
+			// of relying on this flag (Note.update runs a frame behind).
+			var diff:Float = strumTime - Conductor.songPosition;
+			canBeHit = Judgement.canHit(diff);
+			tooLate = diff < -Judgement.hitWindow;
 		}
 		else
 		{

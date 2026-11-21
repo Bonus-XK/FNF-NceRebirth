@@ -3,6 +3,7 @@ package objects;
 import flixel.FlxSprite;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
+import core.Judgement;
 
 /**
  * Detailed score HUD: Score / Combo Breaks / Accuracy - Rank.
@@ -13,13 +14,6 @@ import flixel.util.FlxColor;
  */
 class ScoreDisplay
 {
-	// Judgement weights (FNF community accuracy model).
-	static inline var W_SICK:Float = 1.0;
-	static inline var W_GOOD:Float = 0.7;
-	static inline var W_BAD:Float = 0.4;
-	static inline var W_SHIT:Float = 0.1;
-	static inline var W_MISS:Float = 0.0;
-
 	public var score(default, set):Int = 0;
 	public var comboBreaks(default, set):Int = 0;
 
@@ -84,15 +78,7 @@ class ScoreDisplay
 	public function registerHit(rating:String):Void
 	{
 		totalNotes++;
-		var w = switch (rating.toLowerCase())
-		{
-			case 'sick': W_SICK;
-			case 'good': W_GOOD;
-			case 'bad': W_BAD;
-			case 'shit': W_SHIT;
-			default: W_SICK;
-		};
-		weightSum += w;
+		weightSum += Judgement.weight(rating);
 		render();
 	}
 
@@ -100,7 +86,7 @@ class ScoreDisplay
 	public function registerMiss():Void
 	{
 		totalNotes++;
-		weightSum += W_MISS;
+		weightSum += 0.0;
 		comboBreaks++;
 		render();
 	}

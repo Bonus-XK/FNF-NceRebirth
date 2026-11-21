@@ -158,6 +158,8 @@ class TitleState extends MusicBeatState
 				FlxG.switchState(new StoryMenuState());
 			case 'options':
 				FlxG.switchState(new OptionsMenu());
+			case 'latency' | 'calibration':
+				FlxG.switchState(new LatencyState());
 			case 'charting':
 				FlxG.switchState(new ChartingState());
 			case 'credits':

@@ -45,6 +45,8 @@ import objects.Boyfriend;
 import objects.Character;
 import core.Conductor;
 import core.CoolUtil;
+import core.ClientPrefs;
+import core.Judgement;
 import objects.DialogueBox;
 import objects.HealthIcon;
 import core.Highscore;
@@ -138,6 +140,16 @@ class PlayState extends MusicBeatState
 
 	var inCutscene:Bool = false;
 
+	/**
+	 * Song time a press is judged against.
+	 *
+	 * Input is polled once per frame, but the clock has already advanced by a whole
+	 * frame by the time keyShit() runs, so naive judging treats every press as
+	 * ~16ms later than it really was. Subtracting half a frame centres that
+	 * quantisation error instead of biasing everything towards "late".
+	 */
+	var hitTime:Float = 0;
+
 	override public function create()
 	{
 		// var gameCam:FlxCamera = FlxG.camera;
@@ -157,6 +169,8 @@ class PlayState extends MusicBeatState
 
 		if (SONG == null)
 			SONG = Song.loadFromJson('tutorial');
+
+		ClientPrefs.load();
 
 		Conductor.mapBPMChanges(SONG);
 		Conductor.changeBPM(SONG.bpm);
@@ -1242,7 +1256,7 @@ class PlayState extends MusicBeatState
 		vocals.pause();
 
 		FlxG.sound.music.play();
-		Conductor.songPosition = FlxG.sound.music.time;
+		Conductor.songPosition = FlxG.sound.music.time + Conductor.offset;
 		vocals.time = Conductor.songPosition;
 		vocals.play();
 	}
@@ -1345,25 +1359,12 @@ class PlayState extends MusicBeatState
 		}
 		else
 		{
-			// Conductor.songPosition = FlxG.sound.music.time;
-			Conductor.songPosition += FlxG.elapsed * 1000;
-
-			if (!paused)
-			{
-				songTime += FlxG.game.ticks - previousFrameTime;
-				previousFrameTime = FlxG.game.ticks;
-
-				// Interpolation type beat
-				if (Conductor.lastSongPos != Conductor.songPosition)
-				{
-					songTime = (songTime + Conductor.songPosition) / 2;
-					Conductor.lastSongPos = Conductor.songPosition;
-					// Conductor.songPosition += FlxG.elapsed * 1000;
-					// trace('MISSED FRAME');
-				}
-			}
-
-			// Conductor.lastSongPos = FlxG.sound.music.time;
+			// Follow the audio clock (plus the player's input offset) instead of
+			// blindly integrating frame deltas. The old `+= FlxG.elapsed * 1000`
+			// drifted a few ms per second and, after any frame hitch, stayed
+			// permanently out of sync with the music — the classic "everything is
+			// off beat by the second half of the song" complaint.
+			Conductor.advance(FlxG.elapsed);
 		}
 
 		if (generatedMusic && PlayState.SONG.notes[Std.int(curStep / 16)] != null)
@@ -1515,6 +1516,10 @@ class PlayState extends MusicBeatState
 
 		if (generatedMusic)
 		{
+			// Only one miss sound / miss animation per frame, however many notes of
+			// a chord slip through together.
+			var missedThisFrame:Bool = false;
+
 			notes.forEachAlive(function(daNote:Note)
 			{
 				if (daNote.y > FlxG.height)
@@ -1580,6 +1585,18 @@ class PlayState extends MusicBeatState
 				// WIP interpolation shit? Need to fix the pause issue
 				// daNote.y = (strumLine.y - (songTime - daNote.strumTime) * (0.45 * PlayState.SONG.speed));
 
+				// Book the miss the moment the note leaves the hit window rather
+				// than when it finally slides off screen. Waiting for the sprite to
+				// exit meant health/combo reacted ~200ms after the mistake, which
+				// reads as input lag to the player.
+				if (daNote.mustPress && !daNote.isSustainNote && !daNote.wasGoodHit && !daNote.missed
+					&& daNote.strumTime < Conductor.songPosition - Judgement.hitWindow)
+				{
+					daNote.missed = true;
+					noteMissPass(daNote.noteData, !missedThisFrame);
+					missedThisFrame = true;
+				}
+
 				if (daNote.y < -daNote.height)
 				{
 					if (daNote.isSustainNote && daNote.wasGoodHit)
@@ -1590,10 +1607,14 @@ class PlayState extends MusicBeatState
 					}
 					else
 					{
-						if (daNote.tooLate || !daNote.wasGoodHit)
+						// Only note heads that were never judged get punished here.
+						// Vanilla also drained 0.0475 hp per *sustain segment* sliding
+						// off, so dropping a single long note could empty the bar.
+						if (daNote.mustPress && !daNote.isSustainNote && !daNote.wasGoodHit && !daNote.missed)
 						{
-							health -= 0.0475;
-							vocals.volume = 0;
+							daNote.missed = true;
+							noteMissPass(daNote.noteData, !missedThisFrame);
+							missedThisFrame = true;
 						}
 
 						daNote.active = false;
@@ -1698,11 +1719,18 @@ class PlayState extends MusicBeatState
 
 	var endingSong:Bool = false;
 
-	private function popUpScore(strumtime:Float):Void
+	/**
+	 * Pops the floating judgement text and books the score for a hit.
+	 *
+	 * @param daRating result of Judgement.rate(); the window maths lives there now,
+	 *                 so this function is presentation + bookkeeping only.
+	 */
+	private function popUpScore(daRating:String):Void
 	{
-		var noteDiff:Float = Math.abs(strumtime - Conductor.songPosition);
-		// boyfriend.playAnim('hey');
 		vocals.volume = 1;
+
+		songScore += Judgement.score(daRating);
+		scoreDisplay.registerHit(daRating);
 
 		var placement:String = Std.string(combo);
 
@@ -1712,36 +1740,6 @@ class PlayState extends MusicBeatState
 		//
 
 		var rating:FlxSprite = new FlxSprite();
-		var score:Int = 350;
-
-		var daRating:String = "sick";
-
-		if (noteDiff > Conductor.safeZoneOffset * 0.9)
-		{
-			daRating = 'shit';
-			score = 50;
-		}
-		else if (noteDiff > Conductor.safeZoneOffset * 0.75)
-		{
-			daRating = 'bad';
-			score = 100;
-		}
-		else if (noteDiff > Conductor.safeZoneOffset * 0.2)
-		{
-			daRating = 'good';
-			score = 200;
-		}
-
-		songScore += score;
-		scoreDisplay.registerHit(daRating);
-
-		/* if (combo > 60)
-				daRating = 'sick';
-			else if (combo > 12)
-				daRating = 'good'
-			else if (combo > 4)
-				daRating = 'bad';
-		 */
 
 		var pixelShitPart1:String = "";
 		var pixelShitPart2:String = '';
@@ -1850,159 +1848,92 @@ class PlayState extends MusicBeatState
 			startDelay: Conductor.crochet * 0.001
 		});
 
-		curSection += 1;
+		// NOTE: vanilla incremented `curSection` here, once per hit, which made the
+		// camera-follow section index race ahead of the song. Removed.
 	}
 
+	/**
+	 * Resolves input into judgements.
+	 *
+	 * Vanilla gathered *every* hittable note on screen, sorted them by time, and
+	 * judged press #1 against the oldest one — so pressing the correct key could
+	 * still register a miss just because another lane had an older note inside
+	 * its window. For chords it then looped over all of them, which is how one
+	 * tap could burn through several notes, drain health and lock input.
+	 *
+	 * Now every newly pressed direction resolves exactly one lane, chords fall
+	 * out of that naturally, and an empty press only counts as a miss when ghost
+	 * tapping is turned off.
+	 */
 	private function keyShit():Void
 	{
 		// HOLDING
-		var up = controls.UP;
-		var right = controls.RIGHT;
-		var down = controls.DOWN;
-		var left = controls.LEFT;
+		var up:Bool = controls.UP;
+		var right:Bool = controls.RIGHT;
+		var down:Bool = controls.DOWN;
+		var left:Bool = controls.LEFT;
 
-		var upP = controls.UP_P;
-		var rightP = controls.RIGHT_P;
-		var downP = controls.DOWN_P;
-		var leftP = controls.LEFT_P;
+		var upP:Bool = controls.UP_P;
+		var rightP:Bool = controls.RIGHT_P;
+		var downP:Bool = controls.DOWN_P;
+		var leftP:Bool = controls.LEFT_P;
 
-		var upR = controls.UP_R;
-		var rightR = controls.RIGHT_R;
-		var downR = controls.DOWN_R;
-		var leftR = controls.LEFT_R;
+		var upR:Bool = controls.UP_R;
+		var rightR:Bool = controls.RIGHT_R;
+		var downR:Bool = controls.DOWN_R;
+		var leftR:Bool = controls.LEFT_R;
 
-		var controlArray:Array<Bool> = [leftP, downP, upP, rightP];
+		var pressed:Array<Bool> = [leftP, downP, upP, rightP];
+		var held:Array<Bool> = [left, down, up, right];
+
+		hitTime = Conductor.songPosition - FlxG.elapsed * 500;
 
 		// FlxG.watch.addQuick('asdfa', upP);
-		if ((upP || rightP || downP || leftP) && !boyfriend.stunned && generatedMusic)
+		if (generatedMusic)
 		{
-			boyfriend.holdTimer = 0;
-
-			var possibleNotes:Array<Note> = [];
-
-			var ignoreList:Array<Int> = [];
-
-			notes.forEachAlive(function(daNote:Note)
+			if (upP || rightP || downP || leftP)
 			{
-				if (daNote.canBeHit && daNote.mustPress && !daNote.tooLate)
-				{
-					// the sorting probably doesn't need to be in here? who cares lol
-					possibleNotes.push(daNote);
-					possibleNotes.sort((a, b) -> Std.int(a.strumTime - b.strumTime));
+				boyfriend.holdTimer = 0;
 
-					ignoreList.push(daNote.noteData);
-				}
-			});
+				// At most one empty-press penalty per frame, however many keys
+				// were mashed at once.
+				var ghostMissed:Bool = false;
 
-			if (possibleNotes.length > 0)
-			{
-				var daNote = possibleNotes[0];
+				for (data in 0...4)
+				{
+					if (!pressed[data] && !perfectMode)
+						continue;
 
-				if (perfectMode)
-					noteCheck(true, daNote);
+					var note:Note = findHittableNote(data);
 
-				// Jump notes
-				if (possibleNotes.length >= 2)
-				{
-					if (possibleNotes[0].strumTime == possibleNotes[1].strumTime)
+					if (note != null)
+						goodNoteHit(note);
+					else if (!perfectMode && !ClientPrefs.ghostTapping && !ghostMissed)
 					{
-						for (coolNote in possibleNotes)
-						{
-							if (controlArray[coolNote.noteData])
-								goodNoteHit(coolNote);
-							else
-							{
-								var inIgnoreList:Bool = false;
-								for (shit in 0...ignoreList.length)
-								{
-									if (controlArray[ignoreList[shit]])
-										inIgnoreList = true;
-								}
-								if (!inIgnoreList)
-									badNoteCheck();
-							}
-						}
+						noteMiss(data);
+						ghostMissed = true;
 					}
-					else if (possibleNotes[0].noteData == possibleNotes[1].noteData)
-					{
-						noteCheck(controlArray[daNote.noteData], daNote);
-					}
-					else
-					{
-						for (coolNote in possibleNotes)
-						{
-							noteCheck(controlArray[coolNote.noteData], coolNote);
-						}
-					}
-				}
-				else // regular notes?
-				{
-					noteCheck(controlArray[daNote.noteData], daNote);
-				}
-				/* 
-					if (controlArray[daNote.noteData])
-						goodNoteHit(daNote);
-				 */
-				// trace(daNote.noteData);
-				/* 
-					switch (daNote.noteData)
-					{
-						case 2: // NOTES YOU JUST PRESSED
-							if (upP || rightP || downP || leftP)
-								noteCheck(upP, daNote);
-						case 3:
-							if (upP || rightP || downP || leftP)
-								noteCheck(rightP, daNote);
-						case 1:
-							if (upP || rightP || downP || leftP)
-								noteCheck(downP, daNote);
-						case 0:
-							if (upP || rightP || downP || leftP)
-								noteCheck(leftP, daNote);
-					}
-				 */
-				if (daNote.wasGoodHit)
-				{
-					daNote.kill();
-					notes.remove(daNote, true);
-					daNote.destroy();
 				}
 			}
-			else
-			{
-				badNoteCheck();
-			}
-		}
 
-		if ((up || right || down || left) && !boyfriend.stunned && generatedMusic)
-		{
-			notes.forEachAlive(function(daNote:Note)
+			// Sustains: only the segment that has actually reached the strum line,
+			// and only once its head was hit.
+			for (data in 0...4)
 			{
-				if (daNote.canBeHit && daNote.mustPress && daNote.isSustainNote)
-				{
-					switch (daNote.noteData)
-					{
-						// NOTES YOU ARE HOLDING
-						case 0:
-							if (left)
-								goodNoteHit(daNote);
-						case 1:
-							if (down)
-								goodNoteHit(daNote);
-						case 2:
-							if (up)
-								goodNoteHit(daNote);
-						case 3:
-							if (right)
-								goodNoteHit(daNote);
-					}
-				}
-			});
+				if (!held[data])
+					continue;
+
+				var sustain:Note = findHeldSustain(data);
+				if (sustain != null)
+					goodNoteHit(sustain);
+			}
 		}
 
 		if (boyfriend.holdTimer > Conductor.stepCrochet * 4 * 0.001 && !up && !down && !right && !left)
 		{
-			if (boyfriend.animation.curAnim.name.startsWith('sing') && !boyfriend.animation.curAnim.name.endsWith('miss'))
+			if (boyfriend.animation.curAnim != null
+				&& boyfriend.animation.curAnim.name.startsWith('sing')
+				&& !boyfriend.animation.curAnim.name.endsWith('miss'))
 			{
 				boyfriend.playAnim('idle');
 			}
@@ -2045,120 +1976,194 @@ class PlayState extends MusicBeatState
 		});
 	}
 
+	/**
+	 * Closest un-hit note of this direction that sits inside the hit window.
+	 *
+	 * "Closest" rather than "oldest" on purpose: on a fast jack the player is
+	 * almost always aiming at the nearest note, and picking the oldest one is
+	 * what made jacks feel like they ate inputs.
+	 */
+	function findHittableNote(data:Int):Note
+	{
+		var best:Note = null;
+		var bestDist:Float = 0;
+
+		for (note in notes.members)
+		{
+			if (note == null || !note.alive || !note.exists)
+				continue;
+			if (!note.mustPress || note.isSustainNote || note.wasGoodHit || note.missed)
+				continue;
+			if (note.noteData != data)
+				continue;
+
+			var diff:Float = note.strumTime - hitTime;
+			if (!Judgement.canHit(diff))
+				continue;
+
+			var dist:Float = Math.abs(diff);
+			if (best == null || dist < bestDist)
+			{
+				best = note;
+				bestDist = dist;
+			}
+		}
+
+		return best;
+	}
+
+	/**
+	 * The sustain segment currently under the strum line for a held direction.
+	 * Segments only become holdable as they arrive, so holding a key can't
+	 * vacuum up the rest of the note in one frame.
+	 */
+	function findHeldSustain(data:Int):Note
+	{
+		for (note in notes.members)
+		{
+			if (note == null || !note.alive || !note.exists)
+				continue;
+			if (!note.mustPress || !note.isSustainNote || note.wasGoodHit)
+				continue;
+			if (note.noteData != data)
+				continue;
+			if (note.prevNote == null || !note.prevNote.wasGoodHit)
+				continue;
+			if (note.strumTime > Conductor.songPosition + 10)
+				continue;
+			if (note.strumTime < Conductor.songPosition - Conductor.stepCrochet * 3)
+				continue;
+
+			return note;
+		}
+
+		return null;
+	}
+
+	/** A miss the player caused by pressing a direction with nothing to hit. */
 	function noteMiss(direction:Int = 1):Void
 	{
-		if (!boyfriend.stunned)
+		health -= 0.04;
+		if (combo > 5)
+			gf.playAnim('sad');
+		combo = 0;
+
+		songScore -= 10;
+		scoreDisplay.registerMiss();
+
+		playMissSound();
+		playPlayerMiss(direction);
+
+		// `stunned` is kept for compatibility but no longer gates key handling:
+		// vanilla froze input for 5 frames after every miss, which made the next
+		// note literally unhittable and turned one mistake into a chain.
+		boyfriend.stunned = true;
+		new FlxTimer().start(5 / 60, function(tmr:FlxTimer)
 		{
-			health -= 0.04;
-			if (combo > 5)
-			{
-				gf.playAnim('sad');
-			}
-			combo = 0;
+			boyfriend.stunned = false;
+		});
+	}
 
-			songScore -= 10;
-			scoreDisplay.registerMiss();
+	/**
+	 * A note that scrolled past without being hit. Note-level penalty only: no
+	 * input lock, and no per-segment drain for long notes.
+	 */
+	function noteMissPass(direction:Int = 1, playFeedback:Bool = true):Void
+	{
+		health -= 0.0475;
+		combo = 0;
 
-			FlxG.sound.play('assets/sounds/missnote' + FlxG.random.int(1, 3) + TitleState.soundExt, FlxG.random.float(0.1, 0.2));
-			// FlxG.sound.play('assets/sounds/missnote1' + TitleState.soundExt, 1, false);
-			// FlxG.log.add('played imss note');
+		songScore -= 10;
+		scoreDisplay.registerMiss();
 
-			boyfriend.stunned = true;
+		vocals.volume = 0;
 
-			// get stunned for 5 seconds
-			new FlxTimer().start(5 / 60, function(tmr:FlxTimer)
-			{
-				boyfriend.stunned = false;
-			});
-
-			switch (direction)
-			{
-				case 0:
-					boyfriend.playAnim('singLEFTmiss', true);
-				case 1:
-					boyfriend.playAnim('singDOWNmiss', true);
-				case 2:
-					boyfriend.playAnim('singUPmiss', true);
-				case 3:
-					boyfriend.playAnim('singRIGHTmiss', true);
-			}
+		if (playFeedback)
+		{
+			playMissSound();
+			playPlayerMiss(direction);
 		}
 	}
 
-	function badNoteCheck()
+	function playMissSound():Void
 	{
-		// just double pasting this shit cuz fuk u
-		// REDO THIS SYSTEM!
-		var upP = controls.UP_P;
-		var rightP = controls.RIGHT_P;
-		var downP = controls.DOWN_P;
-		var leftP = controls.LEFT_P;
-
-		if (leftP)
-			noteMiss(0);
-		if (downP)
-			noteMiss(1);
-		if (upP)
-			noteMiss(2);
-		if (rightP)
-			noteMiss(3);
+		FlxG.sound.play('assets/sounds/missnote' + FlxG.random.int(1, 3) + TitleState.soundExt, FlxG.random.float(0.1, 0.2));
 	}
 
-	function noteCheck(keyP:Bool, note:Note):Void
+	function playPlayerSing(data:Int):Void
 	{
-		if (keyP)
-			goodNoteHit(note);
-		else
+		switch (data)
 		{
-			badNoteCheck();
+			case 0:
+				boyfriend.playAnim('singLEFT', true);
+			case 1:
+				boyfriend.playAnim('singDOWN', true);
+			case 2:
+				boyfriend.playAnim('singUP', true);
+			case 3:
+				boyfriend.playAnim('singRIGHT', true);
 		}
+	}
+
+	function playPlayerMiss(data:Int):Void
+	{
+		switch (data)
+		{
+			case 0:
+				boyfriend.playAnim('singLEFTmiss', true);
+			case 1:
+				boyfriend.playAnim('singDOWNmiss', true);
+			case 2:
+				boyfriend.playAnim('singUPmiss', true);
+			case 3:
+				boyfriend.playAnim('singRIGHTmiss', true);
+		}
+	}
+
+	function playerStrumsConfirm(data:Int):Void
+	{
+		playerStrums.forEach(function(spr:FlxSprite)
+		{
+			if (spr.ID == data)
+				spr.animation.play('confirm', true);
+		});
 	}
 
 	function goodNoteHit(note:Note):Void
 	{
-		if (!note.wasGoodHit)
+		if (note.wasGoodHit)
+			return;
+
+		var diff:Float = note.strumTime - hitTime;
+		note.wasGoodHit = true;
+		vocals.volume = 1;
+
+		// Sustain segments carry no judgement of their own — they just keep the
+		// hold alive and refresh the sing animation.
+		if (note.isSustainNote)
 		{
-			if (!note.isSustainNote)
-			{
-				popUpScore(note.strumTime);
-				combo += 1;
-			}
-
-			if (note.noteData >= 0)
-				health += 0.023;
-			else
-				health += 0.004;
-
-			switch (note.noteData)
-			{
-				case 0:
-					boyfriend.playAnim('singLEFT', true);
-				case 1:
-					boyfriend.playAnim('singDOWN', true);
-				case 2:
-					boyfriend.playAnim('singUP', true);
-				case 3:
-					boyfriend.playAnim('singRIGHT', true);
-			}
-
-			playerStrums.forEach(function(spr:FlxSprite)
-			{
-				if (Math.abs(note.noteData) == spr.ID)
-				{
-					spr.animation.play('confirm', true);
-				}
-			});
-
-			note.wasGoodHit = true;
-			vocals.volume = 1;
-
-			if (!note.isSustainNote)
-			{
-				note.kill();
-				notes.remove(note, true);
-				note.destroy();
-			}
+			health += 0.002;
+			if (health > 2)
+				health = 2;
+			playPlayerSing(note.noteData);
+			playerStrumsConfirm(note.noteData);
+			return;
 		}
+
+		combo += 1;
+		health += 0.023;
+		if (health > 2)
+			health = 2;
+
+		// Judge against the live clock, not a frame-old cached flag.
+		popUpScore(Judgement.rate(diff));
+
+		playPlayerSing(note.noteData);
+		playerStrumsConfirm(note.noteData);
+
+		note.kill();
+		notes.remove(note, true);
+		note.destroy();
 	}
 
 	var fastCarCanDrive:Bool = true;

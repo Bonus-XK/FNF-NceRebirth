@@ -4,6 +4,26 @@ All notable changes will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+### Added
+- `Judgement` (core): one place for the hit windows, ratings, scores and accuracy weights
+- `ClientPrefs` (core): persistent Ghost Tapping and Input Offset settings
+- Options: Ghost Tapping toggle and Input Offset row (with tap-based auto calibration screen)
+- Input timing now compensated by half a frame, so presses are no longer biased late
+### Changed
+- Hit window is symmetric: ±160ms hittable, sick/good/bad at ±45/±90/±135 (was 166ms late vs 83ms early, sick only ±33ms)
+- Input is resolved per lane against the note you actually tried to hit, instead of against the oldest note on screen
+- Misses are booked when a note leaves the hit window instead of when it scrolls off screen
+- Song clock follows the audio hardware position (with smoothing) instead of accumulating frame deltas
+- `Conductor.offset` is finally applied to judging and arrow timing
+- Accuracy weights unified through `Judgement` (sick 1.0 / good 0.67 / bad 0.34 / shit 0)
+### Fixed
+- Pressing the correct key no longer registers a miss just because another lane had an older note in range
+- No more input lock for 5 frames after a miss (which made the following notes unhittable)
+- Chords can no longer consume several notes / penalties from a single tap
+- Sustain segments no longer drain 0.0475 HP each when they scroll past, and no longer all get marked hit at once
+- `popUpScore` no longer advanced `curSection` once per hit (camera section index ran away from the song)
+
 ## [0.2.7.1] - 2021-02-14
 ### Added
 - Easter eggs

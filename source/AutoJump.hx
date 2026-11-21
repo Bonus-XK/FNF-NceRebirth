@@ -15,7 +15,7 @@ import Sys;
  * Command line (native builds):
  *   --song=<name>     jump straight into a song (folder = name, e.g. tutorial)
  *   --diff=<0|1|2>    difficulty: 0=easy 1=normal 2=hard (default: 1)
- *   --state=<name>    jump to a menu: title|menu|freeplay|story|options|credits
+ *   --state=<name>    jump to a menu: title|menu|freeplay|story|options|credits|latency
  *   --lang=<en|zh>    force UI language (overrides the saved setting)
  *   --botplay         no-op placeholder (vanilla 0.2.7.1 has no botplay)
  *

@@ -5,6 +5,8 @@ import flixel.FlxSprite;
 import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
+import core.ClientPrefs;
+import core.Conductor;
 import core.Highscore;
 import core.Lang;
 
@@ -21,12 +23,14 @@ class OptionsMenu extends MusicBeatState
 
 	static inline var ROW_VOLUME = 0;
 	static inline var ROW_DIFF = 1;
-	static inline var ROW_LANG = 2;
-	static inline var ROW_RESET = 3;
-	static inline var ROW_BACK = 4;
+	static inline var ROW_GHOST = 2;
+	static inline var ROW_OFFSET = 3;
+	static inline var ROW_LANG = 4;
+	static inline var ROW_RESET = 5;
+	static inline var ROW_BACK = 6;
 
 	// keys are resolved through Lang at render time so switching is instant
-	var rowKeys:Array<String> = ["opt.volume", "opt.diff", "opt.lang", "opt.reset", "opt.back"];
+	var rowKeys:Array<String> = ["opt.volume", "opt.diff", "opt.ghost", "opt.offset", "opt.lang", "opt.reset", "opt.back"];
 	var values:Array<String> = [];
 
 	var grpRows:FlxTypedGroup<FlxText>;
@@ -91,6 +95,10 @@ class OptionsMenu extends MusicBeatState
 		if (FlxG.save.data.defaultDiff != null)
 			diff = FlxG.save.data.defaultDiff;
 
+		// ghost tapping + input offset live in ClientPrefs so PlayState can read
+		// them without going through this state
+		ClientPrefs.load();
+
 		FlxG.sound.volume = volume;
 	}
 
@@ -99,13 +107,17 @@ class OptionsMenu extends MusicBeatState
 		FlxG.save.data.volume = volume;
 		FlxG.save.data.defaultDiff = diff;
 		FlxG.save.flush();
+		ClientPrefs.save();
 	}
 
 	function refreshValues()
 	{
+		var off:Float = Conductor.offset;
 		values = [
 			Std.int(volume * 100) + "%",
 			diffName(diff),
+			ClientPrefs.ghostTapping ? Lang.t("opt.on") : Lang.t("opt.off"),
+			(off > 0 ? "+" : "") + Std.int(off) + " ms",
 			Lang.displayName(Lang.current),
 			resetArmed ? Lang.t("opt.enterAgain") : Lang.t("opt.enterReset"),
 			""
@@ -129,6 +141,8 @@ class OptionsMenu extends MusicBeatState
 		{
 			case ROW_VOLUME: Lang.t("hint.volume");
 			case ROW_DIFF: Lang.t("hint.diff");
+			case ROW_GHOST: Lang.t("hint.ghost");
+			case ROW_OFFSET: Lang.t("hint.offset");
 			case ROW_LANG: Lang.t("hint.lang");
 			case ROW_RESET: Lang.t("hint.reset");
 			default: Lang.t("hint.back");
@@ -202,6 +216,19 @@ class OptionsMenu extends MusicBeatState
 				if (diff > 2) diff = 0;
 				FlxG.sound.play('assets/sounds/scrollMenu' + TitleState.soundExt, 0.4);
 				saveSettings();
+			case ROW_GHOST:
+				ClientPrefs.ghostTapping = !ClientPrefs.ghostTapping;
+				FlxG.sound.play('assets/sounds/scrollMenu' + TitleState.soundExt, 0.4);
+				saveSettings();
+			case ROW_OFFSET:
+				// 1ms steps, 10ms with SHIFT held; clamped to a sane range
+				var step:Int = FlxG.keys.pressed.SHIFT ? 10 : 1;
+				var next:Float = Conductor.offset + dir * step;
+				if (next > 500) next = 500;
+				if (next < -500) next = -500;
+				Conductor.offset = next;
+				FlxG.sound.play('assets/sounds/scrollMenu' + TitleState.soundExt, 0.4);
+				saveSettings();
 			case ROW_LANG:
 				Lang.next(dir);
 				FlxG.sound.play('assets/sounds/confirmMenu' + TitleState.soundExt, 0.7);
@@ -217,6 +244,14 @@ class OptionsMenu extends MusicBeatState
 	{
 		switch (curSelected)
 		{
+			case ROW_GHOST:
+				ClientPrefs.ghostTapping = !ClientPrefs.ghostTapping;
+				saveSettings();
+				FlxG.sound.play('assets/sounds/confirmMenu' + TitleState.soundExt, 0.7);
+			case ROW_OFFSET:
+				FlxG.sound.play('assets/sounds/confirmMenu' + TitleState.soundExt, 0.7);
+				FlxG.switchState(new LatencyState());
+				return;
 			case ROW_RESET:
 				if (!resetArmed)
 				{
