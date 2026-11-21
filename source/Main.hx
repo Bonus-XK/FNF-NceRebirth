@@ -10,6 +10,9 @@ import states.TitleState;
 
 class Main extends Sprite
 {
+	/** NovaComet-style FPS badge; visibility is driven by the options screen. */
+	public static var fpsHud:FpsCounter;
+
 	/** Temporary profiler: build with -Ddebug_fps to print real fps every 2s. */
 	static inline var FPS_TRACE_INTERVAL:Float = 2;
 	static var traceFrames:Int = 0;
@@ -38,7 +41,9 @@ class Main extends Sprite
 		ClientPrefs.load();
 
 		#if !mobile
-		addChild(new FpsCounter(10, 3, 0xFFFFFF));
+		fpsHud = new FpsCounter(10, 6, 0xFFFFFF);
+		addChild(fpsHud);
+		fpsHud.visible = ClientPrefs.showFPS;
 		#end
 
 		#if debug_fps

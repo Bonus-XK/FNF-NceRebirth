@@ -260,6 +260,16 @@ class OptionsMenu extends MusicBeatState
 		}, -200, 200, 1, function(v:Float) return (v > 0 ? "+" : "") + Std.int(v) + " ms");
 
 		// ---- video ----
+		addToggle(Lang.t("opt.showfps"), Lang.t("desc.showfps"), function() return ClientPrefs.showFPS, function(v:Bool)
+		{
+			ClientPrefs.showFPS = v;
+			ClientPrefs.save();
+			#if !mobile
+			if (Main.fpsHud != null)
+				Main.fpsHud.visible = v;
+			#end
+		});
+
 		addToggle(Lang.t("opt.unlockfps"), Lang.t("desc.unlockfps"), function() return ClientPrefs.unlockedFramerate, function(v:Bool)
 		{
 			ClientPrefs.unlockedFramerate = v;

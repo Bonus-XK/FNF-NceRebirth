@@ -1,52 +1,294 @@
 package;
 
+import openfl.display.Sprite;
 import openfl.events.Event;
+import openfl.filters.GlowFilter;
 import openfl.text.TextField;
 import openfl.text.TextFormat;
 
+#if cpp
+#if windows
+@:cppFileCode('
+#include <windows.h>
+static double ncr_cpu_time() {
+	FILETIME create, exit, kernel, user;
+	if (!GetProcessTimes(GetCurrentProcess(), &create, &exit, &kernel, &user)) return -1.0;
+	ULARGE_INTEGER k, u;
+	k.LowPart = kernel.dwLowDateTime; k.HighPart = kernel.dwHighDateTime;
+	u.LowPart = user.dwLowDateTime; u.HighPart = user.dwHighDateTime;
+	return (double)(k.QuadPart + u.QuadPart) / 10000000.0;
+}
+static int ncr_cpu_cores() {
+	SYSTEM_INFO si; GetSystemInfo(&si);
+	return si.dwNumberOfProcessors;
+}
+')
+#else
+@:cppFileCode('
+#include <sys/resource.h>
+#include <unistd.h>
+static double ncr_cpu_time() {
+	struct rusage ru;
+	if (getrusage(RUSAGE_SELF, &ru) != 0) return -1.0;
+	return (double)ru.ru_utime.tv_sec + (double)ru.ru_utime.tv_usec / 1e6
+	+ (double)ru.ru_stime.tv_sec + (double)ru.ru_stime.tv_usec / 1e6;
+}
+static int ncr_cpu_cores() {
+	long n = sysconf(_SC_NPROCESSORS_ONLN);
+	return (n > 0) ? (int)n : 0;
+}
+')
+#end
+#end
+
 /**
- * FPS readout that doesn't fight the framerate it is displaying.
+ * FPS display ported from the NovaComet engine (source/openfl/display/FPS.hx).
  *
- * openfl's built-in FPS class pushes/shifts a time array every frame (O(n) with
- * n = frames per second) and rewrites its TextField almost every frame, which
- * costs real milliseconds once the framerate is unlocked. This one only touches
- * the text a few times per second.
+ * A translucent rounded badge in the top-left corner: big FPS number with
+ * frame-rate colour coding, and a compact stat line (MEM / PEAK / CPU) below.
+ * Refreshes every 100 ms using wall-clock time — lime's per-frame deltaTime is
+ * millisecond-quantised, which makes naive counters read 4-8x too high at high
+ * framerates (same pitfall NovaComet documented).
+ *
+ * Differences from the original:
+ *  - drawn as one Sprite container so layering (badge under text) is internal
+ *  - process RSS is read from /proc/self/statm on Linux instead of NovaComet's
+ *    PerfProbe sampling thread (same OS-level figure, no extra thread)
+ *  - no style/stats editor; the stat set is fixed (MEM/PEAK/CPU)
  */
-class FpsCounter extends TextField
+class FpsCounter extends Sprite
 {
-	static inline var REFRESH:Float = 0.25;
+	// badge geometry (desktop pixels), straight from NovaComet's design
+	static inline var BG_SIDE:Float = 72; // 0 stat lines (number only)
+	static inline var BG_SIDE_2:Float = 88; // 1-2 stat lines
+	static inline var BG_SIDE_MAX:Float = 104; // 3+ stat lines, hard cap
+	static inline var BG_CORNER:Float = 10;
+	static inline var BG_ALPHA:Float = 0.28;
+	static inline var BG_RGB:Int = 0x0E0E16;
+	static inline var BG_LINE_A:Float = 0.18;
+	static inline var BG_LINE_RGB:Int = 0xFFFFFF;
+	static inline var REFRESH_MS:Float = 100;
+	static inline var STATS_PER_CPU_SAMPLE:Int = 10; // 10 ticks = 1s
 
-	var frames:Int = 0;
-	var elapsed:Float = 0;
-	var last:Float = 0;
+	var numTxt:TextField;
+	var subTxt:TextField;
+	var bg:Sprite;
 
-	public function new(x:Float, y:Float, color:Int)
+	var lastSide:Float = -1;
+	var baseX:Float;
+	var baseY:Float = 6;
+
+	var frameCount:Int = 0;
+	var elapsedMs:Float = 0;
+	var lastStamp:Float = 0;
+
+	var peakMem:Float = 0;
+
+	#if sys
+	var cpuPct:Float = 0;
+	var cpuTick:Float = 0;
+	var cpuTime:Float = -1;
+	var cpuSamples:Int = 0;
+	#end
+
+	public function new(x:Float, y:Float, color:Int = 0xFFFFFFFF)
 	{
 		super();
 
+		baseX = x;
+		baseY = 6;
 		this.x = x;
 		this.y = y;
-		selectable = false;
 		mouseEnabled = false;
-		defaultTextFormat = new TextFormat("_sans", 12, color);
-		text = "FPS: ";
+		mouseChildren = false;
 
-		last = openfl.Lib.getTimer() / 1000;
+		numTxt = new TextField();
+		numTxt.selectable = false;
+		numTxt.mouseEnabled = false;
+		numTxt.defaultTextFormat = new TextFormat("_sans", 24, color);
+		numTxt.autoSize = LEFT;
+		numTxt.text = "0";
+		// translucent badge over game footage: black outer glow works as outline
+		numTxt.filters = [new GlowFilter(0x000000, 0.92, 2, 2, 3, 1, false, false)];
+		addChild(numTxt);
+
+		subTxt = new TextField();
+		subTxt.selectable = false;
+		subTxt.mouseEnabled = false;
+		subTxt.defaultTextFormat = new TextFormat("_sans", 11, 0xFFD7D7E0);
+		subTxt.autoSize = LEFT;
+		subTxt.multiline = true;
+		subTxt.filters = [new GlowFilter(0x000000, 0.9, 1.5, 1.5, 2, 1, false, false)];
+		addChild(subTxt);
+
+		bg = new Sprite();
+		bg.mouseEnabled = false;
+		addChild(bg); // badge sits underneath both text fields
+
+		#if sys
+		cpuTime = readCpuTime(); // prime the diff baseline
+		cpuTick = Sys.time();
+		#end
+
 		addEventListener(Event.ENTER_FRAME, onEnterFrame);
 	}
 
 	function onEnterFrame(_:Event):Void
 	{
-		var now:Float = openfl.Lib.getTimer() / 1000;
-		elapsed += now - last;
-		last = now;
-		frames++;
+		if (!visible)
+			return;
 
-		if (elapsed >= REFRESH)
+		frameCount++;
+
+		// wall-clock delta: ENTER_FRAME deltaTime is Int-ms quantised
+		var now:Float = haxe.Timer.stamp();
+		if (lastStamp > 0)
+			elapsedMs += (now - lastStamp) * 1000.0;
+		lastStamp = now;
+
+		if (elapsedMs < REFRESH_MS)
+			return;
+
+		var currentFPS:Int = Math.round(frameCount / (elapsedMs / 1000));
+		frameCount = 0;
+		elapsedMs = 0;
+
+		var mem:Float = currentMemoryBytes();
+		if (mem > peakMem)
+			peakMem = mem;
+
+		#if sys
+		cpuSamples++;
+		if (cpuSamples % STATS_PER_CPU_SAMPLE == 0)
+			sampleCpu();
+		#end
+
+		numTxt.text = Std.string(currentFPS);
+		numTxt.textColor = fpsColor(currentFPS);
+
+		var lines:Array<String> = [
+			'MEM ' + formatMem(mem),
+			'PEAK ' + formatMem(peakMem),
+			#if sys
+			'CPU ' + Math.round(cpuPct) + '%'
+			#end
+		];
+		subTxt.text = lines.join('\n');
+
+		layoutBadge(lines.length);
+	}
+
+	/** Green when smooth, yellow when dipping, red when struggling. */
+	function fpsColor(fps:Int):Int
+	{
+		if (fps >= 55) return 0xFF00FF00;
+		if (fps >= 30) return 0xFFFFFF00;
+		return 0xFFFF0000;
+	}
+
+	function layoutBadge(subLines:Int):Void
+	{
+		var side:Float = Math.round(subLines <= 0 ? BG_SIDE : (subLines <= 2 ? BG_SIDE_2 : BG_SIDE_MAX));
+		redrawBadge(side);
+
+		// centre the number + stat block vertically inside the badge
+		var numH:Float = numTxt.textHeight;
+		var lineH:Float = 13;
+		var blockH:Float = numH + (subLines > 0 ? 2 + subLines * lineH : 0);
+		var top:Float = (side - blockH) * 0.5;
+		if (top < 4) top = 4;
+
+		var wantX:Float = Math.round((side - numTxt.width) * 0.5);
+		if (wantX < 0) wantX = 0;
+		if (numTxt.x != wantX) numTxt.x = wantX;
+		if (numTxt.y != top) numTxt.y = top;
+
+		if (subLines > 0)
 		{
-			text = "FPS: " + Math.round(frames / elapsed);
-			frames = 0;
-			elapsed = 0;
+			var subX:Float = Math.round((side - subTxt.width) * 0.5);
+			var subY:Float = top + numH + 2;
+			if (subTxt.x != subX) subTxt.x = subX;
+			if (subTxt.y != subY) subTxt.y = subY;
 		}
+	}
+
+	/** Badge bitmap is only redrawn when the tier changes. */
+	function redrawBadge(side:Float):Void
+	{
+		var s:Float = Math.round(side);
+		if (s == lastSide)
+			return;
+		lastSide = s;
+
+		bg.graphics.clear();
+		bg.graphics.beginFill(BG_RGB, BG_ALPHA);
+		bg.graphics.drawRoundRect(0, 0, s, s, BG_CORNER, BG_CORNER);
+		bg.graphics.lineStyle(1, BG_LINE_RGB, BG_LINE_A);
+		bg.graphics.drawRoundRect(0.5, 0.5, s - 1, s - 1, BG_CORNER, BG_CORNER);
+		bg.graphics.endFill();
+	}
+
+	// ------------------------------------------------------------------
+	// system stats
+	// ------------------------------------------------------------------
+
+	/**
+	 * "Memory" as the OS sees it (resident set), so the number actually
+	 * reflects textures/audio instead of only the Haxe GC heap.
+	 */
+	static function currentMemoryBytes():Float
+	{
+		#if linux
+		try
+		{
+			// statm: size resident shared ... (in pages)
+			var statm:String = sys.io.File.getContent('/proc/self/statm');
+			var pages:Float = Std.parseFloat(statm.split(' ')[1]);
+			if (Math.isFinite(pages) && pages > 0)
+				return pages * 4096;
+		}
+		catch (e:Dynamic) {}
+		#end
+
+		var mem:Float = openfl.system.System.totalMemory;
+		if (mem < 0) mem += 4294967296; // Int overflow past 2GB
+		return mem;
+	}
+
+	#if sys
+	function readCpuTime():Float
+	{
+		#if cpp
+		return untyped __cpp__("::ncr_cpu_time()");
+		#else
+		return -1;
+		#end
+	}
+
+	/** Process-wide CPU time delta over wall time (single-core scale). */
+	function sampleCpu():Void
+	{
+		var now:Float = Sys.time();
+		var t:Float = readCpuTime();
+		if (t >= 0 && cpuTime >= 0)
+		{
+			var dt:Float = now - cpuTick;
+			var dc:Float = t - cpuTime;
+			if (dt > 0 && dc >= 0)
+				cpuPct = dc / dt * 100;
+		}
+		cpuTick = now;
+		cpuTime = t;
+	}
+	#end
+
+	function formatMem(mem:Float):String
+	{
+		if (mem >= 1024 * 1024 * 1024)
+			return Math.round(mem / (1024 * 1024 * 1024) * 100) / 100 + ' GB';
+		else if (mem > 1024 * 1024)
+			return Math.round(mem / (1024 * 1024)) + ' MB';
+		else
+			return Math.round(mem / 1024) + ' KB';
 	}
 }

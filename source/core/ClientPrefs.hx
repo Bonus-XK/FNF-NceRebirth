@@ -25,6 +25,8 @@ class ClientPrefs
 	public static var flashingLights:Bool = true;
 	/** Play a short click on every successful note hit. */
 	public static var hitsounds:Bool = false;
+	/** NovaComet-style FPS badge in the top-left corner. */
+	public static var showFPS:Bool = true;
 
 	// --- audio (0..1) ------------------------------------------------------
 	public static var masterVolume:Float = 1.0;
@@ -71,6 +73,7 @@ class ClientPrefs
 		if (d.flashingLights != null) flashingLights = d.flashingLights;
 		if (d.hitsounds != null) hitsounds = d.hitsounds;
 		if (d.hitsoundVolume != null) hitsoundVolume = d.hitsoundVolume;
+		if (d.showFPS != null) showFPS = d.showFPS;
 
 		// `volume` is the vanilla key, kept so existing saves carry over
 		if (d.masterVolume != null) masterVolume = d.masterVolume;
@@ -102,6 +105,7 @@ class ClientPrefs
 		d.flashingLights = flashingLights;
 		d.hitsounds = hitsounds;
 		d.hitsoundVolume = hitsoundVolume;
+		d.showFPS = showFPS;
 		d.masterVolume = masterVolume;
 		d.musicVolume = musicVolume;
 		d.sfxVolume = sfxVolume;
