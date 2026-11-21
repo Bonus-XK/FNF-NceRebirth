@@ -30,6 +30,13 @@ import core.Highscore;
 import net.NGio;
 import core.PlayerSettings;
 import APIStuff;
+import AutoJump;
+import chart.Song;
+import states.PlayState;
+import states.FreeplayState;
+import states.StoryMenuState;
+import states.OptionsMenu;
+import states.ChartingState;
 
 using StringTools;
 
@@ -94,11 +101,60 @@ class TitleState extends MusicBeatState
 		#elseif CHARTING
 		FlxG.switchState(new ChartingState());
 		#else
-		new FlxTimer().start(1, function(tmr:FlxTimer)
+		// Debug auto-jump (--song / --state / --diff, or NC_* env vars).
+		// Runs after all init (save bind, Highscore.load) so target states are safe.
+		if (AutoJump.enabled)
 		{
-			startIntro();
-		});
+			trace('[AutoJump] ' + AutoJump.describe());
+			new FlxTimer().start(0.1, function(tmr:FlxTimer) performAutoJump());
+		}
+		else
+		{
+			new FlxTimer().start(1, function(tmr:FlxTimer)
+			{
+				startIntro();
+			});
+		}
 		#end
+	}
+
+	/**
+	 * Shared entry point for debug auto-jumps. Called from TitleState on launch
+	 * and can be reused by other states. Falls back to the title on unknown ids.
+	 */
+	public static function performAutoJump():Void
+	{
+		if (AutoJump.song != null)
+		{
+			try
+			{
+				PlayState.SONG = Song.loadFromJson(AutoJump.song.toLowerCase(), AutoJump.song.toLowerCase());
+			}
+			catch (e:Dynamic)
+			{
+				trace('[AutoJump] could not load song "${AutoJump.song}": ' + e + ' - falling back to tutorial');
+				PlayState.SONG = Song.loadFromJson('tutorial', 'tutorial');
+			}
+			PlayState.isStoryMode = false;
+			PlayState.storyDifficulty = AutoJump.diff;
+			trace('[AutoJump] -> PlayState song=' + AutoJump.song + ' diff=' + AutoJump.diff);
+			FlxG.switchState(new PlayState());
+			return;
+		}
+
+		switch (AutoJump.state != null ? AutoJump.state.toLowerCase() : '')
+		{
+			case 'freeplay':
+				FlxG.switchState(new FreeplayState());
+			case 'story':
+				FlxG.switchState(new StoryMenuState());
+			case 'options':
+				FlxG.switchState(new OptionsMenu());
+			case 'charting':
+				FlxG.switchState(new ChartingState());
+			default:
+				trace('[AutoJump] unknown state, staying on title');
+		}
 	}
 
 	var logoBl:FlxSprite;
@@ -280,7 +336,12 @@ class TitleState extends MusicBeatState
 
 				var version:String = "v" + Application.current.meta.get('version');
 
-				if (version.trim() != NGio.GAME_VER_NUMS && !OutdatedSubState.leftState)
+				// Only run the version check when Newgrounds is actually configured.
+				// Offline builds have an empty NG key, so GAME_VER_NUMS stays "" and
+				// every launch would incorrectly show the "outdated version" popup.
+				var onlineVersionCheck:Bool = NGio.GAME_VER_NUMS != "";
+
+				if (onlineVersionCheck && version.trim() != NGio.GAME_VER_NUMS && !OutdatedSubState.leftState)
 				{
 					trace('OLD VERSION!');
 					FlxG.switchState(new OutdatedSubState());

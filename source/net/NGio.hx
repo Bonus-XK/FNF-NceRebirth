@@ -34,6 +34,16 @@ class NGio
 	public static var GAME_VER_NUMS:String = '';
 	public static var gotOnlineVer:Bool = false;
 
+	/**
+	 * Newgrounds is optional: with an empty API key (the default for local/offline
+	 * builds) NG.core is never created, so calling NG.core.* would segfault.
+	 * Every public helper below guards on this.
+	 */
+	static function isReady():Bool
+	{
+		return NG.core != null;
+	}
+
 	public static function noLogin(api:String)
 	{
 		trace('INIT NOLOGIN');
@@ -155,7 +165,7 @@ class NGio
 
 	inline static public function postScore(score:Int = 0, song:String)
 	{
-		if (isLoggedIn)
+		if (isReady() && isLoggedIn)
 		{
 			for (id in NG.core.scoreBoards.keys())
 			{
@@ -192,16 +202,17 @@ class NGio
 
 	inline static public function logEvent(event:String)
 	{
+		if (!isReady()) return; // offline build - no Newgrounds session
 		NG.core.calls.event.logEvent(event).send();
 		trace('should have logged: ' + event);
 	}
 
 	inline static public function unlockMedal(id:Int)
 	{
-		if (isLoggedIn)
+		if (isReady() && isLoggedIn)
 		{
 			var medal = NG.core.medals.get(id);
-			if (!medal.unlocked)
+			if (medal != null && !medal.unlocked)
 				medal.sendUnlock();
 		}
 	}
