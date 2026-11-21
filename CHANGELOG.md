@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- Options screen rebuilt after the official 0.8 rewrite: root page with large centred categories, preferences page with checkbox / number / enum rows (control left of the label like the original), selected-row highlight + indent, bottom description box and a scrolling list
+- New preferences: Downscroll, Middlescroll, Note Splashes, Flashing Lights, Hit Sounds, Hit Sound Volume, Music / SFX / Master volume split
+- Note splashes use the official `noteSplashes` atlas; the note hit click is a generated sound
+- `AutoJump --state=prefs`
+### Changed
+- Every `FlxG.sound.play()` call routes through the SFX volume; song/vocal tracks follow Music Volume
 - `Judgement` (core): one place for the hit windows, ratings, scores and accuracy weights
 - `ClientPrefs` (core): persistent Ghost Tapping and Input Offset settings
 - Options: Ghost Tapping toggle and Input Offset row (with tap-based auto calibration screen)

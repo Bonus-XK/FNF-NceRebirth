@@ -1,43 +1,117 @@
 package core;
 
 import flixel.FlxG;
+import flixel.sound.FlxSound;
 
 /**
- * Gameplay-feel settings that persist across runs (backed by FlxG.save.data).
+ * Gameplay and presentation preferences, persisted through FlxG.save.data.
  *
- * Kept separate from the Options state so PlayState can read a value without
- * caring where it was configured.
+ * Everything the options menu can change lives here, so the game can read a
+ * value without knowing which screen set it, and so there is exactly one place
+ * that decides how a stored value is applied (volumes, hit sounds, layout).
  */
 class ClientPrefs
 {
-	/**
-	 * When true, pressing a direction that has no hittable note does nothing
-	 * instead of breaking the combo. Every modern engine defaults to this: the
-	 * "phantom miss" from a stray tap is the single most complained-about part
-	 * of vanilla's judging.
-	 */
+	// --- gameplay ----------------------------------------------------------
+	/** Empty presses (no note in that lane) do not break combo / drain health. */
 	public static var ghostTapping:Bool = true;
+	/** Notes come from the top and are hit at the bottom of the screen. */
+	public static var downscroll:Bool = false;
+	/** Strumline sits at the vertical centre instead of the top. */
+	public static var middlescroll:Bool = false;
+	/** Spawn a burst on the receptor when a note is hit. */
+	public static var noteSplashes:Bool = true;
+	/** When off, strobe / flash effects are dampened (photosensitivity). */
+	public static var flashingLights:Bool = true;
+	/** Play a short click on every successful note hit. */
+	public static var hitsounds:Bool = false;
 
-	/** Read stored values. Safe to call more than once. */
+	// --- audio (0..1) ------------------------------------------------------
+	public static var masterVolume:Float = 1.0;
+	public static var musicVolume:Float = 1.0;
+	public static var sfxVolume:Float = 1.0;
+	public static var hitsoundVolume:Float = 0.6;
+
+	/**
+	 * Reads stored values into the statics. Safe to call repeatedly and safe
+	 * when there is no save file yet.
+	 */
 	public static function load():Void
 	{
 		if (FlxG.save == null || FlxG.save.data == null)
 			return;
 
-		if (FlxG.save.data.ghostTapping != null)
-			ghostTapping = FlxG.save.data.ghostTapping;
-		if (FlxG.save.data.inputOffset != null)
-			Conductor.offset = FlxG.save.data.inputOffset;
+		var d:Dynamic = FlxG.save.data;
+
+		if (d.ghostTapping != null) ghostTapping = d.ghostTapping;
+		if (d.downscroll != null) downscroll = d.downscroll;
+		if (d.middlescroll != null) middlescroll = d.middlescroll;
+		if (d.noteSplashes != null) noteSplashes = d.noteSplashes;
+		if (d.flashingLights != null) flashingLights = d.flashingLights;
+		if (d.hitsounds != null) hitsounds = d.hitsounds;
+		if (d.hitsoundVolume != null) hitsoundVolume = d.hitsoundVolume;
+
+		// `volume` is the vanilla key, kept so existing saves carry over
+		if (d.masterVolume != null) masterVolume = d.masterVolume;
+		else if (d.volume != null) masterVolume = d.volume;
+		if (d.musicVolume != null) musicVolume = d.musicVolume;
+		if (d.sfxVolume != null) sfxVolume = d.sfxVolume;
+
+		if (d.inputOffset != null) Conductor.offset = d.inputOffset;
+
+		applyVolumes();
 	}
 
-	/** Write the current values back to disk. */
+	/** Writes the current values out. */
 	public static function save():Void
 	{
 		if (FlxG.save == null || FlxG.save.data == null)
 			return;
 
-		FlxG.save.data.ghostTapping = ghostTapping;
-		FlxG.save.data.inputOffset = Conductor.offset;
+		var d:Dynamic = FlxG.save.data;
+
+		d.ghostTapping = ghostTapping;
+		d.downscroll = downscroll;
+		d.middlescroll = middlescroll;
+		d.noteSplashes = noteSplashes;
+		d.flashingLights = flashingLights;
+		d.hitsounds = hitsounds;
+		d.hitsoundVolume = hitsoundVolume;
+		d.masterVolume = masterVolume;
+		d.musicVolume = musicVolume;
+		d.sfxVolume = sfxVolume;
+		d.inputOffset = Conductor.offset;
+		d.volume = masterVolume; // legacy key
+
 		FlxG.save.flush();
+	}
+
+	/** Pushes the volume prefs into the audio engine. */
+	public static function applyVolumes():Void
+	{
+		FlxG.sound.volume = masterVolume;
+
+		if (FlxG.sound.music != null)
+			FlxG.sound.music.volume = musicVolume;
+	}
+
+	/** Volume the instrumental / vocals tracks should sit at. */
+	public static function musicLevel():Float
+	{
+		return musicVolume;
+	}
+
+	/** Play a UI / game sound respecting the sfx slider. */
+	public static function playSfx(path:String, volume:Float = 1.0):Void
+	{
+		FlxG.sound.play(path, volume * sfxVolume);
+	}
+
+	public static function playHitSound():Void
+	{
+		if (!hitsounds || hitsoundVolume <= 0)
+			return;
+
+		FlxG.sound.play('assets/sounds/hitsound' + states.TitleState.soundExt, hitsoundVolume * sfxVolume * 0.9);
 	}
 }

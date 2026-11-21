@@ -1,5 +1,6 @@
 package states;
 
+import core.ClientPrefs;
 import flixel.FlxG;
 import flixel.FlxSprite;
 import flixel.text.FlxText;
@@ -216,7 +217,7 @@ class CreditsState extends MusicBeatState
 	function changeSelection(change:Int = 0):Void
 	{
 		if (change != 0)
-			FlxG.sound.play('assets/sounds/scrollMenu' + TitleState.soundExt, 0.4);
+			ClientPrefs.playSfx('assets/sounds/scrollMenu' + TitleState.soundExt, 0.4);
 
 		var guard:Int = 0;
 		do
@@ -380,7 +381,7 @@ class CreditsState extends MusicBeatState
 			{
 				quitting = true;
 				if (colorTween != null) colorTween.cancel();
-				FlxG.sound.play('assets/sounds/cancelMenu' + TitleState.soundExt);
+				ClientPrefs.playSfx('assets/sounds/cancelMenu' + TitleState.soundExt);
 				FlxG.switchState(new MainMenuState());
 				return;
 			}

@@ -1,5 +1,6 @@
 package states;
 
+import core.ClientPrefs;
 import flixel.FlxG;
 import flixel.FlxSprite;
 import flixel.FlxState;
@@ -157,6 +158,9 @@ class TitleState extends MusicBeatState
 			case 'story':
 				FlxG.switchState(new StoryMenuState());
 			case 'options':
+				FlxG.switchState(new OptionsMenu());
+			case 'prefs' | 'preferences':
+				OptionsMenu.pendingPage = 1;
 				FlxG.switchState(new OptionsMenu());
 			case 'latency' | 'calibration':
 				FlxG.switchState(new LatencyState());
@@ -337,7 +341,7 @@ class TitleState extends MusicBeatState
 			titleText.animation.play('press');
 
 			FlxG.camera.flash(FlxColor.WHITE, 1);
-			FlxG.sound.play('assets/sounds/confirmMenu' + TitleState.soundExt, 0.7);
+			ClientPrefs.playSfx('assets/sounds/confirmMenu' + TitleState.soundExt, 0.7);
 
 			transitioning = true;
 			// FlxG.sound.music.stop();
@@ -363,7 +367,7 @@ class TitleState extends MusicBeatState
 					FlxG.switchState(new MainMenuState());
 				}
 			});
-			// FlxG.sound.play('assets/music/titleShoot' + TitleState.soundExt, 0.7);
+			// ClientPrefs.playSfx('assets/music/titleShoot' + TitleState.soundExt, 0.7);
 		}
 
 		if (pressedEnter && !skippedIntro)

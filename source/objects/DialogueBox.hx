@@ -1,5 +1,6 @@
 package objects;
 
+import core.ClientPrefs;
 import flixel.FlxG;
 import flixel.FlxSprite;
 import flixel.addons.text.FlxTypeText;
@@ -90,7 +91,7 @@ class DialogueBox extends FlxSpriteGroup
 				box.animation.addByPrefix('normalOpen', 'Text Box Appear', 24, false);
 				box.animation.addByIndices('normal', 'Text Box Appear', [4], "", 24);
 			case 'roses':
-				FlxG.sound.play('assets/sounds/ANGRY_TEXT_BOX' + TitleState.soundExt);
+				ClientPrefs.playSfx('assets/sounds/ANGRY_TEXT_BOX' + TitleState.soundExt);
 
 				box.frames = FlxAtlasFrames.fromSparrow('assets/images/weeb/pixelUI/dialogueBox-senpaiMad.png',
 					'assets/images/weeb/pixelUI/dialogueBox-senpaiMad.xml');
@@ -177,7 +178,7 @@ class DialogueBox extends FlxSpriteGroup
 		{
 			remove(dialogue);
 				
-			FlxG.sound.play('assets/sounds/clickText' + TitleState.soundExt, 0.8);
+			ClientPrefs.playSfx('assets/sounds/clickText' + TitleState.soundExt, 0.8);
 
 			if (dialogueList[1] == null && dialogueList[0] != null)
 			{

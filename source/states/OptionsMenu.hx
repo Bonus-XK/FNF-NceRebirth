@@ -3,6 +3,7 @@ package states;
 import flixel.FlxG;
 import flixel.FlxSprite;
 import flixel.group.FlxGroup.FlxTypedGroup;
+import flixel.math.FlxMath;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
 import core.ClientPrefs;
@@ -11,267 +12,603 @@ import core.Highscore;
 import core.Lang;
 
 /**
- * Options menu: master volume, default difficulty, reset scores.
+ * Options screen, laid out like the official 0.8 rewrite:
  *
- * Left/Right adjusts values, Enter activates actions, Back returns.
- * Settings persist through FlxG.save. Text uses the project's crisp setup
- * (vcr.ttf + black outline + hinting on).
+ *  - a root page listing the categories as large centred text, and
+ *  - a preferences page where every row is "control + label" (a checkbox sprite
+ *    for toggles, a right-aligned value for numbers / enums). The selected row
+ *    is indented slightly and highlighted, and a description box is pinned to
+ *    the bottom.
+ *
+ * The old screen was a flat text list with the value glued onto the label, so
+ * nothing could be toggled, dragged or scrolled.
+ *
+ * All values live in ClientPrefs; this file only presents them.
  */
 class OptionsMenu extends MusicBeatState
 {
-	static inline var ROW_H = 64;
+	// --- pages -------------------------------------------------------------
+	static inline var PAGE_MAIN:Int = 0;
+	static inline var PAGE_PREFS:Int = 1;
 
-	static inline var ROW_VOLUME = 0;
-	static inline var ROW_DIFF = 1;
-	static inline var ROW_GHOST = 2;
-	static inline var ROW_OFFSET = 3;
-	static inline var ROW_LANG = 4;
-	static inline var ROW_RESET = 5;
-	static inline var ROW_BACK = 6;
+	// --- row kinds ---------------------------------------------------------
+	static inline var KIND_ACTION:Int = 0;
+	static inline var KIND_BOOL:Int = 1;
+	static inline var KIND_NUMBER:Int = 2;
+	static inline var KIND_ENUM:Int = 3;
 
-	// keys are resolved through Lang at render time so switching is instant
-	var rowKeys:Array<String> = ["opt.volume", "opt.diff", "opt.ghost", "opt.offset", "opt.lang", "opt.reset", "opt.back"];
-	var values:Array<String> = [];
+	/** Remembered so switching language can rebuild the screen in place. */
+	static var rememberedPage:Int = PAGE_MAIN;
+	static var rememberedIndex:Int = 0;
 
-	var grpRows:FlxTypedGroup<FlxText>;
-	var title:FlxText;
-	var hint:FlxText;
+	/** Debug hook (AutoJump --state=prefs): open straight on a given page. */
+	public static var pendingPage:Int = -1;
+
+	// layout, in the 1280x720 design space
+	static inline var MAIN_TOP:Float = 130;
+	static inline var MAIN_ROW_H:Float = 96;
+	static inline var PREF_TOP:Float = 96;
+	static inline var PREF_ROW_H:Float = 108;
+	static inline var VIEW_TOP:Float = 70;
+	static inline var VIEW_BOTTOM:Float = 560;
+	/** Label / control columns. Control sits left of the label, like the original. */
+	static inline var CTRL_RIGHT:Float = 430;
+	static inline var LABEL_X:Float = 466;
+	static inline var HIGHLIGHT_X:Float = 258;
+	static inline var HIGHLIGHT_W:Float = 764;
+	static inline var INDENT:Float = 26;
+
+	var page:Int = PAGE_MAIN;
 	var curSelected:Int = 0;
 
-	var volume:Float = 1.0;
-	var diff:Int = 1;
+	var rows:Array<OptionRow> = [];
+	var content:FlxTypedGroup<FlxSprite>;
 
+	var descBox:FlxSprite;
+	var descText:FlxText;
+	var hintText:FlxText;
+
+	var scroll:Float = 0;
+	var targetScroll:Float = 0;
 	var resetArmed:Bool = false;
 
 	override function create()
 	{
-		var bg = new FlxSprite(-80).loadGraphic('assets/images/menuDesat.png');
+		ClientPrefs.load();
+
+		var bg:FlxSprite = new FlxSprite(-80).loadGraphic('assets/images/menuDesat.png');
 		bg.scrollFactor.set();
 		bg.setGraphicSize(Std.int(bg.width * 1.1));
 		bg.updateHitbox();
 		bg.screenCenter();
-		bg.color = 0xFFea71fd;
+		bg.color = 0xFF8f6bd8;
 		add(bg);
 
-		loadSettings();
+		content = new FlxTypedGroup<FlxSprite>();
+		add(content);
 
-		title = makeText(0, 40, Lang.t("opt.title"), 48, FlxColor.WHITE);
-		title.screenCenter(X);
-		add(title);
+		descBox = new FlxSprite((FlxG.width - 1040) * 0.5, 586).makeGraphic(1, 1, FlxColor.BLACK);
+		descBox.alpha = 0.55;
+		descBox.setGraphicSize(1040, 74);
+		descBox.updateHitbox();
+		descBox.scrollFactor.set();
+		add(descBox);
 
-		grpRows = new FlxTypedGroup<FlxText>();
-		add(grpRows);
+		descText = new FlxText(120, 604, 1040, "", 22);
+		descText.setFormat(Lang.font(), 22, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+		descText.antialiasing = true;
+		descText.scrollFactor.set();
+		add(descText);
 
-		for (i in 0...rowKeys.length)
-		{
-			var t = makeText(FlxG.width * 0.5 - 260, 150 + i * ROW_H, "", 28, FlxColor.WHITE);
-			t.ID = i;
-			grpRows.add(t);
-		}
+		hintText = new FlxText(0, FlxG.height - 34, FlxG.width, "", 15);
+		hintText.setFormat(Lang.font(), 15, 0xFFB0B0B0, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+		hintText.antialiasing = true;
+		hintText.scrollFactor.set();
+		add(hintText);
 
-		hint = makeText(0, FlxG.height - 60, "", 16, 0xFFAAAAAA);
-		hint.screenCenter(X);
-		add(hint);
-
-		refreshValues();
-		changeSelection(0);
+		page = (pendingPage >= 0) ? pendingPage : rememberedPage;
+		pendingPage = -1;
+		buildPage();
 
 		super.create();
+
+		changeSelection(rememberedIndex, 0);
 	}
 
-	function makeText(x:Float, y:Float, txt:String, size:Int, color:FlxColor):FlxText
+	// =====================================================================
+	// pages
+	// =====================================================================
+
+	function buildPage():Void
 	{
-		var t = new FlxText(x, y, 0, txt, size);
-		t.setFormat(Lang.font(), size, color, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
-		t.antialiasing = true; // hinting ON -> crisp
-		t.scrollFactor.set();
-		return t;
+		for (row in rows)
+			row.dispose();
+		content.clear();
+		rows = [];
+
+		scroll = 0;
+		targetScroll = 0;
+
+		if (page == PAGE_MAIN)
+			buildMainPage();
+		else
+			buildPrefsPage();
+
+		layoutRows();
+		refreshTexts();
 	}
 
-	function loadSettings()
+	function buildMainPage():Void
 	{
-		if (FlxG.save.data.volume != null)
-			volume = FlxG.save.data.volume;
-		if (FlxG.save.data.defaultDiff != null)
-			diff = FlxG.save.data.defaultDiff;
-
-		// ghost tapping + input offset live in ClientPrefs so PlayState can read
-		// them without going through this state
-		ClientPrefs.load();
-
-		FlxG.sound.volume = volume;
-	}
-
-	function saveSettings()
-	{
-		FlxG.save.data.volume = volume;
-		FlxG.save.data.defaultDiff = diff;
-		FlxG.save.flush();
-		ClientPrefs.save();
-	}
-
-	function refreshValues()
-	{
-		var off:Float = Conductor.offset;
-		values = [
-			Std.int(volume * 100) + "%",
-			diffName(diff),
-			ClientPrefs.ghostTapping ? Lang.t("opt.on") : Lang.t("opt.off"),
-			(off > 0 ? "+" : "") + Std.int(off) + " ms",
-			Lang.displayName(Lang.current),
-			resetArmed ? Lang.t("opt.enterAgain") : Lang.t("opt.enterReset"),
-			""
-		];
-
-		for (item in grpRows.members)
+		addAction(Lang.t("opt.preferences"), Lang.t("desc.preferences"), function()
 		{
-			var i = item.ID;
-			var selected = (i == curSelected);
-			var left = selected ? "> " : "  ";
-			var text = left + Lang.t(rowKeys[i]);
-			if (values[i] != "")
-				text += "  :  " + values[i];
-			item.text = text;
-			item.color = selected ? FlxColor.YELLOW : FlxColor.WHITE;
-			if (i == ROW_RESET && resetArmed)
-				item.color = 0xFFFF5555;
+			page = PAGE_PREFS;
+			rememberedPage = PAGE_PREFS;
+			buildPage();
+			changeSelection(0, 0);
+		}, 42);
+
+		addAction(Lang.t("opt.lag"), Lang.t("desc.lag"), function()
+		{
+			ClientPrefs.save();
+			FlxG.switchState(new LatencyState());
+		}, 42);
+
+		addAction(Lang.t("opt.reset"), Lang.t("desc.reset"), function()
+		{
+			if (!resetArmed)
+			{
+				resetArmed = true;
+				ClientPrefs.playSfx('assets/sounds/confirmMenu' + TitleState.soundExt, 0.7);
+				rows[curSelected].desc = Lang.t("desc.resetArmed");
+			}
+			else
+			{
+				Highscore.songScores = new Map();
+				FlxG.save.data.songScores = null;
+				FlxG.save.flush();
+				resetArmed = false;
+				ClientPrefs.playSfx('assets/sounds/confirmMenu' + TitleState.soundExt, 0.7);
+				rows[curSelected].desc = Lang.t("desc.resetDone");
+			}
+			refreshTexts();
+		}, 42);
+
+		addAction(Lang.t("opt.exit"), Lang.t("desc.exit"), function()
+		{
+			leave();
+		}, 42);
+	}
+
+	function buildPrefsPage():Void
+	{
+		// ---- gameplay ----
+		addToggle(Lang.t("opt.downscroll"), Lang.t("desc.downscroll"), function() return ClientPrefs.downscroll, function(v:Bool)
+		{
+			ClientPrefs.downscroll = v;
+			if (v) ClientPrefs.middlescroll = false; // the two layouts are exclusive
+			ClientPrefs.save();
+		});
+
+		addToggle(Lang.t("opt.middlescroll"), Lang.t("desc.middlescroll"), function() return ClientPrefs.middlescroll, function(v:Bool)
+		{
+			ClientPrefs.middlescroll = v;
+			if (v) ClientPrefs.downscroll = false;
+			ClientPrefs.save();
+		});
+
+		addToggle(Lang.t("opt.ghost"), Lang.t("desc.ghost"), function() return ClientPrefs.ghostTapping, function(v:Bool)
+		{
+			ClientPrefs.ghostTapping = v;
+			ClientPrefs.save();
+		});
+
+		addToggle(Lang.t("opt.splashes"), Lang.t("desc.splashes"), function() return ClientPrefs.noteSplashes, function(v:Bool)
+		{
+			ClientPrefs.noteSplashes = v;
+			ClientPrefs.save();
+		});
+
+		addToggle(Lang.t("opt.flash"), Lang.t("desc.flash"), function() return ClientPrefs.flashingLights, function(v:Bool)
+		{
+			ClientPrefs.flashingLights = v;
+			ClientPrefs.save();
+		});
+
+		addToggle(Lang.t("opt.hitsound"), Lang.t("desc.hitsound"), function() return ClientPrefs.hitsounds, function(v:Bool)
+		{
+			ClientPrefs.hitsounds = v;
+			ClientPrefs.save();
+			if (v) ClientPrefs.playHitSound();
+		});
+
+		// ---- audio ----
+		addPercent(Lang.t("opt.hitsoundvol"), Lang.t("desc.hitsoundvol"), function() return ClientPrefs.hitsoundVolume,
+			function(v:Float)
+			{
+				ClientPrefs.hitsoundVolume = v;
+				ClientPrefs.save();
+				ClientPrefs.playHitSound();
+			});
+
+		addPercent(Lang.t("opt.volume"), Lang.t("desc.volume"), function() return ClientPrefs.masterVolume, function(v:Float)
+		{
+			ClientPrefs.masterVolume = v;
+			ClientPrefs.applyVolumes();
+			ClientPrefs.save();
+		});
+
+		addPercent(Lang.t("opt.musicvol"), Lang.t("desc.musicvol"), function() return ClientPrefs.musicVolume, function(v:Float)
+		{
+			ClientPrefs.musicVolume = v;
+			ClientPrefs.applyVolumes();
+			ClientPrefs.save();
+		});
+
+		addPercent(Lang.t("opt.sfxvol"), Lang.t("desc.sfxvol"), function() return ClientPrefs.sfxVolume, function(v:Float)
+		{
+			ClientPrefs.sfxVolume = v;
+			ClientPrefs.save();
+			ClientPrefs.playSfx('assets/sounds/scrollMenu' + TitleState.soundExt, 0.5);
+		});
+
+		// ---- timing ----
+		addNumber(Lang.t("opt.offset"), Lang.t("desc.offset"), function() return Conductor.offset, function(v:Float)
+		{
+			Conductor.offset = v;
+			ClientPrefs.save();
+		}, -200, 200, 1, function(v:Float) return (v > 0 ? "+" : "") + Std.int(v) + " ms");
+
+		// ---- misc ----
+		addEnum(Lang.t("opt.diff"), Lang.t("desc.diff"), [Lang.t("diff.easy"), Lang.t("diff.normal"), Lang.t("diff.hard")], function()
+		{
+			var saved:Dynamic = FlxG.save.data.defaultDiff;
+			return (saved == null) ? 1 : (saved : Int);
+		}, function(i:Int)
+		{
+			FlxG.save.data.defaultDiff = i;
+			FlxG.save.flush();
+		});
+
+		addEnum(Lang.t("opt.lang"), Lang.t("desc.lang"), [Lang.displayName("en"), Lang.displayName("zh")], function()
+		{
+			return Lang.current == "zh" ? 1 : 0;
+		}, function(i:Int)
+		{
+			var code:String = (i == 1) ? "zh" : "en";
+			if (code == Lang.current)
+				return;
+
+			// rebuild the whole state so the font and every label follow the language
+			rememberedPage = PAGE_PREFS;
+			rememberedIndex = curSelected;
+			Lang.current = code;
+			FlxG.resetState();
+		});
+	}
+
+	// =====================================================================
+	// row construction
+	// =====================================================================
+
+	function addAction(label:String, desc:String, onActivate:Void->Void, size:Int = 28):Void
+	{
+		var row = newRow(KIND_ACTION, label, desc, size);
+		row.onActivate = onActivate;
+	}
+
+	function addToggle(label:String, desc:String, get:Void->Bool, set:Bool->Void):Void
+	{
+		var row = newRow(KIND_BOOL, label, desc);
+		row.isChecked = get;
+		row.onActivate = function()
+		{
+			var value:Bool = !row.isChecked();
+			set(value);
+			row.setCheck(value);
+			ClientPrefs.playSfx('assets/sounds/scrollMenu' + TitleState.soundExt, 0.5);
+		};
+		row.setCheck(row.isChecked());
+	}
+
+	function addNumber(label:String, desc:String, get:Void->Float, set:Float->Void, min:Float, max:Float, step:Float,
+			fmt:Float->String):Void
+	{
+		var row = newRow(KIND_NUMBER, label, desc);
+		row.min = min;
+		row.max = max;
+		row.step = step;
+		row.getValue = get;
+		row.setValue = set;
+		row.format = fmt;
+		row.onAdjust = function(dir:Int)
+		{
+			var next:Float = get() + dir * step;
+			if (next > max) next = max;
+			if (next < min) next = min;
+			if (next == get()) return;
+			set(next);
+			ClientPrefs.playSfx('assets/sounds/scrollMenu' + TitleState.soundExt, 0.35);
+		};
+	}
+
+	function addPercent(label:String, desc:String, get:Void->Float, set:Float->Void):Void
+	{
+		addNumber(label, desc, get, set, 0, 1, 0.05, function(v:Float) return Std.int(Math.round(v * 100)) + "%");
+	}
+
+	function addEnum(label:String, desc:String, options:Array<String>, getIndex:Void->Int, setIndex:Int->Void):Void
+	{
+		var row = newRow(KIND_ENUM, label, desc);
+		row.options = options;
+		row.getIndex = getIndex;
+		row.setIndex = setIndex;
+		row.onAdjust = function(dir:Int)
+		{
+			var count:Int = options.length;
+			var next:Int = (getIndex() + dir) % count;
+			if (next < 0) next += count;
+			setIndex(next);
+			ClientPrefs.playSfx('assets/sounds/scrollMenu' + TitleState.soundExt, 0.35);
+		};
+	}
+
+	function newRow(kind:Int, label:String, desc:String, size:Int = 28):OptionRow
+	{
+		var row = new OptionRow();
+		row.kind = kind;
+		row.desc = desc;
+		row.mainRow = (page == PAGE_MAIN);
+
+		var count:Int = rows.length;
+		row.y = row.mainRow ? (MAIN_TOP + count * MAIN_ROW_H) : (PREF_TOP + count * PREF_ROW_H);
+
+		row.highlight = new FlxSprite(0, 0).makeGraphic(1, 1, FlxColor.WHITE);
+		row.highlight.alpha = 0;
+		row.highlight.setGraphicSize(row.mainRow ? 780 : HIGHLIGHT_W, row.mainRow ? 72 : 64);
+		row.highlight.updateHitbox();
+		row.highlight.scrollFactor.set();
+		content.add(row.highlight);
+
+		row.label = new FlxText(0, 0, 0, label, size);
+		row.label.setFormat(Lang.font(), size, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+		row.label.antialiasing = true;
+		row.label.scrollFactor.set();
+		content.add(row.label);
+
+		if (kind == KIND_NUMBER || kind == KIND_ENUM)
+		{
+			row.valueText = new FlxText(0, 0, 0, "", 26);
+			row.valueText.setFormat(Lang.font(), 26, 0xFFFFFFFF, RIGHT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+			row.valueText.antialiasing = true;
+			row.valueText.scrollFactor.set();
+			content.add(row.valueText);
+		}
+		else if (kind == KIND_BOOL)
+		{
+			// Drawn rather than using the checkboxThingie atlas: those frames are
+			// authored for the official row metrics (140x225 with a tick that
+			// overshoots the box), which collides with neighbouring rows here.
+			row.check = new FlxSprite();
+			row.check.scrollFactor.set();
+			content.add(row.check);
+			row.setCheck(false);
 		}
 
-		hint.text = switch (curSelected)
-		{
-			case ROW_VOLUME: Lang.t("hint.volume");
-			case ROW_DIFF: Lang.t("hint.diff");
-			case ROW_GHOST: Lang.t("hint.ghost");
-			case ROW_OFFSET: Lang.t("hint.offset");
-			case ROW_LANG: Lang.t("hint.lang");
-			case ROW_RESET: Lang.t("hint.reset");
-			default: Lang.t("hint.back");
-		};
-		hint.screenCenter(X);
+		rows.push(row);
+		return row;
 	}
 
-	static function diffName(d:Int):String
+	// =====================================================================
+	// layout / rendering
+	// =====================================================================
+
+	function layoutRows():Void
 	{
-		return switch (d)
+		for (i in 0...rows.length)
 		{
-			case 0: Lang.t("diff.easy");
-			case 2: Lang.t("diff.hard");
-			default: Lang.t("diff.normal");
-		};
+			var row = rows[i];
+			var selected:Bool = (i == curSelected);
+			var indent:Float = selected ? INDENT : 0;
+			var ry:Float = row.y - scroll;
+
+			row.label.color = selected ? FlxColor.WHITE : 0xFFADADAD;
+			row.label.y = ry + (row.mainRow ? 0 : 8);
+
+			if (row.mainRow)
+			{
+				row.label.x = (FlxG.width - row.label.width) * 0.5 + indent;
+				row.highlight.x = (FlxG.width - row.highlight.width) * 0.5;
+				row.highlight.y = ry - 6;
+			}
+			else
+			{
+				row.label.x = LABEL_X + indent;
+				row.highlight.x = HIGHLIGHT_X;
+				row.highlight.y = ry - 6;
+			}
+
+			// highlight fades in for the selected row only
+			row.highlight.alpha = FlxMath.lerp(row.highlight.alpha, selected ? 0.14 : 0, 0.35);
+
+			if (row.valueText != null)
+			{
+				row.valueText.text = (row.kind == KIND_ENUM)
+					? row.options[Std.int(FlxMath.bound(row.getIndex(), 0, row.options.length - 1))]
+					: row.format(row.getValue());
+				row.valueText.color = selected ? FlxColor.WHITE : 0xFFADADAD;
+				row.valueText.y = ry + 10;
+				row.valueText.x = CTRL_RIGHT - row.valueText.width - indent;
+			}
+
+			if (row.check != null)
+			{
+				row.check.x = CTRL_RIGHT - row.check.width - 20 - indent;
+				row.check.y = ry - 3;
+				row.check.alpha = selected ? 1 : 0.75;
+			}
+		}
+	}
+
+	function refreshTexts():Void
+	{
+		if (curSelected >= 0 && curSelected < rows.length)
+			descText.text = rows[curSelected].desc;
+
+		hintText.text = (page == PAGE_MAIN)
+			? Lang.t("hint.main")
+			: Lang.t("hint.prefs");
+	}
+
+	// =====================================================================
+	// input
+	// =====================================================================
+
+	function changeSelection(delta:Int, ?playSound:Int = 1):Void
+	{
+		if (rows.length == 0)
+			return;
+
+		curSelected += delta;
+		if (curSelected < 0) curSelected = rows.length - 1;
+		if (curSelected >= rows.length) curSelected = 0;
+		rememberedIndex = curSelected;
+
+		if (playSound == 1)
+			ClientPrefs.playSfx('assets/sounds/scrollMenu' + TitleState.soundExt, 0.4);
+
+		layoutRows();
+		refreshTexts();
+	}
+
+	/** Keeps the selected row inside the visible band by scrolling the group. */
+	function updateScroll(elapsed:Float):Void
+	{
+		if (curSelected < 0 || curSelected >= rows.length)
+			return;
+
+		var row = rows[curSelected];
+		var top:Float = row.y - scroll;
+		var bottom:Float = top + (row.mainRow ? 64 : 68);
+
+		if (top < VIEW_TOP)
+			targetScroll = row.y - VIEW_TOP;
+		else if (bottom > VIEW_BOTTOM)
+			targetScroll = row.y + (bottom - top) - VIEW_BOTTOM;
+
+		if (targetScroll < 0) targetScroll = 0;
+
+		scroll = FlxMath.lerp(scroll, targetScroll, Math.min(1, elapsed * 12));
 	}
 
 	override function update(elapsed:Float)
 	{
 		super.update(elapsed);
 
-		if (controls.BACK)
-		{
-			if (resetArmed)
-			{
-				resetArmed = false;
-				refreshValues();
-			}
-			else
-			{
-				FlxG.switchState(new MainMenuState());
-				return;
-			}
-		}
-
 		if (controls.UP_P)
 			changeSelection(-1);
 		if (controls.DOWN_P)
 			changeSelection(1);
 
-		if (controls.LEFT_P)
-			adjust(-1);
-		if (controls.RIGHT_P)
-			adjust(1);
+		if (controls.LEFT_P || controls.RIGHT_P)
+		{
+			var dir:Int = controls.RIGHT_P ? 1 : -1;
+			var row = rows[curSelected];
+			if (row.onAdjust != null)
+			{
+				row.onAdjust(dir);
+				layoutRows();
+			}
+		}
 
 		if (controls.ACCEPT)
-			activate();
-	}
-
-	function changeSelection(delta:Int)
-	{
-		FlxG.sound.play('assets/sounds/scrollMenu' + TitleState.soundExt, 0.4);
-		curSelected += delta;
-		if (curSelected < 0) curSelected = rowKeys.length - 1;
-		if (curSelected >= rowKeys.length) curSelected = 0;
-		refreshValues();
-	}
-
-	function adjust(dir:Int)
-	{
-		switch (curSelected)
 		{
-			case ROW_VOLUME:
-				volume = Math.max(0, Math.min(1, volume + dir * 0.05));
-				FlxG.sound.volume = volume;
-				FlxG.sound.play('assets/sounds/scrollMenu' + TitleState.soundExt, 0.4);
-				saveSettings();
-			case ROW_DIFF:
-				diff += dir;
-				if (diff < 0) diff = 2;
-				if (diff > 2) diff = 0;
-				FlxG.sound.play('assets/sounds/scrollMenu' + TitleState.soundExt, 0.4);
-				saveSettings();
-			case ROW_GHOST:
-				ClientPrefs.ghostTapping = !ClientPrefs.ghostTapping;
-				FlxG.sound.play('assets/sounds/scrollMenu' + TitleState.soundExt, 0.4);
-				saveSettings();
-			case ROW_OFFSET:
-				// 1ms steps, 10ms with SHIFT held; clamped to a sane range
-				var step:Int = FlxG.keys.pressed.SHIFT ? 10 : 1;
-				var next:Float = Conductor.offset + dir * step;
-				if (next > 500) next = 500;
-				if (next < -500) next = -500;
-				Conductor.offset = next;
-				FlxG.sound.play('assets/sounds/scrollMenu' + TitleState.soundExt, 0.4);
-				saveSettings();
-			case ROW_LANG:
-				Lang.next(dir);
-				FlxG.sound.play('assets/sounds/confirmMenu' + TitleState.soundExt, 0.7);
-				// rebuild the whole state so fonts and every label follow the language
-				FlxG.resetState();
-				return;
-			default:
+			var row = rows[curSelected];
+			if (row.onActivate != null)
+				row.onActivate();
+			layoutRows();
+			refreshTexts();
 		}
-		refreshValues();
+
+		if (controls.BACK)
+		{
+			ClientPrefs.playSfx('assets/sounds/cancelMenu' + TitleState.soundExt, 0.7);
+			if (page == PAGE_PREFS)
+			{
+				page = PAGE_MAIN;
+				rememberedPage = PAGE_MAIN;
+				buildPage();
+				changeSelection(0, 0);
+			}
+			else
+				leave();
+			return;
+		}
+
+		layoutRows();
+		updateScroll(elapsed);
 	}
 
-	function activate()
+	function leave():Void
 	{
-		switch (curSelected)
-		{
-			case ROW_GHOST:
-				ClientPrefs.ghostTapping = !ClientPrefs.ghostTapping;
-				saveSettings();
-				FlxG.sound.play('assets/sounds/confirmMenu' + TitleState.soundExt, 0.7);
-			case ROW_OFFSET:
-				FlxG.sound.play('assets/sounds/confirmMenu' + TitleState.soundExt, 0.7);
-				FlxG.switchState(new LatencyState());
-				return;
-			case ROW_RESET:
-				if (!resetArmed)
-				{
-					resetArmed = true;
-					FlxG.sound.play('assets/sounds/confirmMenu' + TitleState.soundExt, 0.7);
-				}
-				else
-				{
-					Highscore.songScores = new Map();
-					FlxG.save.data.songScores = null;
-					FlxG.save.flush();
-					resetArmed = false;
-					FlxG.sound.play('assets/sounds/confirmMenu' + TitleState.soundExt, 0.7);
-				}
-			case ROW_BACK:
-				FlxG.sound.play('assets/sounds/confirmMenu' + TitleState.soundExt, 0.7);
-				FlxG.switchState(new MainMenuState());
-			default:
-				FlxG.sound.play('assets/sounds/confirmMenu' + TitleState.soundExt, 0.7);
-		}
-		refreshValues();
+		ClientPrefs.save();
+		ClientPrefs.playSfx('assets/sounds/confirmMenu' + TitleState.soundExt, 0.7);
+		FlxG.switchState(new MainMenuState());
+	}
+}
+
+/**
+ * One line of the options list. Holds the sprites and the callbacks needed to
+ * draw and change a single setting; OptionsMenu owns layout and input.
+ */
+class OptionRow
+{
+	public var kind:Int = 0;
+	public var y:Float = 0;
+	public var desc:String = "";
+	public var mainRow:Bool = false;
+
+	public var label:FlxText;
+	public var highlight:FlxSprite;
+	public var valueText:FlxText;
+	public var check:FlxSprite;
+
+	// number
+	public var min:Float = 0;
+	public var max:Float = 1;
+	public var step:Float = 0.05;
+	public var getValue:Void->Float;
+	public var setValue:Float->Void;
+	public var format:Float->String;
+
+	// enum
+	public var options:Array<String>;
+	public var getIndex:Void->Int;
+	public var setIndex:Int->Void;
+
+	// shared
+	public var isChecked:Void->Bool;
+	public var onAdjust:Int->Void;
+	public var onActivate:Void->Void;
+
+	public function new() {}
+
+	/** Redraws the checkbox: dark border, white when off, gold when on. */
+	public function setCheck(on:Bool):Void
+	{
+		if (check == null)
+			return;
+
+		check.makeGraphic(48, 48, FlxColor.BLACK, true);
+		flixel.util.FlxSpriteUtil.drawRect(check, 3, 3, 42, 42, on ? 0xFFFFD34D : 0xFFEDEDED);
+		check.updateHitbox();
+	}
+
+	public function dispose():Void
+	{
+		if (label != null) label.destroy();
+		if (highlight != null) highlight.destroy();
+		if (valueText != null) valueText.destroy();
+		if (check != null) check.destroy();
 	}
 }

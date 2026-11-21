@@ -1,5 +1,6 @@
 package states;
 
+import core.ClientPrefs;
 import flash.text.TextField;
 import flixel.FlxG;
 import flixel.FlxSprite;
@@ -247,7 +248,7 @@ class FreeplayState extends MusicBeatState
 		#end
 
 		// NGio.logEvent('Fresh');
-		FlxG.sound.play('assets/sounds/scrollMenu' + TitleState.soundExt, 0.4);
+		ClientPrefs.playSfx('assets/sounds/scrollMenu' + TitleState.soundExt, 0.4);
 
 		curSelected += change;
 

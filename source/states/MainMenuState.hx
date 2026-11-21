@@ -1,5 +1,6 @@
 package states;
 
+import core.ClientPrefs;
 import flixel.FlxG;
 import flixel.FlxObject;
 import flixel.FlxSprite;
@@ -115,13 +116,13 @@ class MainMenuState extends MusicBeatState
 		{
 			if (controls.UP_P)
 			{
-				FlxG.sound.play('assets/sounds/scrollMenu' + TitleState.soundExt);
+				ClientPrefs.playSfx('assets/sounds/scrollMenu' + TitleState.soundExt);
 				changeItem(-1);
 			}
 
 			if (controls.DOWN_P)
 			{
-				FlxG.sound.play('assets/sounds/scrollMenu' + TitleState.soundExt);
+				ClientPrefs.playSfx('assets/sounds/scrollMenu' + TitleState.soundExt);
 				changeItem(1);
 			}
 
@@ -134,7 +135,7 @@ class MainMenuState extends MusicBeatState
 			{
 				{
 					selectedSomethin = true;
-					FlxG.sound.play('assets/sounds/confirmMenu' + TitleState.soundExt);
+					ClientPrefs.playSfx('assets/sounds/confirmMenu' + TitleState.soundExt);
 
 					FlxFlicker.flicker(magenta, 1.1, 0.15, false);
 

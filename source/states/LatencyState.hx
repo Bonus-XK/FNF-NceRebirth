@@ -141,14 +141,14 @@ class LatencyState extends FlxState
 		{
 			applySuggestion();
 			ClientPrefs.save();
-			FlxG.sound.play('assets/sounds/confirmMenu' + TitleState.soundExt, 0.7);
+			ClientPrefs.playSfx('assets/sounds/confirmMenu' + TitleState.soundExt, 0.7);
 			exitToOptions();
 			return;
 		}
 
 		if (FlxG.keys.justPressed.ESCAPE || FlxG.keys.justPressed.BACKSPACE)
 		{
-			FlxG.sound.play('assets/sounds/cancelMenu' + TitleState.soundExt, 0.7);
+			ClientPrefs.playSfx('assets/sounds/cancelMenu' + TitleState.soundExt, 0.7);
 			exitToOptions();
 			return;
 		}
@@ -180,7 +180,7 @@ class LatencyState extends FlxState
 		while (samples.length > SAMPLE_COUNT)
 			samples.shift();
 
-		FlxG.sound.play('assets/sounds/confirmMenu' + TitleState.soundExt, 0.4);
+		ClientPrefs.playSfx('assets/sounds/confirmMenu' + TitleState.soundExt, 0.4);
 	}
 
 	function average():Float

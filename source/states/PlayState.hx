@@ -52,6 +52,7 @@ import objects.HealthIcon;
 import core.Highscore;
 import net.NGio;
 import objects.Note;
+import objects.NoteSplash;
 import objects.ScoreDisplay;
 import chart.Section;
 import chart.Song;
@@ -658,7 +659,7 @@ class PlayState extends MusicBeatState
 
 		Conductor.songPosition = -5000;
 
-		strumLine = new FlxSprite(0, 50).makeGraphic(FlxG.width, 10);
+		strumLine = new FlxSprite(0, strumLineTargetY()).makeGraphic(FlxG.width, 10);
 		strumLine.scrollFactor.set();
 
 		strumLineNotes = new FlxTypedGroup<FlxSprite>();
@@ -748,7 +749,7 @@ class PlayState extends MusicBeatState
 					new FlxTimer().start(0.1, function(tmr:FlxTimer)
 					{
 						remove(blackScreen);
-						FlxG.sound.play('assets/sounds/Lights_Turn_On' + TitleState.soundExt);
+						ClientPrefs.playSfx('assets/sounds/Lights_Turn_On' + TitleState.soundExt);
 						camFollow.y = -2050;
 						camFollow.x += 200;
 						FlxG.camera.focusOn(camFollow.getPosition());
@@ -770,7 +771,7 @@ class PlayState extends MusicBeatState
 				case 'senpai':
 					schoolIntro(doof);
 				case 'roses':
-					FlxG.sound.play('assets/sounds/ANGRY' + TitleState.soundExt);
+					ClientPrefs.playSfx('assets/sounds/ANGRY' + TitleState.soundExt);
 					schoolIntro(doof);
 				case 'thorns':
 					schoolIntro(doof);
@@ -926,7 +927,7 @@ class PlayState extends MusicBeatState
 
 			{
 				case 0:
-					FlxG.sound.play('assets/sounds/intro3' + altSuffix + TitleState.soundExt, 0.6);
+					ClientPrefs.playSfx('assets/sounds/intro3' + altSuffix + TitleState.soundExt, 0.6);
 				case 1:
 					var ready:FlxSprite = new FlxSprite().loadGraphic('assets/images/' + introAlts[0]);
 					ready.scrollFactor.set();
@@ -944,7 +945,7 @@ class PlayState extends MusicBeatState
 							ready.destroy();
 						}
 					});
-					FlxG.sound.play('assets/sounds/intro2' + altSuffix + TitleState.soundExt, 0.6);
+					ClientPrefs.playSfx('assets/sounds/intro2' + altSuffix + TitleState.soundExt, 0.6);
 				case 2:
 					var set:FlxSprite = new FlxSprite().loadGraphic('assets/images/' + introAlts[1]);
 					set.scrollFactor.set();
@@ -961,7 +962,7 @@ class PlayState extends MusicBeatState
 							set.destroy();
 						}
 					});
-					FlxG.sound.play('assets/sounds/intro1' + altSuffix + TitleState.soundExt, 0.6);
+					ClientPrefs.playSfx('assets/sounds/intro1' + altSuffix + TitleState.soundExt, 0.6);
 				case 3:
 					var go:FlxSprite = new FlxSprite().loadGraphic('assets/images/' + introAlts[2]);
 					go.scrollFactor.set();
@@ -980,7 +981,7 @@ class PlayState extends MusicBeatState
 							go.destroy();
 						}
 					});
-					FlxG.sound.play('assets/sounds/introGo' + altSuffix + TitleState.soundExt, 0.6);
+					ClientPrefs.playSfx('assets/sounds/introGo' + altSuffix + TitleState.soundExt, 0.6);
 				case 4:
 			}
 
@@ -1002,6 +1003,7 @@ class PlayState extends MusicBeatState
 
 		if (!paused)
 			FlxG.sound.playMusic("assets/music/" + SONG.song + "_Inst" + TitleState.soundExt, 1, false);
+		FlxG.sound.music.volume = ClientPrefs.musicVolume;
 		FlxG.sound.music.onComplete = endSong;
 		vocals.play();
 	}
@@ -1106,6 +1108,20 @@ class PlayState extends MusicBeatState
 	function sortByShit(Obj1:Note, Obj2:Note):Int
 	{
 		return FlxSort.byValues(FlxSort.ASCENDING, Obj1.strumTime, Obj2.strumTime);
+	}
+
+	/**
+	 * Where the receptors sit, based on the scroll direction preference:
+	 * upscroll is the vanilla top strip, downscroll parks the line just above the
+	 * HUD, middlescroll centres it.
+	 */
+	function strumLineTargetY():Float
+	{
+		if (ClientPrefs.downscroll)
+			return FlxG.height - 210;
+		if (ClientPrefs.middlescroll)
+			return FlxG.height * 0.5 - 55;
+		return 50;
 	}
 
 	private function generateStaticArrows(player:Int):Void
@@ -1392,7 +1408,7 @@ class PlayState extends MusicBeatState
 				}
 
 				if (dad.curCharacter == 'mom')
-					vocals.volume = 1;
+					vocals.volume = ClientPrefs.musicLevel();
 
 				if (SONG.song.toLowerCase() == 'tutorial')
 				{
@@ -1533,18 +1549,37 @@ class PlayState extends MusicBeatState
 					daNote.active = true;
 				}
 
-				daNote.y = (strumLine.y - (Conductor.songPosition - daNote.strumTime) * (0.45 * FlxMath.roundDecimal(SONG.speed, 2)));
+				// Scroll direction decides the sign: upscroll notes climb toward the
+				// line from below, downscroll notes fall toward it from above.
+				var noteSpeed:Float = 0.45 * FlxMath.roundDecimal(SONG.speed, 2);
+				if (ClientPrefs.downscroll)
+					daNote.y = strumLine.y + (Conductor.songPosition - daNote.strumTime) * noteSpeed;
+				else
+					daNote.y = strumLine.y - (Conductor.songPosition - daNote.strumTime) * noteSpeed;
 
 				// i am so fucking sorry for this if condition
 				if (daNote.isSustainNote
-					&& daNote.y + daNote.offset.y <= strumLine.y + Note.swagWidth / 2
 					&& (!daNote.mustPress || (daNote.wasGoodHit || (daNote.prevNote.wasGoodHit && !daNote.canBeHit))))
 				{
-					var swagRect = new FlxRect(0, strumLine.y + Note.swagWidth / 2 - daNote.y, daNote.width * 2, daNote.height * 2);
-					swagRect.y /= daNote.scale.y;
-					swagRect.height -= swagRect.y;
+					var lineY:Float = strumLine.y + Note.swagWidth / 2;
 
-					daNote.clipRect = swagRect;
+					if (ClientPrefs.downscroll)
+					{
+						// the sprite hangs downward, so clip its bottom to whatever
+						// has not reached the line yet
+						var visible:Float = lineY - daNote.y;
+						var swagRect = new FlxRect(0, 0, daNote.width * 2, daNote.height * 2);
+						swagRect.height = FlxMath.bound(visible / daNote.scale.y, 0, swagRect.height);
+						daNote.clipRect = swagRect;
+					}
+					else if (daNote.y + daNote.offset.y <= lineY)
+					{
+						var swagRect = new FlxRect(0, lineY - daNote.y, daNote.width * 2, daNote.height * 2);
+						swagRect.y /= daNote.scale.y;
+						swagRect.height -= swagRect.y;
+
+						daNote.clipRect = swagRect;
+					}
 				}
 
 				if (!daNote.mustPress && daNote.wasGoodHit)
@@ -1575,7 +1610,7 @@ class PlayState extends MusicBeatState
 					dad.holdTimer = 0;
 
 					if (SONG.needsVoices)
-						vocals.volume = 1;
+						vocals.volume = ClientPrefs.musicLevel();
 
 					daNote.kill();
 					notes.remove(daNote, true);
@@ -1597,7 +1632,11 @@ class PlayState extends MusicBeatState
 					missedThisFrame = true;
 				}
 
-				if (daNote.y < -daNote.height)
+				var offScreen:Bool = ClientPrefs.downscroll
+					? (daNote.y > FlxG.height + daNote.height)
+					: (daNote.y < -daNote.height);
+
+				if (offScreen)
 				{
 					if (daNote.isSustainNote && daNote.wasGoodHit)
 					{
@@ -1697,7 +1736,7 @@ class PlayState extends MusicBeatState
 					add(blackShit);
 					camHUD.visible = false;
 
-					FlxG.sound.play('assets/sounds/Lights_Shut_off' + TitleState.soundExt);
+					ClientPrefs.playSfx('assets/sounds/Lights_Shut_off' + TitleState.soundExt);
 				}
 
 				FlxTransitionableState.skipNextTransIn = true;
@@ -1727,7 +1766,7 @@ class PlayState extends MusicBeatState
 	 */
 	private function popUpScore(daRating:String):Void
 	{
-		vocals.volume = 1;
+		vocals.volume = ClientPrefs.musicLevel();
 
 		songScore += Judgement.score(daRating);
 		scoreDisplay.registerHit(daRating);
@@ -2087,7 +2126,7 @@ class PlayState extends MusicBeatState
 
 	function playMissSound():Void
 	{
-		FlxG.sound.play('assets/sounds/missnote' + FlxG.random.int(1, 3) + TitleState.soundExt, FlxG.random.float(0.1, 0.2));
+		ClientPrefs.playSfx('assets/sounds/missnote' + FlxG.random.int(1, 3) + TitleState.soundExt, FlxG.random.float(0.1, 0.2));
 	}
 
 	function playPlayerSing(data:Int):Void
@@ -2129,6 +2168,26 @@ class PlayState extends MusicBeatState
 		});
 	}
 
+	/** Notes splash toggle from the options screen; cheap enough to spam. */
+	function spawnNoteSplash(data:Int):Void
+	{
+		if (!ClientPrefs.noteSplashes)
+			return;
+
+		if (data < 0 || data >= playerStrums.length)
+			return;
+
+		var strum:FlxSprite = playerStrums.members[data];
+		if (strum == null)
+			return;
+
+		var splash:NoteSplash = new NoteSplash(0, 0, data);
+		splash.x = strum.x + strum.width * 0.5 - splash.width * 0.5;
+		splash.y = strum.y + strum.height * 0.5 - splash.height * 0.5;
+		splash.cameras = [camHUD];
+		add(splash);
+	}
+
 	function goodNoteHit(note:Note):Void
 	{
 		if (note.wasGoodHit)
@@ -2136,7 +2195,7 @@ class PlayState extends MusicBeatState
 
 		var diff:Float = note.strumTime - hitTime;
 		note.wasGoodHit = true;
-		vocals.volume = 1;
+		vocals.volume = ClientPrefs.musicLevel();
 
 		// Sustain segments carry no judgement of their own — they just keep the
 		// hold alive and refresh the sing animation.
@@ -2160,6 +2219,8 @@ class PlayState extends MusicBeatState
 
 		playPlayerSing(note.noteData);
 		playerStrumsConfirm(note.noteData);
+		ClientPrefs.playHitSound();
+		spawnNoteSplash(note.noteData);
 
 		note.kill();
 		notes.remove(note, true);
@@ -2178,7 +2239,7 @@ class PlayState extends MusicBeatState
 
 	function fastCarDrive()
 	{
-		FlxG.sound.play('assets/sounds/carPass' + FlxG.random.int(0, 1) + TitleState.soundExt, 0.7);
+		ClientPrefs.playSfx('assets/sounds/carPass' + FlxG.random.int(0, 1) + TitleState.soundExt, 0.7);
 
 		fastCar.velocity.x = (FlxG.random.int(170, 220) / FlxG.elapsed) * 3;
 		fastCarCanDrive = false;
@@ -2244,8 +2305,10 @@ class PlayState extends MusicBeatState
 
 	function lightningStrikeShit():Void
 	{
-		FlxG.sound.play('assets/sounds/thunder_' + FlxG.random.int(1, 2) + TitleState.soundExt);
-		halloweenBG.animation.play('lightning');
+		ClientPrefs.playSfx('assets/sounds/thunder_' + FlxG.random.int(1, 2) + TitleState.soundExt);
+		// the flash itself is what photosensitive players need to be able to turn off
+		if (ClientPrefs.flashingLights)
+			halloweenBG.animation.play('lightning');
 
 		lightningStrikeBeat = curBeat;
 		lightningOffset = FlxG.random.int(8, 24);
