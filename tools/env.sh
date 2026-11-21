@@ -10,4 +10,8 @@ export HAXELIB_PATH="$NC_ROOT/tools/haxelib"
 # haxelib repository mirror (official), can be overridden
 export HAXELIB_REPOSITORY="${HAXELIB_REPOSITORY:-https://lib.haxe.org}"
 
+# Bake the current git state into source/GitVersion.hx before each build so
+# binaries can report what they were built from (FPS badge VER line, crash logs).
+"$NC_ROOT/tools/gen_gitinfo.sh" >/dev/null
+
 echo "NovaComet toolchain ready: haxe $(haxe -version 2>/dev/null), neko $(neko -version 2>/dev/null | head -1)"

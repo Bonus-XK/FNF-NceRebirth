@@ -170,8 +170,9 @@ class FpsCounter extends Sprite
 			'MEM ' + formatMem(mem),
 			'PEAK ' + formatMem(peakMem),
 			#if sys
-			'CPU ' + Math.round(cpuPct) + '%'
+			'CPU ' + Math.round(cpuPct) + '%',
 			#end
+			'VER ' + GitVersion.SUMMARY
 		];
 		subTxt.text = lines.join('\n');
 
