@@ -11,4 +11,8 @@ tools/haxelib/
 # Editor / logs
 .vscode/
 *.log
-.workbuddy/tmp/
+
+# Local notes: kept on disk, deliberately not published
+.workbuddy/
+SOURCE_STRUCTURE.md
+JUDGEMENT.md
