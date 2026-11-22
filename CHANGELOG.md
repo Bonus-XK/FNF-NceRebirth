@@ -5,6 +5,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Changed
+- Note system rewritten around three objects instead of one 200-line sprite with
+  stage switches inside it:
+  - `NoteSkin` (new) is the only place that maps a stage to arrow art, so `Note`
+    and the strum line can no longer disagree about which atlas is in use;
+    atlases are parsed once per skin instead of once per note
+  - `StrumNote` (new) owns the receptor: `press()` / `confirm()` / `release()`,
+    and every clip is centred on the idle arrow. This replaces the per-frame
+    `offset.x -= 13` hack PlayState ran to hide the confirm-clip jump
+  - `Note` owns scrolling, hold stretching and hold clipping; PlayState only
+    judges, scores and destroys. Hold clipping no longer allocates a `FlxRect`
+    per sustain per frame
+- Arrow art replaced with Psych Engine 0.6.3's `NOTE_assets` and `noteSplashes`
+  atlases. Arrows are scaled so one lane is exactly one arrow wide, which keeps
+  lanes flush with any skin instead of relying on the atlas's own padding
 ### Added
 - Song scripting: every song can ship `script.lua` (our own Lua dialect, parsed
   to hscript AST, no luajit dependency) and/or `script.hx` (hscript-meteoric).

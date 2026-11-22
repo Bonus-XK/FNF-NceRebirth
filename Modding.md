@@ -43,7 +43,7 @@ assets/data/<song>/script.hx     ← Haxe 脚本（hscript-meteoric）
 ## 绑定的全局变量
 
 `game`（PlayState 实例）、`boyfriend`、`dad`、`gf`、`hud`（camHUD）、
-`songName`、`difficulty`、`bpm`、`crochet`、`stepCrochet`、`strums`（玩家判定线组，例如 `strums.members[0].animation.play("confirm", true)` 让箭头发光）。
+`songName`、`difficulty`、`bpm`、`crochet`、`stepCrochet`、`strums`（玩家判定线组，`StrumNote`，例如 `strums.members[0].confirm()` 让箭头发光，`press()` / `release()` 切换按下态）。
 
 脚本是动态语言，直接读写对象字段即可：
 
