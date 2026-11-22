@@ -9,6 +9,7 @@ import flixel.util.FlxColor;
 import core.ClientPrefs;
 import core.Conductor;
 import objects.Note;
+import objects.NoteSkin;
 
 /**
  * Tap-to-measure input latency calibration.
@@ -49,8 +50,8 @@ class LatencyState extends FlxState
 
 	override function create()
 	{
-		// force the default (non-pixel) note art in case a school song ran last
-		PlayState.curStage = '';
+		// always the smooth arrows here, even if a school song ran last
+		Note.skin = NoteSkin.basic;
 
 		Conductor.changeBPM(CAL_BPM);
 		Conductor.songPosition = 0;
@@ -115,7 +116,7 @@ class LatencyState extends FlxState
 
 		noteGrp.forEachAlive(function(note:Note)
 		{
-			note.y = strumLine.y - (Conductor.songPosition - note.strumTime) * 0.45;
+			note.scrollTo(strumLine.y, Conductor.songPosition, false);
 			note.x = FlxG.width * 0.5 - Note.swagWidth * 1.5 + Note.swagWidth * note.noteData;
 
 			// Recycle by song time, not by pixel position: notes spawn below the

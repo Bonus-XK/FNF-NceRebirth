@@ -8,6 +8,6 @@ package;
  */
 class GitVersion
 {
-	public static inline var SUMMARY:String = "#21 569fe47 master*";
+	public static inline var SUMMARY:String = "#22 bb1b13c master*";
 	public static inline var ENGINE:String = "NovaComet Rebirth";
 }

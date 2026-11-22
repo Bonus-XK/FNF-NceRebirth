@@ -52,7 +52,9 @@ import objects.HealthIcon;
 import core.Highscore;
 import net.NGio;
 import objects.Note;
+import objects.NoteSkin;
 import objects.NoteSplash;
+import objects.StrumNote;
 import script.ScriptManager;
 import objects.ScoreDisplay;
 import chart.Section;
@@ -93,8 +95,8 @@ class PlayState extends MusicBeatState
 
 	private static var prevCamFollow:FlxObject;
 
-	private var strumLineNotes:FlxTypedGroup<FlxSprite>;
-	private var playerStrums:FlxTypedGroup<FlxSprite>;
+	private var strumLineNotes:FlxTypedGroup<StrumNote>;
+	private var playerStrums:FlxTypedGroup<StrumNote>;
 
 	private var camZooming:Bool = false;
 	private var curSong:String = "";
@@ -361,12 +363,16 @@ class PlayState extends MusicBeatState
 		strumLine = new FlxSprite(0, strumLineTargetY()).makeGraphic(FlxG.width, 10);
 		strumLine.scrollFactor.set();
 
-		strumLineNotes = new FlxTypedGroup<FlxSprite>();
+		strumLineNotes = new FlxTypedGroup<StrumNote>();
 		add(strumLineNotes);
 
-		playerStrums = new FlxTypedGroup<FlxSprite>();
+		playerStrums = new FlxTypedGroup<StrumNote>();
 
 		// startCountdown();
+
+		// Arrow art is a per-stage decision, made once: every note and receptor
+		// built from here on reads it from Note.skin.
+		Note.skin = NoteSkin.forStage(curStage);
 
 		generateSong(SONG.song);
 
@@ -1075,6 +1081,9 @@ class PlayState extends MusicBeatState
 
 		curSong = songData.song;
 
+		// scroll speed is read by every Note for the rest of the song
+		Note.speed = FlxMath.roundDecimal(songData.speed, 2);
+
 		if (SONG.needsVoices)
 			vocals = new FlxSound().loadEmbedded("assets/music/" + curSong + "_Voices" + TitleState.soundExt);
 		else
@@ -1180,107 +1189,30 @@ class PlayState extends MusicBeatState
 		return 50;
 	}
 
+	/**
+	 * Builds one four-lane strum line: `player` 0 is the opponent's, 1 is the
+	 * player's. Called from startCountdown, so the receptors only exist once the
+	 * song is actually about to begin.
+	 */
 	private function generateStaticArrows(player:Int):Void
 	{
 		for (i in 0...4)
 		{
-			// FlxG.log.add(i);
-			var babyArrow:FlxSprite = new FlxSprite(0, strumLine.y);
+			var strum = new StrumNote(i, 50 + Note.swagWidth * i + (FlxG.width / 2) * player, strumLine.y, Note.skin);
+			strum.ID = i;
 
-			switch (curStage)
-			{
-				case 'school' | 'schoolEvil':
-					babyArrow.loadGraphic('assets/images/weeb/pixelUI/arrows-pixels.png', true, 17, 17);
-					babyArrow.animation.add('green', [6]);
-					babyArrow.animation.add('red', [7]);
-					babyArrow.animation.add('blue', [5]);
-					babyArrow.animation.add('purplel', [4]);
-
-					babyArrow.setGraphicSize(Std.int(babyArrow.width * daPixelZoom));
-					babyArrow.updateHitbox();
-					babyArrow.antialiasing = false;
-
-					switch (Math.abs(i))
-					{
-						case 0:
-							babyArrow.x += Note.swagWidth * 0;
-							babyArrow.animation.add('static', [0]);
-							babyArrow.animation.add('pressed', [4, 8], 12, false);
-							babyArrow.animation.add('confirm', [12, 16], 24, false);
-						case 1:
-							babyArrow.x += Note.swagWidth * 1;
-							babyArrow.animation.add('static', [1]);
-							babyArrow.animation.add('pressed', [5, 9], 12, false);
-							babyArrow.animation.add('confirm', [13, 17], 24, false);
-						case 2:
-							babyArrow.x += Note.swagWidth * 2;
-							babyArrow.animation.add('static', [2]);
-							babyArrow.animation.add('pressed', [6, 10], 12, false);
-							babyArrow.animation.add('confirm', [14, 18], 12, false);
-						case 3:
-							babyArrow.x += Note.swagWidth * 3;
-							babyArrow.animation.add('static', [3]);
-							babyArrow.animation.add('pressed', [7, 11], 12, false);
-							babyArrow.animation.add('confirm', [15, 19], 24, false);
-					}
-
-				default:
-					babyArrow.frames = FlxAtlasFrames.fromSparrow('assets/images/NOTE_assets.png', 'assets/images/NOTE_assets.xml');
-					babyArrow.animation.addByPrefix('green', 'arrowUP');
-					babyArrow.animation.addByPrefix('blue', 'arrowDOWN');
-					babyArrow.animation.addByPrefix('purple', 'arrowLEFT');
-					babyArrow.animation.addByPrefix('red', 'arrowRIGHT');
-
-					babyArrow.antialiasing = true;
-					babyArrow.setGraphicSize(Std.int(babyArrow.width * 0.7));
-
-					switch (Math.abs(i))
-					{
-						case 0:
-							babyArrow.x += Note.swagWidth * 0;
-							babyArrow.animation.addByPrefix('static', 'arrowLEFT');
-							babyArrow.animation.addByPrefix('pressed', 'left press', 24, false);
-							babyArrow.animation.addByPrefix('confirm', 'left confirm', 24, false);
-						case 1:
-							babyArrow.x += Note.swagWidth * 1;
-							babyArrow.animation.addByPrefix('static', 'arrowDOWN');
-							babyArrow.animation.addByPrefix('pressed', 'down press', 24, false);
-							babyArrow.animation.addByPrefix('confirm', 'down confirm', 24, false);
-						case 2:
-							babyArrow.x += Note.swagWidth * 2;
-							babyArrow.animation.addByPrefix('static', 'arrowUP');
-							babyArrow.animation.addByPrefix('pressed', 'up press', 24, false);
-							babyArrow.animation.addByPrefix('confirm', 'up confirm', 24, false);
-						case 3:
-							babyArrow.x += Note.swagWidth * 3;
-							babyArrow.animation.addByPrefix('static', 'arrowRIGHT');
-							babyArrow.animation.addByPrefix('pressed', 'right press', 24, false);
-							babyArrow.animation.addByPrefix('confirm', 'right confirm', 24, false);
-					}
-			}
-
-			babyArrow.updateHitbox();
-			babyArrow.scrollFactor.set();
-
+			// Freeplay slides the receptors up into place; story mode doesn't.
 			if (!isStoryMode)
 			{
-				babyArrow.y -= 10;
-				babyArrow.alpha = 0;
-				FlxTween.tween(babyArrow, {y: babyArrow.y + 10, alpha: 1}, 1, {ease: FlxEase.circOut, startDelay: 0.5 + (0.2 * i)});
+				strum.y -= 10;
+				strum.alpha = 0;
+				FlxTween.tween(strum, {y: strum.y + 10, alpha: 1}, 1, {ease: FlxEase.circOut, startDelay: 0.5 + (0.2 * i)});
 			}
-
-			babyArrow.ID = i;
 
 			if (player == 1)
-			{
-				playerStrums.add(babyArrow);
-			}
+				playerStrums.add(strum);
 
-			babyArrow.animation.play('static');
-			babyArrow.x += 50;
-			babyArrow.x += ((FlxG.width / 2) * player);
-
-			strumLineNotes.add(babyArrow);
+			strumLineNotes.add(strum);
 		}
 	}
 
@@ -1599,37 +1531,17 @@ class PlayState extends MusicBeatState
 					daNote.active = true;
 				}
 
-				// Scroll direction decides the sign: upscroll notes climb toward the
-				// line from below, downscroll notes fall toward it from above.
-				var noteSpeed:Float = 0.45 * FlxMath.roundDecimal(SONG.speed, 2);
-				if (ClientPrefs.downscroll)
-					daNote.y = strumLine.y + (Conductor.songPosition - daNote.strumTime) * noteSpeed;
-				else
-					daNote.y = strumLine.y - (Conductor.songPosition - daNote.strumTime) * noteSpeed;
+				// Scroll direction is the note's business; PlayState only says
+				// where the line is and when the song is.
+				daNote.scrollTo(strumLine.y, Conductor.songPosition, ClientPrefs.downscroll);
 
-				// i am so fucking sorry for this if condition
+				// A hold gets eaten by the receptor once its head is settled: for
+				// the opponent that is the moment it plays, for the player the
+				// moment the head was hit (or can no longer be).
 				if (daNote.isSustainNote
-					&& (!daNote.mustPress || (daNote.wasGoodHit || (daNote.prevNote.wasGoodHit && !daNote.canBeHit))))
+					&& (!daNote.mustPress || daNote.wasGoodHit || (daNote.prevNote.wasGoodHit && !daNote.canBeHit)))
 				{
-					var lineY:Float = strumLine.y + Note.swagWidth / 2;
-
-					if (ClientPrefs.downscroll)
-					{
-						// the sprite hangs downward, so clip its bottom to whatever
-						// has not reached the line yet
-						var visible:Float = lineY - daNote.y;
-						var swagRect = new FlxRect(0, 0, daNote.width * 2, daNote.height * 2);
-						swagRect.height = FlxMath.bound(visible / daNote.scale.y, 0, swagRect.height);
-						daNote.clipRect = swagRect;
-					}
-					else if (daNote.y + daNote.offset.y <= lineY)
-					{
-						var swagRect = new FlxRect(0, lineY - daNote.y, daNote.width * 2, daNote.height * 2);
-						swagRect.y /= daNote.scale.y;
-						swagRect.height -= swagRect.y;
-
-						daNote.clipRect = swagRect;
-					}
+					daNote.clipSustain(strumLine.y + Note.swagWidth / 2, ClientPrefs.downscroll);
 				}
 
 				if (!daNote.mustPress && daNote.wasGoodHit)
@@ -2038,57 +1950,30 @@ class PlayState extends MusicBeatState
 			}
 		}
 
-		// Confirm frames are bigger than static ones; vanilla compensates with an
-		// offset hack that must run EVERY frame in BOTH branches, or receptors
-		// jump toward the bottom-right whenever a confirm plays (botplay hit it
-		// because its branch originally skipped the compensation).
-		playerStrums.forEach(function(spr:FlxSprite)
+		// Receptors animate themselves: press/release follow the key, and the
+		// confirm clip drops back to idle on its own (see StrumNote.update).
+		// Botplay never presses, so its receptors need nothing from here.
+		if (!ClientPrefs.botplay)
 		{
-			if (ClientPrefs.botplay)
+			playerStrums.forEach(function(strum:StrumNote)
 			{
-				// Botplay: key presses do nothing at all, and receptors drop back
-				// to static on their own once the confirm animation has finished.
-				if (spr.animation.curAnim != null
-					&& spr.animation.curAnim.name == 'confirm'
-					&& spr.animation.finished)
-					spr.animation.play('static');
-			}
-			else
-			{
-				switch (spr.ID)
+				switch (strum.direction)
 				{
 					case 0:
-						if (leftP && spr.animation.curAnim.name != 'confirm')
-							spr.animation.play('pressed');
-						if (leftR)
-							spr.animation.play('static');
+						if (leftP) strum.press();
+						if (leftR) strum.release();
 					case 1:
-						if (downP && spr.animation.curAnim.name != 'confirm')
-							spr.animation.play('pressed');
-						if (downR)
-							spr.animation.play('static');
+						if (downP) strum.press();
+						if (downR) strum.release();
 					case 2:
-						if (upP && spr.animation.curAnim.name != 'confirm')
-							spr.animation.play('pressed');
-						if (upR)
-							spr.animation.play('static');
+						if (upP) strum.press();
+						if (upR) strum.release();
 					case 3:
-						if (rightP && spr.animation.curAnim.name != 'confirm')
-							spr.animation.play('pressed');
-						if (rightR)
-							spr.animation.play('static');
+						if (rightP) strum.press();
+						if (rightR) strum.release();
 				}
-			}
-
-			if (spr.animation.curAnim.name == 'confirm' && !curStage.startsWith('school'))
-			{
-				spr.centerOffsets();
-				spr.offset.x -= 13;
-				spr.offset.y -= 13;
-			}
-			else
-				spr.centerOffsets();
-		});
+			});
+		}
 	}
 
 	/**
@@ -2245,14 +2130,13 @@ class PlayState extends MusicBeatState
 
 	function playerStrumsConfirm(data:Int):Void
 	{
-		playerStrums.forEach(function(spr:FlxSprite)
+		for (strum in playerStrums.members)
 		{
-			if (spr.ID == data)
-				spr.animation.play('confirm', true);
-		});
+			if (strum.direction == data)
+				strum.confirm();
+		}
 	}
 
-	/** Notes splash toggle from the options screen; cheap enough to spam. */
 	/** One reusable splash per lane — created lazily, never destroyed (see NoteSplash). */
 	var splashPool:Array<NoteSplash> = [null, null, null, null];
 
@@ -2264,19 +2148,20 @@ class PlayState extends MusicBeatState
 		if (data < 0 || data >= splashPool.length)
 			return;
 
-		var strum:FlxSprite = playerStrums.members[data];
+		var strum:StrumNote = playerStrums.members[data];
 		if (strum == null)
 			return;
 
 		if (splashPool[data] == null)
 		{
-			splashPool[data] = new NoteSplash(data);
+			splashPool[data] = new NoteSplash(Note.skin);
 			splashPool[data].cameras = [camHUD];
 			add(splashPool[data]);
 		}
 
-		var splash:NoteSplash = splashPool[data];
-		splash.play(strum.x + strum.width * 0.5 - splash.width * 0.5, strum.y + strum.height * 0.5 - splash.height * 0.5, data);
+		var centre = strum.centre();
+		splashPool[data].playAt(centre.x, centre.y, data);
+		centre.put();
 	}
 
 	function goodNoteHit(note:Note):Void

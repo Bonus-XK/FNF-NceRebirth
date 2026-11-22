@@ -37,6 +37,7 @@ import core.Conductor;
 import core.CoolUtil;
 import objects.HealthIcon;
 import objects.Note;
+import objects.NoteSkin;
 import chart.Section;
 import chart.Song;
 
@@ -92,6 +93,9 @@ class ChartingState extends MusicBeatState
 	override function create()
 	{
 		curSection = lastSection;
+
+		// the editor always draws the plain arrows, whatever stage ran last
+		Note.skin = NoteSkin.basic;
 
 		gridBG = FlxGridOverlay.create(GRID_SIZE, GRID_SIZE, GRID_SIZE * 8, GRID_SIZE * 16);
 		add(gridBG);

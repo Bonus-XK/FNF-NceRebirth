@@ -2,62 +2,66 @@ package objects;
 
 import flixel.FlxG;
 import flixel.FlxSprite;
-import flixel.graphics.frames.FlxAtlasFrames;
 import flixel.math.FlxMath;
 
 /**
- * The little burst that pops on the receptor when a note is hit.
+ * The burst that pops on the receptor when a note is hit.
  *
- * Uses the official `noteSplashes` atlas: "note impact 1/2 <colour>", four
- * frames each.
+ * The atlas holds two variants per colour — "note splash <colour> 1" and
+ * "... 2" — four frames each, so repeats don't look stamped.
  *
- * Splash sprites are pooled (one per lane, created once by PlayState) and
- * repositioned/replayed per hit — never destroyed. Two reasons:
- *  - parsing the atlas XML on every hit was the hitch players felt on every
- *    keypress; the FlxAtlasFrames are parsed once and shared,
- *  - a destroyed sprite tears down its current FlxFrame, which belongs to the
- *    shared atlas — reusing that frame afterwards is a segfault.
+ * Splashes are pooled (one per lane, created once by PlayState) and
+ * repositioned and replayed per hit, never destroyed:
+ *  - parsing the atlas XML on every hit was the hitch players felt on each
+ *    keypress, and
+ *  - destroying a sprite tears down the FlxFrame it is showing, which belongs
+ *    to a shared atlas — that was a segfault waiting to happen.
  *
- * The fade is done manually in update() instead of a tween so a reused splash
- * can simply reset its state.
+ * The fade runs in update() instead of a tween so a reused splash can reset
+ * itself with two assignments.
  */
 class NoteSplash extends FlxSprite
 {
 	static var COLORS:Array<String> = ['purple', 'blue', 'green', 'red'];
-	static var cachedFrames:FlxAtlasFrames;
 
-	/** Total seconds the burst stays visible. */
+	/** Total seconds the burst stays on screen. */
 	static inline var LIFE:Float = 0.3;
 
 	var lifeLeft:Float = 0;
 
-	public function new(noteData:Int)
+	public function new(skin:NoteSkin)
 	{
 		super(0, 0);
 
-		if (cachedFrames == null)
-			cachedFrames = FlxAtlasFrames.fromSparrow('assets/images/noteSplashes.png', 'assets/images/noteSplashes.xml');
-		frames = cachedFrames;
+		frames = skin.splashFrames();
 
-		// register both impact variants per colour up front; play() only picks one
-		var color:String = COLORS[Std.int(Math.abs(noteData)) % COLORS.length];
-		for (v in 1...3)
-			animation.addByPrefix('splash$v', 'note impact $v $color', 24, false);
+		for (colour in COLORS)
+		{
+			for (variant in 1...3)
+				animation.addByPrefix(colour + variant, 'note splash ' + colour + ' ' + variant, 24, false);
+		}
 
-		antialiasing = true;
+		antialiasing = !skin.pixelArt;
+		scale.set(skin.splashScale, skin.splashScale);
+		updateHitbox();
+
 		scrollFactor.set();
 		visible = false;
 		active = false;
 	}
 
-	/** Restarts the burst on a receptor. */
-	public function play(x:Float, y:Float, noteData:Int):Void
+	/**
+	 * Restarts the burst, centred on the given point.
+	 * @param noteData lane that was hit; picks the colour.
+	 */
+	public function playAt(centreX:Float, centreY:Float, noteData:Int):Void
 	{
-		var color:String = COLORS[Std.int(Math.abs(noteData)) % COLORS.length];
-		animation.play('splash' + FlxG.random.int(1, 2), true);
+		var lane:Int = Std.int(Math.abs(noteData)) % COLORS.length;
+		animation.play(COLORS[lane] + FlxG.random.int(1, 2), true);
 
-		this.x = x;
-		this.y = y;
+		x = centreX - width * 0.5;
+		y = centreY - height * 0.5;
+
 		alpha = 1;
 		lifeLeft = LIFE;
 		visible = true;
@@ -68,23 +72,23 @@ class NoteSplash extends FlxSprite
 	{
 		super.update(elapsed);
 
-		if (lifeLeft > 0)
+		if (lifeLeft <= 0)
+			return;
+
+		lifeLeft -= elapsed;
+		alpha = FlxMath.bound(lifeLeft / LIFE, 0, 1);
+
+		if (lifeLeft <= 0)
 		{
-			lifeLeft -= elapsed;
-			alpha = FlxMath.bound(lifeLeft / LIFE, 0, 1);
-			if (lifeLeft <= 0)
-			{
-				visible = false;
-				active = false;
-			}
+			visible = false;
+			active = false;
 		}
 	}
 
 	override public function destroy():Void
 	{
-		// FlxSprite.destroy() tears down _frame — a FlxFrame object that belongs
-		// to the SHARED atlas. Dropping the reference first keeps the atlas
-		// intact for the next song.
+		// Same shared-atlas hazard as Note: drop the frame reference before the
+		// base class releases it.
 		@:privateAccess _frame = null;
 		super.destroy();
 	}
