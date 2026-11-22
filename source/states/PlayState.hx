@@ -410,9 +410,10 @@ class PlayState extends MusicBeatState
 			"assets/fonts/vcr.ttf", 16, true); // HUD stays English in every language
 		for (seg in scoreDisplay.getSegments()) add(seg);
 
-		// BOTPLAY badge, centred on the health bar row.
-		botplayTxt = new FlxText(healthBarBG.x, healthBarBG.y + 42, healthBarBG.width, "BOTPLAY", 16);
-		botplayTxt.setFormat("assets/fonts/vcr.ttf", 16, 0xFFFFDD66, CENTER);
+		// BOTPLAY badge, top-centre of the screen (the health bar row is already
+		// crowded: icons meet there at 50% health and the score text sits below).
+		botplayTxt = new FlxText(0, 16, FlxG.width, "BOTPLAY", 20);
+		botplayTxt.setFormat("assets/fonts/vcr.ttf", 20, 0xFFFFDD66, CENTER);
 		botplayTxt.scrollFactor.set();
 		add(botplayTxt);
 		botplayTxt.visible = ClientPrefs.botplay;
@@ -2036,41 +2037,54 @@ class PlayState extends MusicBeatState
 			}
 		}
 
-		playerStrums.forEach(function(spr:FlxSprite)
+		if (ClientPrefs.botplay)
 		{
-			switch (spr.ID)
+			// Botplay: key presses do nothing at all, and receptors drop back to
+			// static on their own once the confirm animation has finished.
+			playerStrums.forEach(function(spr:FlxSprite)
 			{
-				case 0:
-					if (leftP && spr.animation.curAnim.name != 'confirm')
-						spr.animation.play('pressed');
-					if (leftR)
-						spr.animation.play('static');
-				case 1:
-					if (downP && spr.animation.curAnim.name != 'confirm')
-						spr.animation.play('pressed');
-					if (downR)
-						spr.animation.play('static');
-				case 2:
-					if (upP && spr.animation.curAnim.name != 'confirm')
-						spr.animation.play('pressed');
-					if (upR)
-						spr.animation.play('static');
-				case 3:
-					if (rightP && spr.animation.curAnim.name != 'confirm')
-						spr.animation.play('pressed');
-					if (rightR)
-						spr.animation.play('static');
-			}
+				if (spr.animation.curAnim != null
+					&& spr.animation.curAnim.name == 'confirm'
+					&& spr.animation.finished)
+					spr.animation.play('static');
+			});
+		}
+		else
+			playerStrums.forEach(function(spr:FlxSprite)
+			{
+				switch (spr.ID)
+				{
+					case 0:
+						if (leftP && spr.animation.curAnim.name != 'confirm')
+							spr.animation.play('pressed');
+						if (leftR)
+							spr.animation.play('static');
+					case 1:
+						if (downP && spr.animation.curAnim.name != 'confirm')
+							spr.animation.play('pressed');
+						if (downR)
+							spr.animation.play('static');
+					case 2:
+						if (upP && spr.animation.curAnim.name != 'confirm')
+							spr.animation.play('pressed');
+						if (upR)
+							spr.animation.play('static');
+					case 3:
+						if (rightP && spr.animation.curAnim.name != 'confirm')
+							spr.animation.play('pressed');
+						if (rightR)
+							spr.animation.play('static');
+				}
 
-			if (spr.animation.curAnim.name == 'confirm' && !curStage.startsWith('school'))
-			{
-				spr.centerOffsets();
-				spr.offset.x -= 13;
-				spr.offset.y -= 13;
-			}
-			else
-				spr.centerOffsets();
-		});
+				if (spr.animation.curAnim.name == 'confirm' && !curStage.startsWith('school'))
+				{
+					spr.centerOffsets();
+					spr.offset.x -= 13;
+					spr.offset.y -= 13;
+				}
+				else
+					spr.centerOffsets();
+			});
 	}
 
 	/**
@@ -2235,23 +2249,30 @@ class PlayState extends MusicBeatState
 	}
 
 	/** Notes splash toggle from the options screen; cheap enough to spam. */
+	/** One reusable splash per lane — created lazily, never destroyed (see NoteSplash). */
+	var splashPool:Array<NoteSplash> = [null, null, null, null];
+
 	function spawnNoteSplash(data:Int):Void
 	{
 		if (!ClientPrefs.noteSplashes)
 			return;
 
-		if (data < 0 || data >= playerStrums.length)
+		if (data < 0 || data >= splashPool.length)
 			return;
 
 		var strum:FlxSprite = playerStrums.members[data];
 		if (strum == null)
 			return;
 
-		var splash:NoteSplash = new NoteSplash(0, 0, data);
-		splash.x = strum.x + strum.width * 0.5 - splash.width * 0.5;
-		splash.y = strum.y + strum.height * 0.5 - splash.height * 0.5;
-		splash.cameras = [camHUD];
-		add(splash);
+		if (splashPool[data] == null)
+		{
+			splashPool[data] = new NoteSplash(data);
+			splashPool[data].cameras = [camHUD];
+			add(splashPool[data]);
+		}
+
+		var splash:NoteSplash = splashPool[data];
+		splash.play(strum.x + strum.width * 0.5 - splash.width * 0.5, strum.y + strum.height * 0.5 - splash.height * 0.5, data);
 	}
 
 	function goodNoteHit(note:Note):Void
