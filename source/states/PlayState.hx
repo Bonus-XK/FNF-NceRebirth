@@ -356,6 +356,7 @@ class PlayState extends MusicBeatState
 		scripts.setGlobal("bpm", Conductor.bpm);
 		scripts.setGlobal("crochet", Conductor.crochet);
 		scripts.setGlobal("stepCrochet", Conductor.stepCrochet);
+		scripts.setGlobal("strums", playerStrums); // receptor group, e.g. strums.members[0].animation.play(..)
 
 		strumLine = new FlxSprite(0, strumLineTargetY()).makeGraphic(FlxG.width, 10);
 		strumLine.scrollFactor.set();
@@ -2037,20 +2038,22 @@ class PlayState extends MusicBeatState
 			}
 		}
 
-		if (ClientPrefs.botplay)
+		// Confirm frames are bigger than static ones; vanilla compensates with an
+		// offset hack that must run EVERY frame in BOTH branches, or receptors
+		// jump toward the bottom-right whenever a confirm plays (botplay hit it
+		// because its branch originally skipped the compensation).
+		playerStrums.forEach(function(spr:FlxSprite)
 		{
-			// Botplay: key presses do nothing at all, and receptors drop back to
-			// static on their own once the confirm animation has finished.
-			playerStrums.forEach(function(spr:FlxSprite)
+			if (ClientPrefs.botplay)
 			{
+				// Botplay: key presses do nothing at all, and receptors drop back
+				// to static on their own once the confirm animation has finished.
 				if (spr.animation.curAnim != null
 					&& spr.animation.curAnim.name == 'confirm'
 					&& spr.animation.finished)
 					spr.animation.play('static');
-			});
-		}
-		else
-			playerStrums.forEach(function(spr:FlxSprite)
+			}
+			else
 			{
 				switch (spr.ID)
 				{
@@ -2075,16 +2078,17 @@ class PlayState extends MusicBeatState
 						if (rightR)
 							spr.animation.play('static');
 				}
+			}
 
-				if (spr.animation.curAnim.name == 'confirm' && !curStage.startsWith('school'))
-				{
-					spr.centerOffsets();
-					spr.offset.x -= 13;
-					spr.offset.y -= 13;
-				}
-				else
-					spr.centerOffsets();
-			});
+			if (spr.animation.curAnim.name == 'confirm' && !curStage.startsWith('school'))
+			{
+				spr.centerOffsets();
+				spr.offset.x -= 13;
+				spr.offset.y -= 13;
+			}
+			else
+				spr.centerOffsets();
+		});
 	}
 
 	/**
