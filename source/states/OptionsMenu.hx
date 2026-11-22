@@ -203,6 +203,12 @@ class OptionsMenu extends MusicBeatState
 			ClientPrefs.save();
 		});
 
+		addToggle(Lang.t("opt.botplay"), Lang.t("desc.botplay"), function() return ClientPrefs.botplay, function(v:Bool)
+		{
+			ClientPrefs.botplay = v;
+			ClientPrefs.save();
+		});
+
 		addToggle(Lang.t("opt.splashes"), Lang.t("desc.splashes"), function() return ClientPrefs.noteSplashes, function(v:Bool)
 		{
 			ClientPrefs.noteSplashes = v;

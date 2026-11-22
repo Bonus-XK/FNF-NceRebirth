@@ -93,6 +93,8 @@ class Lang
 			"desc.targetfps" => "Maximum framerate when the cap is enabled.",
 			"opt.showfps" => "FPS Display",
 			"desc.showfps" => "Shows the badge with FPS, memory and CPU usage in the corner.",
+			"opt.botplay" => "Botplay",
+			"desc.botplay" => "Automatic play: the game hits your notes for you. Highscores are disabled.",
 			"desc.lang" => "Language of the menus.",
 			// difficulty
 			"diff.easy" => "EASY",
@@ -165,6 +167,8 @@ class Lang
 			"desc.targetfps" => "开启帧率上限时的最大帧率。",
 			"opt.showfps" => "FPS 显示",
 			"desc.showfps" => "在角落显示 FPS、内存占用与 CPU 占用的徽章。",
+			"opt.botplay" => "自动游玩",
+			"desc.botplay" => "游戏自动替你击打音符，无法获得高分记录。",
 			"desc.lang" => "菜单界面使用的语言。",
 			"diff.easy" => "简单",
 			"diff.normal" => "普通",

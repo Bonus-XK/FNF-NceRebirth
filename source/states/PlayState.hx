@@ -83,6 +83,9 @@ class PlayState extends MusicBeatState
 
 	private var strumLine:FlxSprite;
 
+	/** "BOTPLAY" badge over the health bar when automatic play is on. */
+	private var botplayTxt:FlxText;
+
 	/** Song scripts (script.hx / script.lua in the song folder). */
 	public var scripts:ScriptManager;
 
@@ -339,6 +342,11 @@ class PlayState extends MusicBeatState
 		doof.scrollFactor.set();
 		doof.finishThing = startCountdown;
 
+		if (AutoJump.enabled && AutoJump.botplay)
+			ClientPrefs.botplay = true; // debug launch override (--botplay / NC_BOTPLAY=1)
+		if (ClientPrefs.botplay)
+			SONG.validScore = false; // botplay runs are for fun, not for highscores
+
 		Conductor.songPosition = -5000;
 
 		// Song scripts: assets/data/<song>/script.hx + script.lua (both optional).
@@ -402,6 +410,13 @@ class PlayState extends MusicBeatState
 			"assets/fonts/vcr.ttf", 16, true); // HUD stays English in every language
 		for (seg in scoreDisplay.getSegments()) add(seg);
 
+		// BOTPLAY badge, centred on the health bar row.
+		botplayTxt = new FlxText(healthBarBG.x, healthBarBG.y + 42, healthBarBG.width, "BOTPLAY", 16);
+		botplayTxt.setFormat("assets/fonts/vcr.ttf", 16, 0xFFFFDD66, CENTER);
+		botplayTxt.scrollFactor.set();
+		add(botplayTxt);
+		botplayTxt.visible = ClientPrefs.botplay;
+
 		iconP1 = new HealthIcon(SONG.player1, true);
 		iconP1.y = healthBar.y - (iconP1.height / 2);
 		add(iconP1);
@@ -417,6 +432,7 @@ class PlayState extends MusicBeatState
 		iconP1.cameras = [camHUD];
 		iconP2.cameras = [camHUD];
 		for (seg in scoreDisplay.getSegments()) seg.cameras = [camHUD];
+		botplayTxt.cameras = [camHUD];
 		doof.cameras = [camHUD];
 
 		// if (SONG.song == 'South')
@@ -1649,11 +1665,19 @@ class PlayState extends MusicBeatState
 					daNote.destroy();
 				}
 
+				// Botplay: note heads and sustain segments hit themselves the
+				// moment they cross the line; the player's keys only animate
+				// the strums.
+				if (ClientPrefs.botplay && daNote.mustPress && !daNote.wasGoodHit
+					&& daNote.strumTime <= Conductor.songPosition
+					&& (!daNote.isSustainNote || (daNote.prevNote != null && daNote.prevNote.wasGoodHit)))
+					goodNoteHit(daNote);
+
 				// Book the miss the moment the note leaves the hit window rather
 				// than when it finally slides off screen. Waiting for the sprite to
 				// exit meant health/combo reacted ~200ms after the mistake, which
 				// reads as input lag to the player.
-				if (daNote.mustPress && !daNote.isSustainNote && !daNote.wasGoodHit && !daNote.missed
+				if (daNote.mustPress && !ClientPrefs.botplay && !daNote.isSustainNote && !daNote.wasGoodHit && !daNote.missed
 					&& daNote.strumTime < Conductor.songPosition - Judgement.hitWindow)
 				{
 					daNote.missed = true;
@@ -1678,7 +1702,7 @@ class PlayState extends MusicBeatState
 						// Only note heads that were never judged get punished here.
 						// Vanilla also drained 0.0475 hp per *sustain segment* sliding
 						// off, so dropping a single long note could empty the bar.
-						if (daNote.mustPress && !daNote.isSustainNote && !daNote.wasGoodHit && !daNote.missed)
+						if (daNote.mustPress && !ClientPrefs.botplay && !daNote.isSustainNote && !daNote.wasGoodHit && !daNote.missed)
 						{
 							daNote.missed = true;
 							noteMissPass(daNote.noteData, !missedThisFrame);
@@ -1800,7 +1824,9 @@ class PlayState extends MusicBeatState
 	{
 		vocals.volume = ClientPrefs.musicLevel();
 
-		songScore += Judgement.score(daRating);
+		// botplay runs keep the rating popups but add no score
+		if (!ClientPrefs.botplay)
+			songScore += Judgement.score(daRating);
 		scoreDisplay.registerHit(daRating);
 
 		var placement:String = Std.string(combo);
@@ -1960,7 +1986,7 @@ class PlayState extends MusicBeatState
 		hitTime = Conductor.songPosition - FlxG.elapsed * 500;
 
 		// FlxG.watch.addQuick('asdfa', upP);
-		if (generatedMusic)
+		if (generatedMusic && !ClientPrefs.botplay) // botplay: keys only animate the strums
 		{
 			if (upP || rightP || downP || leftP)
 			{
@@ -2169,6 +2195,8 @@ class PlayState extends MusicBeatState
 
 	function playPlayerSing(data:Int):Void
 	{
+		boyfriend.holdTimer = 0; // keeps long notes holding even without keys (botplay)
+
 		switch (data)
 		{
 			case 0:

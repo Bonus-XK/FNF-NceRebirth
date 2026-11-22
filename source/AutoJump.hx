@@ -29,6 +29,8 @@ class AutoJump
 	public static var diff:Int = 1;
 	/** Forced UI language override (null = use saved setting). */
 	public static var lang:String = null;
+	/** NC_BOTPLAY=1 / --botplay: force Botplay on for this launch (debug). */
+	public static var botplay:Bool = false;
 
 	/** True when any jump was requested. */
 	public static var enabled:Bool = false;
@@ -51,6 +53,8 @@ class AutoJump
 				state = clean(arg.substr(8));
 			else if (arg.startsWith('--lang='))
 				lang = clean(arg.substr(7));
+			else if (arg.startsWith('--botplay'))
+				botplay = true;
 			else if (arg.startsWith('--diff='))
 			{
 				var v = Std.parseInt(arg.substr(7));
@@ -62,6 +66,7 @@ class AutoJump
 		if (state == null) state = clean(Sys.getEnv('NC_STATE'));
 		var envDiff = Std.parseInt(Sys.getEnv('NC_DIFF'));
 		if (envDiff != null && envDiff >= 0 && envDiff <= 2) diff = envDiff;
+		if (Sys.getEnv('NC_BOTPLAY') == '1') botplay = true;
 		#end
 
 		enabled = song != null || (state != null && state != 'title');

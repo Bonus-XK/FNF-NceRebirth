@@ -27,6 +27,8 @@ class ClientPrefs
 	public static var hitsounds:Bool = false;
 	/** NovaComet-style FPS badge in the top-left corner. */
 	public static var showFPS:Bool = true;
+	/** Automatic play: notes hit themselves, misses are impossible. */
+	public static var botplay:Bool = false;
 
 	// --- audio (0..1) ------------------------------------------------------
 	public static var masterVolume:Float = 1.0;
@@ -74,6 +76,7 @@ class ClientPrefs
 		if (d.hitsounds != null) hitsounds = d.hitsounds;
 		if (d.hitsoundVolume != null) hitsoundVolume = d.hitsoundVolume;
 		if (d.showFPS != null) showFPS = d.showFPS;
+		if (d.botplay != null) botplay = d.botplay;
 
 		// `volume` is the vanilla key, kept so existing saves carry over
 		if (d.masterVolume != null) masterVolume = d.masterVolume;
@@ -106,6 +109,7 @@ class ClientPrefs
 		d.hitsounds = hitsounds;
 		d.hitsoundVolume = hitsoundVolume;
 		d.showFPS = showFPS;
+		d.botplay = botplay;
 		d.masterVolume = masterVolume;
 		d.musicVolume = musicVolume;
 		d.sfxVolume = sfxVolume;
