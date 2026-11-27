@@ -149,7 +149,9 @@ class StoryMenuState extends MusicBeatState
 
 		for (char in 0...3)
 		{
-			var weekCharacterThing:MenuCharacter = new MenuCharacter((FlxG.width * 0.25) * (1 + char) - 150, weekCharacters[curWeek][char]);
+			// 宽屏：三个角色以 1280 基准位置为锚，再随画布增宽整体居中偏移。
+			var charX:Float = (1280 * 0.25) * (1 + char) - 150 + (FlxG.width - 1280) * 0.5;
+			var weekCharacterThing:MenuCharacter = new MenuCharacter(charX, weekCharacters[curWeek][char]);
 			weekCharacterThing.y += 70;
 			weekCharacterThing.antialiasing = true;
 			switch (weekCharacterThing.character)
@@ -443,8 +445,8 @@ class StoryMenuState extends MusicBeatState
 
 		txtTracklist.text = txtTracklist.text.toUpperCase();
 
-		txtTracklist.screenCenter(X);
-		txtTracklist.x -= FlxG.width * 0.35;
+		// 宽屏：轨道列表靠左对齐（留 5% 边距），不再用「居中后左移」的写法。
+		txtTracklist.x = FlxG.width * 0.05;
 
 		#if !switch
 		intendedScore = Highscore.getWeekScore(curWeek, curDifficulty);

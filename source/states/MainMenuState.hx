@@ -1,6 +1,7 @@
 package states;
 
 import core.ClientPrefs;
+import core.WideLayout;
 import flixel.FlxG;
 import flixel.FlxObject;
 import flixel.FlxSprite;
@@ -49,8 +50,9 @@ class MainMenuState extends MusicBeatState
 		bg.scrollFactor.y = 0.18;
 		bg.setGraphicSize(Std.int(bg.width * 1.1));
 		bg.updateHitbox();
-		bg.screenCenter();
 		bg.antialiasing = true;
+		// 宽屏：铺满逻辑画面，避免两侧露出空白
+		WideLayout.cover(bg);
 		add(bg);
 
 		camFollow = new FlxObject(0, 0, 1, 1);
@@ -61,10 +63,11 @@ class MainMenuState extends MusicBeatState
 		magenta.scrollFactor.y = 0.18;
 		magenta.setGraphicSize(Std.int(magenta.width * 1.1));
 		magenta.updateHitbox();
-		magenta.screenCenter();
 		magenta.visible = false;
 		magenta.antialiasing = true;
 		magenta.color = 0xFFfd719b;
+		// 与背景同尺寸，保证叠色时也铺满
+		WideLayout.cover(magenta);
 		add(magenta);
 		// magenta.scrollFactor.set();
 

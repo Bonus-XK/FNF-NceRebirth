@@ -18,6 +18,22 @@ class Character extends FlxSprite
 
 	public var holdTimer:Float = 0;
 
+	// --- per-frame string caches ------------------------------------------------
+	// StringTools.startsWith()/endsWith() allocate a substring per call, and the
+	// checks they feed run every frame in update(). The results are cached and
+	// only recomputed when the underlying name actually changes (see
+	// syncAnimFlags). Deliberately NOT tied to playAnim(): the animation also
+	// changes through direct animation.play() calls and from mod scripts, so
+	// keying on the live names is the only way to stay equivalent.
+	/** curCharacter.startsWith('bf') */
+	var isBf:Bool = false;
+	/** animation.curAnim.name.startsWith('sing') */
+	var singAnim:Bool = false;
+	/** animation.curAnim.name.endsWith('miss') */
+	var missAnim:Bool = false;
+	var _flagChar:String;
+	var _flagAnim:String;
+
 	public function new(x:Float, y:Float, ?character:String = "bf", ?isPlayer:Bool = false)
 	{
 		animOffsets = new Map<String, Array<Dynamic>>();
@@ -524,11 +540,35 @@ class Character extends FlxSprite
 		}
 	}
 
+	/** Refreshes isBf / singAnim / missAnim. Cheap string compares unless a
+	    name really changed (hxcpp short-circuits on the identical object). */
+	inline function syncAnimFlags():Void
+	{
+		// flixel sets curAnim to null when an animation name is missing (e.g. a
+		// mod skin without a 'miss' frame), so never read .name unguarded.
+		var cur = animation.curAnim;
+		var anim:String = (cur == null) ? '' : cur.name;
+		if (anim != _flagAnim)
+		{
+			_flagAnim = anim;
+			singAnim = anim.startsWith('sing');
+			missAnim = anim.endsWith('miss');
+		}
+
+		if (curCharacter != _flagChar)
+		{
+			_flagChar = curCharacter;
+			isBf = curCharacter.startsWith('bf');
+		}
+	}
+
 	override function update(elapsed:Float)
 	{
-		if (!curCharacter.startsWith('bf'))
+		syncAnimFlags();
+
+		if (!isBf)
 		{
-			if (animation.curAnim.name.startsWith('sing'))
+			if (singAnim)
 			{
 				holdTimer += elapsed;
 			}
@@ -547,7 +587,7 @@ class Character extends FlxSprite
 		switch (curCharacter)
 		{
 			case 'gf':
-				if (animation.curAnim.name == 'hairFall' && animation.curAnim.finished)
+				if (animation.curAnim != null && animation.curAnim.name == 'hairFall' && animation.curAnim.finished)
 					playAnim('danceRight');
 		}
 
@@ -625,11 +665,18 @@ class Character extends FlxSprite
 	{
 		animation.play(AnimName, Force, Reversed, Frame);
 
-		var daOffset = animOffsets.get(animation.curAnim.name);
-		if (animOffsets.exists(animation.curAnim.name))
+		// flixel sets curAnim to null when AnimName is missing from this skin.
+		var cur = animation.curAnim;
+		if (cur == null)
 		{
-			offset.set(daOffset[0], daOffset[1]);
+			offset.set(0, 0);
+			return;
 		}
+
+		var name:String = cur.name;
+		var daOffset = animOffsets.get(name);
+		if (daOffset != null)
+			offset.set(daOffset[0], daOffset[1]);
 		else
 			offset.set(0, 0);
 

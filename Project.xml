@@ -18,7 +18,10 @@
 	<!-- ____________________________ Window Settings ___________________________ -->
 
 	<!--These window settings apply to all targets-->
-	<window width="1280" height="720" fps="60" background="#000000" hardware="true" vsync="false" />
+	<!-- allow-high-dpi：补丁版 lime 的 SDLWindow 置 SDL_WINDOW_HIGH_PIXEL_DENSITY，
+	     GL 帧缓冲按物理像素渲染（Retina/缩放屏锐利，不再被系统拉伸）。
+	     运行时开关见 ClientPrefs.highDPIRender → meteoric_dpi_mode.txt（重启生效）。 -->
+	<window width="1280" height="720" fps="60" background="#000000" hardware="true" vsync="false" allow-high-dpi="true" />
 
 	<!--HTML5-specific-->
 	<window if="html5" resizable="true" />
@@ -67,15 +70,21 @@
 	<assets path="assets/fonts" embed='false'/>
 	<!-- _______________________________ Libraries ______________________________ -->
 
-	<haxelib name="flixel" />
+	<!-- Version pins live in the project so the build is reproducible without
+	     mutating the machine-wide haxelib pointers (haxelib set). Lime resolves
+	     `<haxelib name="x" version="a.b.c"/>` to that exact installed version.
+	     flixel 6.2 needs openfl >= 9.2.2; 9.4.1 is the compatible line used here.
+	     lime is pinned to the local dev checkout via HAXELIB_PATH/CURRENT dev.
+	     Keep these first: lime's "first to declare a library wins" rule means a
+	     versioned declaration must precede any indirect include of the same lib. -->
+	<haxelib name="openfl" version="9.4.1" />
+	<haxelib name="flixel" version="6.2.0" />
+	<haxelib name="flixel-addons" version="4.0.1" />
+	<haxelib name="flixel-ui" version="2.6.5" />
 	<haxedev set='webgl' />
 
-	<!--In case you want to use the addons package-->
-	<haxelib name="flixel-addons" />
 	<haxelib name="hscript-meteoric" />
 
-	<!--In case you want to use the ui package-->
-	<haxelib name="flixel-ui" />
 	<haxelib name="newgrounds"/>
 	<haxelib name="faxe" if='switch'/>
 
@@ -116,6 +125,15 @@
 
 	<!--Enable this for Nape release builds for a serious peformance improvement-->
 	<haxedef name="NAPE_RELEASE_BUILD" unless="debug" />
+
+	<!--Microsecond-precision game clock (NCE): overwrites FlxG.elapsed on flixel's
+	    preUpdate signal using hxcpp __time_stamp() (µs precision on cpp) instead
+	    of the Int-ms Lib.getTimer() path. At uncapped framerates the ms-quantised
+	    clock makes frame deltas oscillate 0/1/2 ms, so FlxG.elapsed swings ±100%
+	    frame to frame and motion micro-stutters even when the FPS counter looks
+	    fine. Implemented entirely in-repo (source/core/MicroTime.hx) - no haxelib
+	    patch required. Comment out to fall back to flixel's stock clock.-->
+	<haxedef name="NCE_MICRO_TIME" />
 
 	<!-- _________________________________ Custom _______________________________ -->
 

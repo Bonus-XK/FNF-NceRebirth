@@ -67,7 +67,11 @@ class FpsCounter extends Sprite
 	static inline var BG_RGB:Int = 0x0E0E16;
 	static inline var BG_LINE_A:Float = 0.18;
 	static inline var BG_LINE_RGB:Int = 0xFFFFFF;
-	static inline var REFRESH_MS:Float = 100;
+	/** FPS/stat badge refresh period, in microseconds. The original 100 ms
+	    (100000 µs) was fine at 60 fps but too coarse for uncapped rates: the
+	    count drifts and colour coding lags. 20 ms = 50 refreshes per second.
+	    The clock itself is MicroTime.stamp() (hxcpp µs); only the unit changed. */
+	static inline var REFRESH_US:Float = 20000;
 	static inline var STATS_PER_CPU_SAMPLE:Int = 10; // 10 ticks = 1s
 
 	var numTxt:TextField;
@@ -79,7 +83,7 @@ class FpsCounter extends Sprite
 	var baseY:Float = 6;
 
 	var frameCount:Int = 0;
-	var elapsedMs:Float = 0;
+	var elapsedUs:Float = 0;
 	var lastStamp:Float = 0;
 
 	var peakMem:Float = 0;
@@ -140,18 +144,19 @@ class FpsCounter extends Sprite
 
 		frameCount++;
 
-		// wall-clock delta: ENTER_FRAME deltaTime is Int-ms quantised
-		var now:Float = haxe.Timer.stamp();
+		// Wall-clock delta in microseconds: ENTER_FRAME deltaTime is Int-ms
+		// quantised, so use hxcpp's µs-resolution __time_stamp() directly.
+		var now:Float = core.MicroTime.stamp();
 		if (lastStamp > 0)
-			elapsedMs += (now - lastStamp) * 1000.0;
+			elapsedUs += (now - lastStamp) * 1000000.0;
 		lastStamp = now;
 
-		if (elapsedMs < REFRESH_MS)
+		if (elapsedUs < REFRESH_US)
 			return;
 
-		var currentFPS:Int = Math.round(frameCount / (elapsedMs / 1000));
+		var currentFPS:Int = Math.round(frameCount / (elapsedUs / 1000000.0));
 		frameCount = 0;
-		elapsedMs = 0;
+		elapsedUs = 0;
 
 		var mem:Float = currentMemoryBytes();
 		if (mem > peakMem)

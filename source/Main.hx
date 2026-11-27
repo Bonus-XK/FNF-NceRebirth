@@ -1,6 +1,7 @@
 package;
 
 import core.ClientPrefs;
+import core.MicroTime;
 import flixel.FlxGame;
 import flixel.FlxG;
 import flixel.system.scaleModes.StageSizeScaleMode;
@@ -25,6 +26,12 @@ class Main extends Sprite
 		// before any game state is created. No effect on normal launches.
 		AutoJump.init();
 		addChild(new FlxGame(1280, 720, TitleState));
+
+		// Microsecond-precision game clock (NCE_MICRO_TIME). Hooks flixel's
+		// preUpdate signal so FlxG.elapsed is recomputed from haxe.Timer.stamp()
+		// before any game logic consumes it. No haxelib patch required.
+		MicroTime.install();
+
 		// flixel 6 defaults to RatioScaleMode, which resamples the whole frame with
 		// bilinear filtering -> blurry pixel art and fonts. Use a 1:1 scale mode so
 		// the fixed 1280x720 scene renders at native pixel size.
@@ -39,6 +46,8 @@ class Main extends Sprite
 		// apply on boot. TitleState no longer binds (it used to).
 		FlxG.save.bind('funkin', 'ninjamuffin99');
 		ClientPrefs.load();
+		// 高清渲染：把当前档位写入 mode 文件（补丁版 lime 启动时读取，重启生效）。
+		ClientPrefs.applyHighDPIRenderMode();
 
 		#if !mobile
 		fpsHud = new FpsCounter(10, 6, 0xFFFFFF);
@@ -55,7 +64,9 @@ class Main extends Sprite
 	function onEnterFrame(_:Event):Void
 	{
 		traceFrames++;
-		var now:Float = openfl.Lib.getTimer() / 1000;
+		// hxcpp __time_stamp() is µs-resolution; Lib.getTimer()/lime's
+		// Timer.stamp() quantise to whole ms and read 2x+ off at 1000fps.
+		var now:Float = MicroTime.stamp();
 
 		if (traceTime == 0)
 			traceTime = now;

@@ -20,21 +20,27 @@ class Boyfriend extends Character
 	{
 		if (!debugMode)
 		{
-			if (animation.curAnim.name.startsWith('sing'))
+			syncAnimFlags();
+
+			if (singAnim)
 			{
 				holdTimer += elapsed;
 			}
 			else
 				holdTimer = 0;
 
-			if (animation.curAnim.name.endsWith('miss') && animation.curAnim.finished && !debugMode)
+			var cur = animation.curAnim;
+			if (cur != null)
 			{
-				playAnim('idle', true, false, 10);
-			}
+				if (missAnim && cur.finished)
+				{
+					playAnim('idle', true, false, 10);
+				}
 
-			if (animation.curAnim.name == 'firstDeath' && animation.curAnim.finished)
-			{
-				playAnim('deathLoop');
+				if (cur.name == 'firstDeath' && cur.finished)
+				{
+					playAnim('deathLoop');
+				}
 			}
 		}
 

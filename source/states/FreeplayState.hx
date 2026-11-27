@@ -13,6 +13,7 @@ import lime.utils.Assets;
 import objects.Alphabet;
 import core.CoolUtil;
 import core.Highscore;
+import core.WideLayout;
 import core.Lang;
 import net.NGio;
 import chart.Song;
@@ -93,6 +94,8 @@ class FreeplayState extends MusicBeatState
 		// LOAD CHARACTERS
 
 		var bg:FlxSprite = new FlxSprite().loadGraphic('assets/images/menuBGBlue.png');
+		// 宽屏：铺满逻辑画面
+		WideLayout.cover(bg);
 		add(bg);
 
 		grpSongs = new FlxTypedGroup<Alphabet>();
@@ -109,14 +112,14 @@ class FreeplayState extends MusicBeatState
 			// songText.screenCenter(X);
 		}
 
-		scoreText = new FlxText(FlxG.width * 0.7, 5, 0, "", 32);
-		// scoreText.autoSize = false;
+		// 宽屏：靠右对齐（右边缘留 12px），不再用 0.7 比例硬算。
+		var scoreW:Float = 320;
+		scoreText = new FlxText(FlxG.width - scoreW - 12, 5, scoreW, "", 32);
 		scoreText.setFormat(Lang.font(), 32, FlxColor.WHITE, RIGHT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		// hinting ON (flixel6 false => ADVANCED/no-hint => blurry)
 		scoreText.antialiasing = true;
-		// scoreText.alignment = RIGHT;
 
-		var scoreBG:FlxSprite = new FlxSprite(scoreText.x - 6, 0).makeGraphic(Std.int(FlxG.width * 0.35), 66, 0xFF000000);
+		var scoreBG:FlxSprite = new FlxSprite(scoreText.x - 6, 0).makeGraphic(Std.int(scoreW + 16), 66, 0xFF000000);
 		scoreBG.alpha = 0.6;
 		add(scoreBG);
 

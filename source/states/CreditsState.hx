@@ -9,6 +9,7 @@ import flixel.tweens.FlxEase;
 import flixel.util.FlxColor;
 import flixel.util.FlxSpriteUtil;
 import core.Lang;
+import core.WideLayout;
 
 /**
  * Credits screen, ported from NovaComet's CreditsState.
@@ -22,24 +23,38 @@ import core.Lang;
 class CreditsState extends MusicBeatState
 {
 	
-	// panels
-	static inline var L_X = 40.0;
+	// 布局按 1280 宽设计；宽屏时整体水平居中（OX = 当前宽度 - 1280 后的一半）。
+	static inline var BASE_W = 1280.0;
+
+	/** 按当前逻辑宽度把 1280 基准布局水平居中。 */
+	static function refreshLayout():Void
+	{
+		var ox:Float = (FlxG.width - BASE_W) * 0.5;
+		if (ox < 0) ox = 0;
+		L_X = 40.0 + ox;
+		R_X = 740.0 + ox;
+		LIST_X = 80.0 + ox;
+		ICON_X = 890.0 + ox;
+	}
+
+	// panels（运行时值，create() 里按当前逻辑宽度换算）
+	static var L_X:Float = 40.0;
 	static inline var L_Y = 60.0;
 	static inline var L_W = 680.0;
 	static inline var L_H = 560.0;
-	static inline var R_X = 740.0;
+	static var R_X:Float = 740.0;
 	static inline var R_Y = 60.0;
 	static inline var R_W = 460.0;
 	static inline var R_H = 560.0;
 
 	// list
-	static inline var LIST_X = 80.0;
+	static var LIST_X:Float = 80.0;
 	static inline var LIST_Y = 150.0;
 	static inline var ROW_H = 52.0;
 	static inline var ROWS_VISIBLE = 8;
 
 	// right panel detail
-	static inline var ICON_X = 890.0;
+	static var ICON_X:Float = 890.0;
 	static inline var ICON_Y = 130.0;
 	static inline var ICON_SIZE = 150.0;
 
@@ -70,16 +85,22 @@ class CreditsState extends MusicBeatState
 
 	override function create()
 	{
+		refreshLayout();
+
 		bg = new FlxSprite(-80).loadGraphic('assets/images/menuDesat.png');
 		bg.setGraphicSize(Std.int(bg.width * 1.1));
 		bg.updateHitbox();
-		bg.screenCenter();
 		bg.antialiasing = true;
+		// 宽屏：铺满逻辑画面
+		WideLayout.cover(bg);
 		add(bg);
 
 		add(makePanel(L_X, L_Y, L_W, L_H, 22, PANEL_FILL, PANEL_BORDER));
 		add(makePanel(R_X, R_Y, R_W, R_H, 22, PANEL_FILL, PANEL_BORDER));
-		add(makePanel(40, 650, 1200, 46, 14, PANEL_FILL, PANEL_BORDER));
+		// 底部提示条：按当前宽度居中铺开（原为写死 40/1200 的 1280 基准）
+		var ox:Float = (FlxG.width - BASE_W) * 0.5;
+		if (ox < 0) ox = 0;
+		add(makePanel(L_X, 650, FlxG.width - 2 * L_X, 46, 14, PANEL_FILL, PANEL_BORDER));
 
 		addLabel(L_X + 40, L_Y + 26, Lang.t("credits.title"), 26, FlxColor.WHITE);
 		addLabel(R_X + 30, R_Y + 26, Lang.t("credits.members"), 26, FlxColor.WHITE);

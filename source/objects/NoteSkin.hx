@@ -154,6 +154,29 @@ class NoteSkin
 		return cachedSplashes;
 	}
 
+	/**
+	 * Drop cached frame collections. flixel destroys cached FlxGraphic objects on
+	 * every state switch (FlxG.bitmap.clearCache()), which leaves these static
+	 * atlases pointing at freed GPU/texture data. A held NoteSkin cache then
+	 * makes the next `new NoteSplash` crash in FlxSprite.set_frames with a null
+	 * `frames->frames` array. Called once when a PlayState is created.
+	 */
+	public function invalidateCache():Void
+	{
+		cachedArrows = null;
+		cachedHolds = null;
+		cachedSplashes = null;
+	}
+
+	/** Invalidate both shared skins after a state switch destroyed their atlases. */
+	public static function invalidateAll():Void
+	{
+		if (basic != null)
+			basic.invalidateCache();
+		if (pixel != null)
+			pixel.invalidateCache();
+	}
+
 	static function buildBasic():NoteSkin
 	{
 		var skin = new NoteSkin();

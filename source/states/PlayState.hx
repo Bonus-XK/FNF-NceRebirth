@@ -24,6 +24,7 @@ import flixel.math.FlxMath;
 import flixel.math.FlxPoint;
 import flixel.math.FlxRect;
 import flixel.sound.FlxSound;
+import flixel.system.scaleModes.RebirthScaleMode;
 import flixel.text.FlxText;
 import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;
@@ -71,6 +72,15 @@ class PlayState extends MusicBeatState
 	public static var storyWeek:Int = 0;
 	public static var storyPlaylist:Array<String> = [];
 	public static var storyDifficulty:Int = 1;
+
+	// --- per-frame allocation avoidance (GC pressure at uncapped framerates) ---
+	/** Scratch point for the camera-follow midpoint checks; never put() back. */
+	static var _camMidpoint:FlxPoint = FlxPoint.get();
+
+	/** Cached `SONG.song.toLowerCase()`; recomputed only when SONG.song changes. */
+	var songLower:String = null;
+	/** Cached exact-case `SONG.song == 'Tutorial'` (the opponent-sing gate). */
+	var songIsTutorial:Bool = false;
 
 	var halloweenLevel:Bool = false;
 
@@ -143,6 +153,12 @@ class PlayState extends MusicBeatState
 	public static var campaignScore:Int = 0;
 
 	var defaultCamZoom:Float = 1.05;
+
+	// 宽屏适配：舞台/角色随逻辑分辨率一起放大的系数（非宽屏恒为 1）。
+	// 每个 stage 的 defaultCamZoom 在 buildStage*() 里设定，读取时统一乘上本系数，
+	// 让 1280×720 基准构图始终铺满画面，不会两侧留空挡板。
+	var stageZoomFactor:Float = 1;
+	inline function gameZoom():Float { return defaultCamZoom * stageZoomFactor; }
 
 	// how big to stretch the pixel art assets
 	public static var daPixelZoom:Float = 6;
@@ -371,7 +387,11 @@ class PlayState extends MusicBeatState
 		// startCountdown();
 
 		// Arrow art is a per-stage decision, made once: every note and receptor
-		// built from here on reads it from Note.skin.
+		// built from here on reads it from Note.skin. flixel destroys cached
+		// bitmaps on every state switch, so the static skin atlases must be
+		// rebuilt too -- otherwise the first NoteSplash created by a hit gets a
+		// dangling FlxAtlasFrames and segfaults in FlxSprite.set_frames.
+		NoteSkin.invalidateAll();
 		Note.skin = NoteSkin.forStage(curStage);
 
 		generateSong(SONG.song);
@@ -390,9 +410,11 @@ class PlayState extends MusicBeatState
 
 		add(camFollow);
 
+		// 宽屏适配：舞台随逻辑分辨率一起缩放，铺满画面。
+		stageZoomFactor = RebirthScaleMode.stageFactor();
 		FlxG.camera.follow(camFollow, LOCKON, 0.04);
 		// FlxG.camera.setScrollBounds(0, FlxG.width, 0, FlxG.height);
-		FlxG.camera.zoom = defaultCamZoom;
+		FlxG.camera.zoom = gameZoom();
 		FlxG.camera.focusOn(camFollow.getPosition());
 
 		FlxG.worldBounds.set(0, 0, FlxG.width, FlxG.height);
@@ -473,7 +495,7 @@ class PlayState extends MusicBeatState
 						{
 							camHUD.visible = true;
 							remove(blackScreen);
-							FlxTween.tween(FlxG.camera, {zoom: defaultCamZoom}, 2.5, {
+							FlxTween.tween(FlxG.camera, {zoom: gameZoom()}, 2.5, {
 								ease: FlxEase.quadInOut,
 								onComplete: function(twn:FlxTween)
 								{
@@ -1271,11 +1293,20 @@ class PlayState extends MusicBeatState
 
 	override public function update(elapsed:Float)
 	{
-		#if !debug
-		perfectMode = false;
-		#end
+	#if !debug
+	perfectMode = false;
+	#end
 
-		if (FlxG.keys.justPressed.NINE)
+	// Keep the per-frame string caches in sync with SONG.song (a pointer-compare
+	// in hxcpp, free in the steady state). toLowerCase() allocates a new string
+	// every call, so it must never run per frame.
+	if (songLower != SONG.song)
+	{
+		songLower = SONG.song.toLowerCase();
+		songIsTutorial = (SONG.song == 'Tutorial');
+	}
+
+	if (FlxG.keys.justPressed.NINE)
 		{
 			if (iconP1.animation.curAnim.name == 'bf-old')
 				iconP1.animation.play(SONG.player1);
@@ -1378,51 +1409,55 @@ class PlayState extends MusicBeatState
 				// trace(PlayState.SONG.notes[Std.int(curStep / 16)].mustHitSection);
 			}
 
-			if (camFollow.x != dad.getMidpoint().x + 150 && !PlayState.SONG.notes[Std.int(curStep / 16)].mustHitSection)
+			// getMidpoint() allocates a FlxPoint per call; these comparisons run
+			// every frame in the steady state, so both reuse one scratch point.
+			var dadMid:FlxPoint = dad.getMidpoint(_camMidpoint);
+			if (camFollow.x != dadMid.x + 150 && !PlayState.SONG.notes[Std.int(curStep / 16)].mustHitSection)
 			{
-				camFollow.setPosition(dad.getMidpoint().x + 150, dad.getMidpoint().y - 100);
+				camFollow.setPosition(dadMid.x + 150, dadMid.y - 100);
 				// camFollow.setPosition(lucky.getMidpoint().x - 120, lucky.getMidpoint().y + 210);
 
 				switch (dad.curCharacter)
 				{
 					case 'mom':
-						camFollow.y = dad.getMidpoint().y;
+						camFollow.y = dadMid.y;
 					case 'senpai':
-						camFollow.y = dad.getMidpoint().y - 430;
-						camFollow.x = dad.getMidpoint().x - 100;
+						camFollow.y = dadMid.y - 430;
+						camFollow.x = dadMid.x - 100;
 					case 'senpai-angry':
-						camFollow.y = dad.getMidpoint().y - 430;
-						camFollow.x = dad.getMidpoint().x - 100;
+						camFollow.y = dadMid.y - 430;
+						camFollow.x = dadMid.x - 100;
 				}
 
 				if (dad.curCharacter == 'mom')
 					vocals.volume = ClientPrefs.musicLevel();
 
-				if (SONG.song.toLowerCase() == 'tutorial')
+				if (songLower == 'tutorial')
 				{
 					tweenCamIn();
 				}
 			}
 
-			if (PlayState.SONG.notes[Std.int(curStep / 16)].mustHitSection && camFollow.x != boyfriend.getMidpoint().x - 100)
+			var bfMid:FlxPoint = boyfriend.getMidpoint(_camMidpoint);
+			if (PlayState.SONG.notes[Std.int(curStep / 16)].mustHitSection && camFollow.x != bfMid.x - 100)
 			{
-				camFollow.setPosition(boyfriend.getMidpoint().x - 100, boyfriend.getMidpoint().y - 100);
+				camFollow.setPosition(bfMid.x - 100, bfMid.y - 100);
 
 				switch (curStage)
 				{
 					case 'limo':
-						camFollow.x = boyfriend.getMidpoint().x - 300;
+						camFollow.x = bfMid.x - 300;
 					case 'mall':
-						camFollow.y = boyfriend.getMidpoint().y - 200;
+						camFollow.y = bfMid.y - 200;
 					case 'school':
-						camFollow.x = boyfriend.getMidpoint().x - 200;
-						camFollow.y = boyfriend.getMidpoint().y - 200;
+						camFollow.x = bfMid.x - 200;
+						camFollow.y = bfMid.y - 200;
 					case 'schoolEvil':
-						camFollow.x = boyfriend.getMidpoint().x - 200;
-						camFollow.y = boyfriend.getMidpoint().y - 200;
+						camFollow.x = bfMid.x - 200;
+						camFollow.y = bfMid.y - 200;
 				}
 
-				if (SONG.song.toLowerCase() == 'tutorial')
+				if (songLower == 'tutorial')
 				{
 					FlxTween.tween(FlxG.camera, {zoom: 1}, (Conductor.stepCrochet * 4 / 1000), {ease: FlxEase.elasticInOut});
 				}
@@ -1431,7 +1466,7 @@ class PlayState extends MusicBeatState
 
 		if (camZooming)
 		{
-			FlxG.camera.zoom = FlxMath.lerp(defaultCamZoom, FlxG.camera.zoom, 0.95);
+			FlxG.camera.zoom = FlxMath.lerp(gameZoom(), FlxG.camera.zoom, 0.95);
 			camHUD.zoom = FlxMath.lerp(1, camHUD.zoom, 0.95);
 		}
 
@@ -1518,8 +1553,15 @@ class PlayState extends MusicBeatState
 			// a chord slip through together.
 			var missedThisFrame:Bool = false;
 
-			notes.forEachAlive(function(daNote:Note)
+			// Plain for-in over members instead of forEachAlive: identical
+			// iteration semantics (the guard below is exactly forEachAlive's
+			// null/exists/alive check) without allocating a closure object
+			// every single frame.
+			for (daNote in notes.members)
 			{
+				if (daNote == null || !daNote.exists || !daNote.alive)
+					continue;
+
 				if (daNote.y > FlxG.height)
 				{
 					daNote.active = false;
@@ -1546,7 +1588,7 @@ class PlayState extends MusicBeatState
 
 				if (!daNote.mustPress && daNote.wasGoodHit)
 				{
-					if (SONG.song != 'Tutorial')
+					if (!songIsTutorial)
 						camZooming = true;
 
 					var altAnim:String = "";
@@ -1631,7 +1673,7 @@ class PlayState extends MusicBeatState
 						daNote.destroy();
 					}
 				}
-			});
+			}
 		}
 
 		if (!inCutscene)

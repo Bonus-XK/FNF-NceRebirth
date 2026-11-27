@@ -2,12 +2,14 @@ package states;
 
 import flixel.FlxG;
 import flixel.FlxSprite;
+import flixel.system.scaleModes.RebirthScaleMode;
 import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.math.FlxMath;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
 import core.ClientPrefs;
 import core.Conductor;
+import core.WideLayout;
 import core.Highscore;
 import core.Lang;
 
@@ -80,8 +82,9 @@ class OptionsMenu extends MusicBeatState
 		bg.scrollFactor.set();
 		bg.setGraphicSize(Std.int(bg.width * 1.1));
 		bg.updateHitbox();
-		bg.screenCenter();
 		bg.color = 0xFF8f6bd8;
+		// 宽屏：铺满逻辑画面
+		WideLayout.cover(bg);
 		add(bg);
 
 		content = new FlxTypedGroup<FlxSprite>();
@@ -289,6 +292,23 @@ class OptionsMenu extends MusicBeatState
 			ClientPrefs.applyFramerate();
 			ClientPrefs.save();
 		}, 60, 1000, 10, function(v:Float) return Std.int(v) + " fps");
+
+		addToggle(Lang.t("opt.widescreen"), Lang.t("desc.widescreen"), function() return ClientPrefs.wideScreen, function(v:Bool)
+		{
+			ClientPrefs.wideScreen = v;
+			// 立即切换缩放模式；新打开的界面按新逻辑分辨率排版。
+			RebirthScaleMode.apply();
+			ClientPrefs.save();
+		});
+
+		#if desktop
+		addToggle(Lang.t("opt.highdpi"), Lang.t("desc.highdpi"), function() return ClientPrefs.highDPIRender, function(v:Bool)
+		{
+			ClientPrefs.highDPIRender = v;
+			ClientPrefs.applyHighDPIRenderMode();
+			ClientPrefs.save();
+		});
+		#end
 
 		// ---- misc ----
 		addEnum(Lang.t("opt.diff"), Lang.t("desc.diff"), [Lang.t("diff.easy"), Lang.t("diff.normal"), Lang.t("diff.hard")], function()

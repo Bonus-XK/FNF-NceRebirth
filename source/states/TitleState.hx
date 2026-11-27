@@ -2,6 +2,7 @@ package states;
 
 import core.ClientPrefs;
 import flixel.FlxG;
+import flixel.system.scaleModes.RebirthScaleMode;
 import flixel.FlxSprite;
 import flixel.FlxState;
 import flixel.addons.display.FlxGridOverlay;
@@ -46,6 +47,9 @@ class TitleState extends MusicBeatState
 	static var initialized:Bool = false;
 	static public var soundExt:String = ".mp3";
 
+	// 宽屏适配：本次运行是否已因应用缩放模式导致逻辑宽度变化而重建过界面（防循环）
+	static var relaunchedForWidescreen:Bool = false;
+
 	var blackScreen:FlxSprite;
 	var credGroup:FlxGroup;
 	var credTextShit:Alphabet;
@@ -85,6 +89,15 @@ class TitleState extends MusicBeatState
 		Lang.init();
 		if (AutoJump.lang != null)
 			Lang.current = AutoJump.lang; // debug override: --lang=zh
+
+		// 宽屏适配：存档已绑定，应用缩放模式。若逻辑宽度因此变化（如 20:9 屏幕
+		// 1280→1600），已按旧宽度排版的标题界面整体重建一次（静态标记防循环）。
+		if (RebirthScaleMode.apply() && !relaunchedForWidescreen)
+		{
+			relaunchedForWidescreen = true;
+			FlxG.resetState();
+			return;
+		}
 
 		Highscore.load();
 

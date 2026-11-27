@@ -27,6 +27,10 @@ class ClientPrefs
 	public static var hitsounds:Bool = false;
 	/** NovaComet-style FPS badge in the top-left corner. */
 	public static var showFPS:Bool = true;
+	/** Widescreen adaptation: logical resolution follows the window aspect ratio. */
+	public static var wideScreen:Bool = false;
+	/** HD rendering: high-DPI framebuffer + text supersampling (restart required). */
+	public static var highDPIRender:Bool = true;
 	/** Automatic play: notes hit themselves, misses are impossible. */
 	public static var botplay:Bool = false;
 
@@ -76,6 +80,8 @@ class ClientPrefs
 		if (d.hitsounds != null) hitsounds = d.hitsounds;
 		if (d.hitsoundVolume != null) hitsoundVolume = d.hitsoundVolume;
 		if (d.showFPS != null) showFPS = d.showFPS;
+		if (d.wideScreen != null) wideScreen = d.wideScreen;
+		if (d.highDPIRender != null) highDPIRender = d.highDPIRender;
 		if (d.botplay != null) botplay = d.botplay;
 
 		// `volume` is the vanilla key, kept so existing saves carry over
@@ -109,6 +115,8 @@ class ClientPrefs
 		d.hitsounds = hitsounds;
 		d.hitsoundVolume = hitsoundVolume;
 		d.showFPS = showFPS;
+		d.wideScreen = wideScreen;
+		d.highDPIRender = highDPIRender;
 		d.botplay = botplay;
 		d.masterVolume = masterVolume;
 		d.musicVolume = musicVolume;
@@ -119,6 +127,22 @@ class ClientPrefs
 		d.volume = masterVolume; // legacy key
 
 		FlxG.save.flush();
+	}
+
+	/**
+	 * 高清渲染模式 → 可执行文件旁 meteoric_dpi_mode.txt（'1'=2x 高清 / '0'=1x 高性能）。
+	 * 补丁版 lime 的 SDLWindow.cpp 在创建窗口前读取；修改需重启游戏生效。
+	 */
+	public static function applyHighDPIRenderMode():Void
+	{
+		#if sys
+		try
+		{
+			var modeFile:String = haxe.io.Path.directory(Sys.programPath()) + '/meteoric_dpi_mode.txt';
+			sys.io.File.saveContent(modeFile, highDPIRender ? '1' : '0');
+		}
+		catch (e:Dynamic) {}
+		#end
 	}
 
 	/** Pushes the volume prefs into the audio engine. */
