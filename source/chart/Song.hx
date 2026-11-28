@@ -87,6 +87,13 @@ class Song
 		// that indexes SONG.notes[step/16] keeps working.
 		var sectionMap:Map<Int, SwagSection> = new Map();
 
+		// Camera focus per section, from the official chart's FocusCamera events.
+		var cameraMap:Map<Int, Bool> = new Map();
+		var rawCamera:Array<Dynamic> = data.camera;
+		if (rawCamera != null)
+			for (c in rawCamera)
+				cameraMap.set(Std.int(c[0]), c[1] == true);
+
 		for (n in flat)
 		{
 			var t:Float = n[0];
@@ -102,7 +109,7 @@ class Song
 					sectionNotes: [],
 					lengthInSteps: 16,
 					typeOfSection: 0,
-					mustHitSection: true,
+					mustHitSection: cameraMap.exists(stepIndex) ? cameraMap.get(stepIndex) : true,
 					bpm: bpm,
 					changeBPM: false,
 					altAnim: false
@@ -119,6 +126,11 @@ class Song
 		var ordered:Array<SwagSection> = [];
 		var maxStep:Int = 0;
 		for (k in sectionMap.keys()) if (k > maxStep) maxStep = k;
+		// camera events can extend past the last note section
+		for (k in cameraMap.keys()) if (k > maxStep) maxStep = k;
+
+		// carry the previous section's camera focus into empty gaps
+		var lastFocus:Bool = true;
 		for (i in 0...(maxStep + 1))
 		{
 			var s:SwagSection = sectionMap.get(i);
@@ -128,12 +140,13 @@ class Song
 					sectionNotes: [],
 					lengthInSteps: 16,
 					typeOfSection: 0,
-					mustHitSection: true,
+					mustHitSection: cameraMap.exists(i) ? cameraMap.get(i) : lastFocus,
 					bpm: bpm,
 					changeBPM: false,
 					altAnim: false
 				};
 			}
+			lastFocus = s.mustHitSection;
 			ordered.push(s);
 		}
 

@@ -66,6 +66,20 @@ def main():
         chars = play.get('characters', {})
         stage_id = play.get('stage', 'mainStage')
 
+        # Official charts drive the camera with FocusCamera events
+        # (v=1 -> look at the opponent, v=0 -> look at the player). This engine
+        # instead reads mustHitSection per 16-step section, so export a
+        # per-section camera list: [[sectionIndex, mustHitSection], ...]
+        step_ms_full = 60000.0 / bpm / 4.0
+        steps_per_section = 16
+        camera = []
+        for ev in chart.get('events', []):
+            if ev.get('e') != 'FocusCamera':
+                continue
+            sec_idx = int((ev['t'] / step_ms_full) / steps_per_section)
+            look_at_opponent = bool(ev.get('v', 0))
+            camera.append([sec_idx, not look_at_opponent])
+
         folder = our_name(sid)      # lowercase folder, e.g. 'satin-panties'
         song = audio_name(sid)      # audio id, e.g. 'Satin-Panties' / 'Philly'
         outdir = os.path.join(DST, folder)
@@ -80,9 +94,8 @@ def main():
                 d = n['d']
                 l = n.get('l', 0)
                 if l:
-                    # ms -> steps
-                    steps = l / step_ms
-                    out.append([t, d, round(steps, 4)])
+                    # keep milliseconds: PlayState divides by stepCrochet itself
+                    out.append([t, d, round(l, 4)])
                 else:
                     out.append([t, d])
             result = {
@@ -94,6 +107,7 @@ def main():
                 'player': chars.get('player', 'bf'),
                 'opponent': chars.get('opponent', 'dad'),
                 'girlfriend': chars.get('girlfriend', 'gf'),
+                'camera': camera,
                 'notes': out,
             }
             # normal difficulty has no suffix in this engine's Highscore.formatSong
