@@ -302,10 +302,10 @@ class PlayState extends MusicBeatState
 		dad = new Character(100, 100, SONG.player2);
 
 		if (useStagePos && gfPos.length >= 2)
-			gf.setPosition(gfPos[0] - gf.width * 0.5, gfPos[1] - gf.height);
+			placeAtFeet(gf, gfPos);
 
 		if (useStagePos && dadPos.length >= 2)
-			dad.setPosition(dadPos[0] - dad.width * 0.5, dadPos[1] - dad.height);
+			placeAtFeet(dad, dadPos);
 
 		var camPos:FlxPoint = new FlxPoint(dad.getGraphicMidpoint().x, dad.getGraphicMidpoint().y);
 
@@ -326,7 +326,7 @@ class PlayState extends MusicBeatState
 
 		boyfriend = new Boyfriend(770, 450, SONG.player1);
 		if (useStagePos && bfPos.length >= 2)
-			boyfriend.setPosition(bfPos[0] - boyfriend.width * 0.5, bfPos[1] - boyfriend.height);
+			placeAtFeet(boyfriend, bfPos);
 
 		// Per-stage extras. Character positions now come from the stage JSON, so
 		// the old hand-tuned nudges are gone; only props that must exist for a
@@ -539,6 +539,22 @@ class PlayState extends MusicBeatState
 	}
 
 	/** Stage scenery for SONG.song.toLowerCase() == 'spookeez' || SONG.song.toLowe... — extracted from create(). */
+	/**
+	 * Place a character using the official stage data, which stores the FEET
+	 * position (bottom-centre). This engine positions sprites by their top-left
+	 * corner, and pixel characters are drawn with a scale factor, so the
+	 * displayed size is width*scaleX / height*scaleY.
+	 */
+	private function placeAtFeet(spr:FlxSprite, feet:Array<Float>):Void
+	{
+		if (spr == null || feet == null || feet.length < 2)
+			return;
+		// NOTE: width/height already include the sprite's scale for pixel
+		// characters, so multiplying by scale again throws them off-screen.
+		spr.x = feet[0] - spr.width * 0.5;
+		spr.y = feet[1] - spr.height;
+	}
+
 	private function buildStageSpooky():Void
 	{
 		curStage = "spooky";
