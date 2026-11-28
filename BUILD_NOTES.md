@@ -265,3 +265,36 @@ vanilla-UI FreeplayState (the visual redesign is deliberately NOT ported):
 Skipped (needs systems this engine does not have): WeekData/Difficulty class
 hierarchy, BackButton, the various SubStates, Mods, LoadProbe, songColors,
 accuracy/rating storage (this engine only stores scores).
+
+
+## Chart format: our own flat, per-difficulty format (official note data)
+
+Replaced the old section-heavy FNF 0.2.7 charts with a compact format of our
+own design, carrying the note data from FunkinCrew's official FNF v0.8.x
+charts (so note counts and placement now match the new game, e.g. Bopeebo has
+88/102/124 notes on easy/normal/hard instead of the old identical 117).
+
+### Format (one file per difficulty, at assets/data/<song>/<song>[-diff].json)
+- version: 1, song: name, bpm, speed, notes: flat array
+- each note: [time_ms, dir, sustain_steps?]
+- dir 0-3 = boyfriend (left/down/up/right), 4-7 = opponent.
+- sustain is in steps (engine multiplies by stepCrochet).
+- normal uses bare filename, easy/hard use -easy/-hard (matches Highscore.formatSong).
+- flat array = one Json.parse call, no section wrappers / trailing garbage.
+
+### Source data
+Official builds do not publish chart JSON on GitHub (assets submodule empty).
+Extracted from the official v0.8.6 Linux build (itch.io) — only the 28 chart
+and metadata JSON files were kept, no audio/art.
+tools/convert-charts.py converts them to our format, mapping official ids to
+our folders (philly-nice -> philly) and only the 19 songs whose audio we ship.
+Old section-based charts are still accepted by Song.loadFromJson() for legacy
+mods (ridge/smash stay in the old format).
+
+### Runtime
+source/chart/Song.hx fromFlat() converts flat notes back into the existing
+section layout (grouped per 16 steps), so PlayState / judgement / rendering
+need no changes. mustHitSection stays true; dir>=4 notes are flipped to the
+opponent by PlayState's existing modulo logic.
+Verified: bopeebo normal loads 102 notes, gameplay + botplay works, story mode
+and Freeplay both load charts correctly.

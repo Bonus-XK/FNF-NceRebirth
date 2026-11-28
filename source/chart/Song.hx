@@ -7,6 +7,16 @@ import lime.utils.Assets;
 
 using StringTools;
 
+/**
+ * Runtime chart structure. Kept as the old section-based layout so PlayState,
+ * note judgement and rendering do not need to change.
+ *
+ * The on-disk format is our own flat, one-file-per-difficulty format:
+ *   { "version":1, "song":"Bopeebo", "bpm":100, "speed":1.3,
+ *     "notes":[ [time_ms, dir, sustain_steps?], ... ] }
+ * See tools/convert-charts.py. Note data comes from FunkinCrew's official
+ * v0.8.x charts, so note counts and placement match the new game.
+ */
 typedef SwagSong =
 {
 	var song:String;
@@ -40,31 +50,100 @@ class Song
 
 	public static function loadFromJson(jsonInput:String, ?folder:String):SwagSong
 	{
-		var rawJson = Assets.getText('assets/data/' + folder.toLowerCase() + '/' + jsonInput.toLowerCase() + '.json').trim();
+		if (folder == null)
+			folder = jsonInput;
 
-		while (!rawJson.endsWith("}"))
+		// jsonInput is the difficulty file name from Highscore.formatSong(),
+		// e.g. "bopeebo-easy", "bopeebo-hard", "bopeebo" (normal).
+		var path:String = 'assets/data/' + folder.toLowerCase() + '/' + jsonInput.toLowerCase() + '.json';
+		var raw:String = Assets.getText(path).trim();
+
+		// tolerate trailing garbage left by old chart editors
+		while (raw.length > 0 && !raw.endsWith("}"))
+			raw = raw.substr(0, raw.length - 1);
+
+		var data:Dynamic = Json.parse(raw);
+
+		if (data.version == 1 && data.notes != null)
+			return fromFlat(data, folder);
+
+		// legacy section-based chart (kept so old mods still load)
+		return parseJSONshit(raw);
+	}
+
+	/** Convert our flat note list into the runtime section layout. */
+	static function fromFlat(data:Dynamic, folder:String):SwagSong
+	{
+		var bpm:Int = Std.int(data.bpm != null ? data.bpm : 120);
+		var speed:Float = data.speed != null ? data.speed : 1.0;
+		var stepCrochet:Float = (60 / bpm) * 1000 / 4;
+		var flat:Array<Dynamic> = cast data.notes;
+
+		// Group notes into 16-step sections so camera-focus / gf-animation code
+		// that indexes SONG.notes[step/16] keeps working.
+		var sectionMap:Map<Int, SwagSection> = new Map();
+
+		for (n in flat)
 		{
-			rawJson = rawJson.substr(0, rawJson.length - 1);
-			// LOL GOING THROUGH THE BULLSHIT TO CLEAN IDK WHATS STRANGE
-		}
+			var t:Float = n[0];
+			var d:Int = Std.int(n[1]);
+			var sus:Float = n.length > 2 && n[2] != null ? n[2] : 0;
+			var stepIndex:Int = Math.floor((t / stepCrochet) / 16);
+			if (stepIndex < 0) stepIndex = 0;
 
-		// FIX THE CASTING ON WINDOWS/NATIVE
-		// Windows???
-		// trace(songData);
-
-		// trace('LOADED FROM JSON: ' + songData.notes);
-		/* 
-			for (i in 0...songData.notes.length)
+			var sec:SwagSection = sectionMap.get(stepIndex);
+			if (sec == null)
 			{
-				trace('LOADED FROM JSON: ' + songData.notes[i].sectionNotes);
-				// songData.notes[i].sectionNotes = songData.notes[i].sectionNotes
+				sec = {
+					sectionNotes: [],
+					lengthInSteps: 16,
+					typeOfSection: 0,
+					mustHitSection: true,
+					bpm: bpm,
+					changeBPM: false,
+					altAnim: false
+				};
+				sectionMap.set(stepIndex, sec);
 			}
 
-				daNotes = songData.notes;
-				daSong = songData.song;
-				daBpm = songData.bpm; */
+			// mustHitSection=true: d<4 => boyfriend, d>=4 => opponent.
+			// PlayState flips mustPress for d>3, so keep d as-is.
+			sec.sectionNotes.push([t, d, sus]);
+		}
 
-		return parseJSONshit(rawJson);
+		// rebuild in step order, filling gaps with empty sections
+		var ordered:Array<SwagSection> = [];
+		var maxStep:Int = 0;
+		for (k in sectionMap.keys()) if (k > maxStep) maxStep = k;
+		for (i in 0...(maxStep + 1))
+		{
+			var s:SwagSection = sectionMap.get(i);
+			if (s == null)
+			{
+				s = {
+					sectionNotes: [],
+					lengthInSteps: 16,
+					typeOfSection: 0,
+					mustHitSection: true,
+					bpm: bpm,
+					changeBPM: false,
+					altAnim: false
+				};
+			}
+			ordered.push(s);
+		}
+
+		var songName:String = data.song != null ? data.song : folder;
+		return {
+			song: songName,
+			notes: ordered,
+			bpm: bpm,
+			needsVoices: true,
+			speed: speed,
+			player1: 'bf',
+			player2: 'dad',
+			validScore: true
+		};
 	}
 
 	public static function parseJSONshit(rawJson:String):SwagSong
