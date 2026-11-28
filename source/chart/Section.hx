@@ -16,6 +16,10 @@ typedef SwagSection =
 	/** Camera offset added on top of the target character's focus point. */
 	@:optional var cameraOffsetX:Float;
 	@:optional var cameraOffsetY:Float;
+	/** Camera ease name (FlxEase field, e.g. "quadInOut"); CLASSIC = snap. */
+	@:optional var cameraEase:String;
+	/** Duration in STEPS for the camera tween. */
+	@:optional var cameraDuration:Float;
 	var bpm:Int;
 	var changeBPM:Bool;
 	var altAnim:Bool;

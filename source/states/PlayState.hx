@@ -102,6 +102,8 @@ class PlayState extends MusicBeatState
 	public var scripts:ScriptManager;
 
 	private var camFollow:FlxObject;
+	/** Active camera-follow tween (official FocusCamera easing). */
+	private var camFollowTween:FlxTween;
 
 	private static var prevCamFollow:FlxObject;
 
@@ -1510,7 +1512,25 @@ class PlayState extends MusicBeatState
 
 			if (camFollow.x != wantX || camFollow.y != wantY)
 			{
-				camFollow.setPosition(wantX, wantY);
+				// Official semantics: CLASSIC snaps the follow point into place,
+				// anything else tweens there over `duration` steps.
+				var easeName:String = (sec != null && sec.cameraEase != null) ? sec.cameraEase : 'CLASSIC';
+				var durSteps:Float = (sec != null && sec.cameraDuration != null) ? sec.cameraDuration : 0;
+				var easeFn:Float->Float = null;
+				if (easeName != 'CLASSIC' && easeName != 'INSTANT')
+					easeFn = (easeName == 'linear') ? FlxEase.linear : Reflect.field(FlxEase, easeName);
+
+				if (easeFn != null && durSteps > 0)
+				{
+					var durSeconds:Float = (Conductor.stepCrochet / 1000) * durSteps;
+					if (camFollowTween != null) camFollowTween.cancel();
+					camFollowTween = FlxTween.tween(camFollow, {x: wantX, y: wantY}, durSeconds, {ease: easeFn});
+				}
+				else
+				{
+					if (camFollowTween != null) { camFollowTween.cancel(); camFollowTween = null; }
+					camFollow.setPosition(wantX, wantY);
+				}
 
 				if (!lookAtPlayer && dad.curCharacter == 'mom')
 					vocals.volume = ClientPrefs.musicLevel();

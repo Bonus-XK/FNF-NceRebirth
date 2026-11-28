@@ -86,11 +86,19 @@ def main():
                 char = v.get('char', 0)
                 ox = v.get('x', 0)
                 oy = v.get('y', 0)
+                # duration is in STEPS; ease/easeDir name a FlxEase function.
+                # No ease given means the default CLASSIC (snap into place).
+                ease = v.get('ease') or 'CLASSIC'
+                ease_dir = v.get('easeDir') or ''
+                dur = v.get('duration', 4)
             else:
                 # legacy int: 1 used to mean "look at the opponent"
                 char = 1 if v else 0
                 ox = oy = 0
-            camera.append([sec_idx, char, ox, oy])
+                ease = 'CLASSIC'
+                ease_dir = ''
+                dur = 0
+            camera.append([sec_idx, char, ox, oy, ease, ease_dir, dur])
 
         folder = our_name(sid)      # lowercase folder, e.g. 'satin-panties'
         song = audio_name(sid)      # audio id, e.g. 'Satin-Panties' / 'Philly'

@@ -91,6 +91,7 @@ class Song
 		// Entry shape: [sectionIndex, charId, offsetX, offsetY]
 		//   charId 0 = player, 1 = opponent, 2 = girlfriend, -1 = fixed position
 		var cameraMap:Map<Int, Array<Float>> = new Map();
+		var cameraEaseMap:Map<Int, String> = new Map();
 		var rawCamera:Array<Dynamic> = data.camera;
 		if (rawCamera != null)
 			for (c in rawCamera)
@@ -99,7 +100,15 @@ class Song
 				var entry:Array<Float> = [cv.length > 1 ? cv[1] : 0];
 				entry.push(cv.length > 2 ? cv[2] : 0);
 				entry.push(cv.length > 3 ? cv[3] : 0);
+				entry.push(cv.length > 6 ? cv[6] : 0);
 				cameraMap.set(Std.int(cv[0]), entry);
+				// ease name is kept separately (strings do not fit the Float array)
+				if (cv.length > 4 && cv[4] != null)
+				{
+					var base:String = cv[4];
+					var dir:String = cv.length > 5 && cv[5] != null ? cv[5] : '';
+					cameraEaseMap.set(Std.int(cv[0]), base == 'CLASSIC' || base == 'INSTANT' || base == 'linear' ? base : base + dir);
+				}
 			}
 
 		for (n in flat)
@@ -148,6 +157,8 @@ class Song
 		var lastChar:Int = 0;
 		var lastOffX:Float = 0;
 		var lastOffY:Float = 0;
+		var lastEase:String = 'CLASSIC';
+		var lastDur:Float = 0;
 		for (i in 0...(maxStep + 1))
 		{
 			var s:SwagSection = sectionMap.get(i);
@@ -165,6 +176,8 @@ class Song
 					cameraChar: cid,
 					cameraOffsetX: cox,
 					cameraOffsetY: coy,
+					cameraEase: cameraEaseMap.exists(i) ? cameraEaseMap.get(i) : lastEase,
+					cameraDuration: entry != null && entry.length > 3 ? entry[3] : 0,
 					cameraOnPlayer: cid == 0,
 					bpm: bpm,
 					changeBPM: false,
@@ -174,6 +187,8 @@ class Song
 			lastChar = s.cameraChar != null ? s.cameraChar : lastChar;
 			lastOffX = s.cameraOffsetX != null ? s.cameraOffsetX : lastOffX;
 			lastOffY = s.cameraOffsetY != null ? s.cameraOffsetY : lastOffY;
+			lastEase = s.cameraEase != null ? s.cameraEase : lastEase;
+			lastDur = s.cameraDuration != null ? s.cameraDuration : lastDur;
 			ordered.push(s);
 		}
 
