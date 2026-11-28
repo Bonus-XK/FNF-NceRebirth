@@ -8,10 +8,10 @@ import flixel.FlxG;
  * Strings live in two inline tables (en / zh) so there is no asset IO and no
  * JSON parsing to fail. The selected language persists in FlxG.save.data.lang.
  *
- * Fonts: vcr.ttf has no CJK glyphs, so Chinese uses NotoSansSC-Medium.ttf.
- * That file is a SUBSET of Noto Sans CJK SC (Medium weight, wght=500) cut down
- * to only the characters this UI actually uses (~261 KB instead of 34 MB).
- * Regenerate it with tools/subset-font.sh after adding new Chinese strings.
+ * Fonts: vcr.ttf has no CJK glyphs, so Chinese uses NotoSansSC-Regular.ttf.
+ * Use a COMPLETE font file for CJK text and just point setFormat() at it,
+ * the same way Meteoric does. Never cut the font down to a character subset:
+ * new UI strings (and mod translations) would silently render as tofu.
  */
 class Lang
 {
@@ -20,8 +20,8 @@ class Lang
 	static inline var EN = "en";
 	static inline var ZH = "zh";
 
-	/** 中文字体：Noto Sans CJK SC 的子集（见 tools/subset-font.sh）。 */
-	public static inline var ZH_FONT:String = "assets/fonts/NotoSansSC-Medium.ttf";
+	/** 中文字体：完整的 Noto Sans SC。禁止做字符子集裁剪。 */
+	public static inline var ZH_FONT:String = "assets/fonts/NotoSansSC-Regular.ttf";
 
 	public static var languages:Array<String> = [EN, ZH];
 
@@ -102,6 +102,8 @@ class Lang
 			"desc.widescreen" => "Adapts the logical resolution to the window aspect ratio (no black bars on wide/narrow screens). Stage/scenery scale with it. Takes effect on the next screen.",
 			"opt.highdpi" => "HD Rendering",
 			"desc.highdpi" => "Renders at physical pixel density (sharper text on Retina/scaled displays). Restarts the game to take effect.",
+			"opt.gfxmem" => "GPU Texture Memory",
+			"desc.gfxmem" => "Upload large art to GPU up front and drop its CPU copy. Cuts memory use roughly in half and removes texture-upload hitches. Turn off if you see missing art.",
 			"opt.botplay" => "Botplay",
 			"desc.botplay" => "Automatic play: the game hits your notes for you. Highscores are disabled.",
 			"desc.lang" => "Language of the menus.",
@@ -180,6 +182,8 @@ class Lang
 			"desc.widescreen" => "按窗口宽高比自适应逻辑分辨率（宽屏/窄屏都铺满、无黑边），舞台/背景一起缩放。重新进入界面后生效。",
 			"opt.highdpi" => "高清显示",
 			"desc.highdpi" => "按物理像素密度渲染（Retina/系统缩放屏上文字与画面更锐利）。需重启游戏生效。",
+			"opt.gfxmem" => "GPU 纹理显存",
+			"desc.gfxmem" => "提前把大图集上传到显存并释放 CPU 副本，内存约减半且消除加载卡顿。若出现贴图丢失请关闭。",
 			"opt.botplay" => "自动游玩",
 			"desc.botplay" => "游戏自动替你击打音符，无法获得高分记录。",
 			"desc.lang" => "菜单界面使用的语言。",

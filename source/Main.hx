@@ -1,6 +1,7 @@
 package;
 
 import core.ClientPrefs;
+import core.DualLayerCache;
 import core.MicroTime;
 import flixel.FlxGame;
 import flixel.FlxG;
@@ -46,6 +47,20 @@ class Main extends Sprite
 		// apply on boot. TitleState no longer binds (it used to).
 		FlxG.save.bind('funkin', 'ninjamuffin99');
 		ClientPrefs.load();
+
+		// 双层资源缓存：跨场景复用 Image/Font/Sound，切换时释放上一场景
+		// 不再使用的资源（Codename Engine 同款，避免 openfl 缓存只增不减）。
+		DualLayerCache.init();
+
+		#if cpp
+		// 场景切换是天然的 GC 间隙：在这里做完整回收 + 堆压缩，
+		// 避免玩家在游玩中遭遇加载期垃圾触发的大 GC 卡顿。
+		FlxG.signals.postStateSwitch.add(function() {
+			cpp.vm.Gc.run(true);
+			cpp.vm.Gc.compact();
+		});
+		#end
+
 		// 高清渲染：把当前档位写入 mode 文件（补丁版 lime 启动时读取，重启生效）。
 		ClientPrefs.applyHighDPIRenderMode();
 

@@ -308,6 +308,12 @@ class OptionsMenu extends MusicBeatState
 			ClientPrefs.applyHighDPIRenderMode();
 			ClientPrefs.save();
 		});
+
+		addToggle(Lang.t("opt.gfxmem"), Lang.t("desc.gfxmem"), function() return ClientPrefs.gfxCpuRelease, function(v:Bool)
+		{
+			ClientPrefs.gfxCpuRelease = v;
+			ClientPrefs.save();
+		});
 		#end
 
 		// ---- misc ----

@@ -31,6 +31,8 @@ class ClientPrefs
 	public static var wideScreen:Bool = false;
 	/** HD rendering: high-DPI framebuffer + text supersampling (restart required). */
 	public static var highDPIRender:Bool = true;
+	/** Offload large texture CPU copies to GPU after upload (saves ~half of texture RAM). */
+	public static var gfxCpuRelease:Bool = true;
 	/** Automatic play: notes hit themselves, misses are impossible. */
 	public static var botplay:Bool = false;
 
@@ -82,6 +84,7 @@ class ClientPrefs
 		if (d.showFPS != null) showFPS = d.showFPS;
 		if (d.wideScreen != null) wideScreen = d.wideScreen;
 		if (d.highDPIRender != null) highDPIRender = d.highDPIRender;
+		if (d.gfxCpuRelease != null) gfxCpuRelease = d.gfxCpuRelease;
 		if (d.botplay != null) botplay = d.botplay;
 
 		// `volume` is the vanilla key, kept so existing saves carry over
@@ -117,6 +120,7 @@ class ClientPrefs
 		d.showFPS = showFPS;
 		d.wideScreen = wideScreen;
 		d.highDPIRender = highDPIRender;
+		d.gfxCpuRelease = gfxCpuRelease;
 		d.botplay = botplay;
 		d.masterVolume = masterVolume;
 		d.musicVolume = musicVolume;

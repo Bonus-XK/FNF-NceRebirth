@@ -164,18 +164,15 @@ Verified by screenshot pixel-scanning at three heights across all five menus:
 left/mid/right samples are non-black (full coverage), and OCR shows the four
 main-menu items horizontally centred and evenly spaced.
 
-## Font: subsetted Noto Sans CJK SC (Medium)
+## Font: Chinese UI font
 
-The UI shipped a 16.4 MB full Noto Sans SC Regular even though it only ever
-draws a few hundred distinct CJK characters.
-
-- New assets/fonts/NotoSansSC-Medium.ttf is **Noto Sans CJK SC** instanced to
-  weight 500 (Medium - crisper at UI sizes than Regular) and subset to the
-  characters the game actually uses: 16.4 MB -> 261 KB (-98%).
-- source/core/Lang.hx ZH_FONT points at it; the old file is gone.
-- tools/subset-font.sh regenerates it (downloads the variable font, instances a
-  weight, subsets against every CJK char found in source/). Run it after adding
-  new Chinese UI strings or the new glyphs will fall back to the system font.
+- assets/fonts/NotoSansSC-Regular.ttf is the COMPLETE Noto Sans SC (16.4 MB,
+  ~44810 glyphs) and source/core/Lang.hx ZH_FONT points at it. Chinese text is
+  rendered by simply naming that font in setFormat() — the same way Meteoric
+  handles fonts, with no special CJK code.
+- IMPORTANT: do NOT cut the CJK font into a character subset. New UI strings
+  and mod translations would silently render as tofu. Always use the complete
+  font file.
 
 Verified by screenshot + OCR (zh language): 偏好设置 / 延迟校准 / 重置分数 /
 退出 / 玩法、音频与显示相关的设置都在这里 / 上下键 选择回车 确认 ESC 返回
@@ -198,3 +195,49 @@ Measured RSS (NC_WIDE=1, tools/mem-probe.sh):
 
 Note: the remaining in-song footprint is decoded textures (character/stage
 atlases are large PNGs expanded to RGBA in memory), not audio.
+
+
+## Memory round 2 (Codename Engine / Meteoric ports)
+
+Studied CodenameCrew/CodenameEngine (and its cne-flixel fork) plus the local
+FNF-MeteoricEngine. Ported what was safe and measurable:
+
+### GPU texture memory (core/GfxPolicy.hx, from Meteoric/SeiunEngine)
+Large atlases (≥2048px) are uploaded to the GPU up front at the end of
+PlayState.create(), then their CPU-side RGBA copy is disposed. OpenFL uploads
+lazily, so without this each new atlas hitches on first draw AND costs two
+copies (CPU+GPU) of ~64 MB per 4096² atlas. Memory drops ~50% for textures;
+upload hitches disappear. Records released images so the registry can be
+pruned; never releases a bitmap that has not been uploaded to the GPU.
+Toggle: ClientPrefs.gfxCpuRelease (default ON), exposed in Options ▸ GPU
+Texture Memory. Verified working on this Mac build.
+
+### Dual-layer asset cache (core/DualLayerCache.hx, from Codename Engine)
+Replaces openfl's AssetCache with two tiers: current-scene assets and
+previous-scene assets. On preStateSwitch the previous tier is cleared (also
+from Lime's cache); getBitmapData/getFont/getSound promote a hit from the old
+tier back to the current one. Result: cross-scene asset reuse without the
+"cache only grows" behaviour of the default openfl cache.
+
+### GC on scene switch (Main.hx)
+postStateSwitch runs a full Gc.run(true)+Gc.compact() in the natural gap
+between scenes, so load-time garbage does not trigger a GC during gameplay.
+
+### Deliberately NOT ported
+- HXCPP_GC_NURSERY / HXCPP_GC_BLOCK_16K: caused startup crashes with this
+  project's patched flixel (and made incremental builds unreliable).
+- FlxSoundData-style length-graded streaming: needs Codename's custom flixel
+  fork; OpenFL already caches SFX, so marginal benefit is small.
+- Built-in RSS readout in FpsCounter: external tools/mem-probe.sh covers it.
+
+### Measured (NC_WIDE=1, --song=bopeebo, same scene)
+  baseline (629b876):        686 MB RSS
+  + cache + GC hooks:        715 MB (retains previous-scene assets briefly)
+  + GfxPolicy:               290-582 MB RSS (usually ~320 MB; variance from
+                             the 5 s background release sweep)
+  main menu:                 214 MB
+
+IMPORTANT verification note: when testing repeatedly, macOS "reopen windows"
+/ crash-report dialogs can block new game processes (empty log, ~60 MB RSS,
+no Haxe traces). Kill UserNotificationCenter and use a CLEAN rebuild after
+changing haxedefs; incremental builds left stale generated code that crashed.

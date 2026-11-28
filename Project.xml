@@ -134,6 +134,7 @@
 	    fine. Implemented entirely in-repo (source/core/MicroTime.hx) - no haxelib
 	    patch required. Comment out to fall back to flixel's stock clock.-->
 	<haxedef name="NCE_MICRO_TIME" />
+	<!-- hxcpp GC 调优暂缓：GC_NURSERY 在本项目 patched flixel 下导致启动崩溃 -->
 
 	<!-- _________________________________ Custom _______________________________ -->
 

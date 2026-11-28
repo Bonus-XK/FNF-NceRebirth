@@ -177,6 +177,9 @@ class PlayState extends MusicBeatState
 
 	override public function create()
 	{
+		// 大纹理显存预提交 + CPU 副本释放（SeiunEngine/Meteoric GfxPolicy 移植）
+		core.GfxPolicy.onPlayStateCreate(SONG != null && SONG.song != null ? SONG.song : 'unknown');
+
 		// var gameCam:FlxCamera = FlxG.camera;
 		camGame = new FlxCamera();
 		camHUD = new FlxCamera();
@@ -525,6 +528,20 @@ class PlayState extends MusicBeatState
 		}
 
 		super.create();
+
+		// 大纹理 GPU 预提交 + CPU 副本释放：消除进曲头几秒的贴图上传卡顿，
+		// 同时把每张大图集的 CPU RGBA 副本（4096² = 64MB）从内存里去掉。
+		core.GfxPolicy.preloadWarm();
+
+		#if cpp
+		if (core.GfxPolicy.enabledInline())
+		{
+			// 加载期临时对象（谱面解析/帧构造）在此时收集并压实堆，
+			// 避免游玩中的第一次分配触发大 GC 造成掉帧。
+			cpp.vm.Gc.run(true);
+			cpp.vm.Gc.compact();
+		}
+		#end
 	}
 
 	/** Stage scenery for SONG.song.toLowerCase() == 'spookeez' || SONG.song.toLowe... — extracted from create(). */
@@ -1320,6 +1337,8 @@ class PlayState extends MusicBeatState
 
 	override public function update(elapsed:Float)
 	{
+		core.GfxPolicy.onPlayUpdate(elapsed); // 周期性回收漏掉的大纹理 CPU 副本
+
 	#if !debug
 	perfectMode = false;
 	#end
