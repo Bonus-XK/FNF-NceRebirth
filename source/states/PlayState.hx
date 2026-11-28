@@ -1088,7 +1088,22 @@ class PlayState extends MusicBeatState
 			scripts.onSongStart();
 
 		if (!paused)
-			FlxG.sound.playMusic("assets/music/" + SONG.song + "_Inst" + TitleState.soundExt, 1, false);
+		{
+			// 内存：伴奏同样改流式（一首 3 分钟的 OGG 整段解码约 60~90 MB）。
+			#if desktop
+			if (TitleState.soundExt == '.ogg')
+			{
+				FlxG.sound.music = new FlxSound();
+				FlxG.sound.music.loadStreamed('assets/music/' + SONG.song + '_Inst');
+				FlxG.sound.list.add(FlxG.sound.music);
+				FlxG.sound.music.play();
+			}
+			else
+				FlxG.sound.playMusic('assets/music/' + SONG.song + '_Inst' + TitleState.soundExt, 1, false);
+			#else
+			FlxG.sound.playMusic('assets/music/' + SONG.song + '_Inst' + TitleState.soundExt, 1, false);
+			#end
+		}
 		FlxG.sound.music.volume = ClientPrefs.musicVolume;
 		FlxG.sound.music.onComplete = endSong;
 		vocals.play();
@@ -1106,8 +1121,20 @@ class PlayState extends MusicBeatState
 		// scroll speed is read by every Note for the rest of the song
 		Note.speed = FlxMath.roundDecimal(songData.speed, 2);
 
+		// 内存：人声整轨解码进内存会占几十 MB；native 上用 OGG 流式播放
+		// （按块读盘，几乎不占额外内存）。web 端退回整段加载。
 		if (SONG.needsVoices)
-			vocals = new FlxSound().loadEmbedded("assets/music/" + curSong + "_Voices" + TitleState.soundExt);
+		{
+			vocals = new FlxSound();
+			#if desktop
+			if (TitleState.soundExt == '.ogg')
+				vocals.loadStreamed('assets/music/' + curSong + '_Voices');
+			else
+				vocals.loadEmbedded('assets/music/' + curSong + '_Voices' + TitleState.soundExt);
+			#else
+			vocals.loadEmbedded('assets/music/' + curSong + '_Voices' + TitleState.soundExt);
+			#end
+		}
 		else
 			vocals = new FlxSound();
 

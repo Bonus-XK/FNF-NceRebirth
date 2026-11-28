@@ -163,3 +163,38 @@ Other fixes:
 Verified by screenshot pixel-scanning at three heights across all five menus:
 left/mid/right samples are non-black (full coverage), and OCR shows the four
 main-menu items horizontally centred and evenly spaced.
+
+## Font: subsetted Noto Sans CJK SC (Medium)
+
+The UI shipped a 16.4 MB full Noto Sans SC Regular even though it only ever
+draws a few hundred distinct CJK characters.
+
+- New assets/fonts/NotoSansSC-Medium.ttf is **Noto Sans CJK SC** instanced to
+  weight 500 (Medium - crisper at UI sizes than Regular) and subset to the
+  characters the game actually uses: 16.4 MB -> 261 KB (-98%).
+- source/core/Lang.hx ZH_FONT points at it; the old file is gone.
+- tools/subset-font.sh regenerates it (downloads the variable font, instances a
+  weight, subsets against every CJK char found in source/). Run it after adding
+  new Chinese UI strings or the new glyphs will fall back to the system font.
+
+Verified by screenshot + OCR (zh language): 偏好设置 / 延迟校准 / 重置分数 /
+退出 / 玩法、音频与显示相关的设置都在这里 / 上下键 选择回车 确认 ESC 返回
+all render correctly.
+
+## Memory: streaming audio
+
+Music was fully decoded into RAM. A 3-minute OGG decodes to ~25-30 MB of PCM,
+and the instrumental and vocals were both resident at once.
+
+- PlayState: instrumental + vocals use FlxSound.loadStreamed() on desktop with
+  .ogg (chunked reads). Non-desktop / .mp3 keeps the embedded path.
+- TitleState: the menu loop (freakyMenu) streams too - it plays for as long as
+  the player sits in menus.
+
+Measured RSS (NC_WIDE=1, tools/mem-probe.sh):
+  in-song before: 1119 MB   after: 701 MB   (-37%, ~418 MB saved)
+  main menu:       220 MB
+  freeplay:        181 MB
+
+Note: the remaining in-song footprint is decoded textures (character/stage
+atlases are large PNGs expanded to RGBA in memory), not audio.

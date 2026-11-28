@@ -210,11 +210,20 @@ class TitleState extends MusicBeatState
 			// IF THIS PR IS HERE IF ITS ACCEPTED UR GOOD TO GO
 			// https://github.com/HaxeFlixel/flixel-addons/pull/348
 
-			// var music:FlxSound = new FlxSound();
-			// music.loadStream('assets/music/freakyMenu' + TitleState.soundExt);
-			// FlxG.sound.list.add(music);
-			// music.play();
+			// 内存：主菜单音乐改流式播放（整段解码会常驻数十 MB）。
+			#if desktop
+			if (TitleState.soundExt == '.ogg')
+			{
+				FlxG.sound.music = new FlxSound();
+				FlxG.sound.music.loadStreamed('assets/music/freakyMenu');
+				FlxG.sound.list.add(FlxG.sound.music);
+				FlxG.sound.music.play();
+			}
+			else
+				FlxG.sound.playMusic('assets/music/freakyMenu' + TitleState.soundExt, 0);
+			#else
 			FlxG.sound.playMusic('assets/music/freakyMenu' + TitleState.soundExt, 0);
+			#end
 
 			FlxG.sound.music.fadeIn(4, 0, 0.7);
 		}

@@ -8,8 +8,10 @@ import flixel.FlxG;
  * Strings live in two inline tables (en / zh) so there is no asset IO and no
  * JSON parsing to fail. The selected language persists in FlxG.save.data.lang.
  *
- * Fonts: vcr.ttf has no CJK glyphs, so Chinese uses NotoSansSC-Regular.ttf
- * (a regular Noto Sans SC, ~16 MB, shipped in assets/fonts).
+ * Fonts: vcr.ttf has no CJK glyphs, so Chinese uses NotoSansSC-Medium.ttf.
+ * That file is a SUBSET of Noto Sans CJK SC (Medium weight, wght=500) cut down
+ * to only the characters this UI actually uses (~261 KB instead of 34 MB).
+ * Regenerate it with tools/subset-font.sh after adding new Chinese strings.
  */
 class Lang
 {
@@ -17,6 +19,9 @@ class Lang
 
 	static inline var EN = "en";
 	static inline var ZH = "zh";
+
+	/** 中文字体：Noto Sans CJK SC 的子集（见 tools/subset-font.sh）。 */
+	public static inline var ZH_FONT:String = "assets/fonts/NotoSansSC-Medium.ttf";
 
 	public static var languages:Array<String> = [EN, ZH];
 
@@ -203,7 +208,7 @@ class Lang
 	/** Font for the current language (vcr for latin, Noto Sans SC for Chinese). */
 	public static function font():String
 	{
-		return (current == ZH) ? "assets/fonts/NotoSansSC-Regular.ttf" : "assets/fonts/vcr.ttf";
+		return (current == ZH) ? ZH_FONT : "assets/fonts/vcr.ttf";
 	}
 
 	public static function displayName(code:String):String
