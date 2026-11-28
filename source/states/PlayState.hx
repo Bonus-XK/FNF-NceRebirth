@@ -1485,28 +1485,25 @@ class PlayState extends MusicBeatState
 			// Original camera behaviour: midpoint-based offsets, driven by the
 			// section's camera focus. See focusOnPlayer() - it reads the chart's
 			// FocusCamera data (cameraOnPlayer) and falls back to mustHitSection.
+			// Meteoric moveCamera(isDad) 格式：vanilla 基础点 + 附加偏移。
+			// 官方 stage cameraOffsets 映射为附加项时减去 vanilla 基准
+			// （mainStage [150,-100]/[-100,-100]），使 mainStage 附加项为 0。
+			var stageData = stage.StageLoader.lastLoaded;
+			var dadOff:Array<Float> = stage.StageLoader.cameraOffsets(stageData, 'dad');
+			var bfOff:Array<Float> = stage.StageLoader.cameraOffsets(stageData, 'bf');
+			// 无 stage 数据（或 mainStage）时附加项为 0 —— 基础点本身就是 vanilla 值
+			var dadDx:Float = dadOff.length >= 2 && stageData != null ? dadOff[0] - 150 : 0;
+			var dadDy:Float = dadOff.length >= 2 && stageData != null ? dadOff[1] - (-100) : 0;
+			var bfDx:Float = bfOff.length >= 2 && stageData != null ? bfOff[0] - (-100) : 0;
+			var bfDy:Float = bfOff.length >= 2 && stageData != null ? bfOff[1] - (-100) : 0;
+
 			var dadMid:FlxPoint = dad.getMidpoint(_camMidpoint);
 			if (camFollow.x != dadMid.x + 150 && !focusOnPlayer(curStep))
 			{
-				// per-stage camera offsets from the official stage data; the vanilla
-				// constants (+150/-100) only ever matched mainStage
-				var dadOff:Array<Float> = stage.StageLoader.cameraOffsets(stage.StageLoader.lastLoaded, 'dad');
-				var dOffX:Float = dadOff.length >= 2 ? dadOff[0] : 150;
-				var dOffY:Float = dadOff.length >= 2 ? dadOff[1] : -100;
-				camFollow.setPosition(dadMid.x + dOffX, dadMid.y + dOffY);
+				camFollow.setPosition(dadMid.x + 150, dadMid.y - 100);
+				camFollow.x += dadDx;
+				camFollow.y += dadDy;
 
-				// legacy per-character framing for stages without JSON data
-				if (stage.StageLoader.lastLoaded == null)
-				{
-					switch (dad.curCharacter)
-					{
-						case 'mom':
-							camFollow.y = dadMid.y;
-						case 'senpai', 'senpai-angry':
-							camFollow.y = dadMid.y - 430;
-							camFollow.x = dadMid.x - 100;
-					}
-				}
 				if (dad.curCharacter == 'mom')
 					vocals.volume = ClientPrefs.musicLevel();
 				if (songLower == 'tutorial')
@@ -1516,24 +1513,10 @@ class PlayState extends MusicBeatState
 			var bfMid:FlxPoint = boyfriend.getMidpoint(_camMidpoint);
 			if (focusOnPlayer(curStep) && camFollow.x != bfMid.x - 100)
 			{
-				var bfOff:Array<Float> = stage.StageLoader.cameraOffsets(stage.StageLoader.lastLoaded, 'bf');
-				var bOffX:Float = bfOff.length >= 2 ? bfOff[0] : -100;
-				var bOffY:Float = bfOff.length >= 2 ? bfOff[1] : -100;
-				camFollow.setPosition(bfMid.x + bOffX, bfMid.y + bOffY);
+				camFollow.setPosition(bfMid.x - 100, bfMid.y - 100);
+				camFollow.x += bfDx;
+				camFollow.y += bfDy;
 
-				if (stage.StageLoader.lastLoaded == null)
-				{
-					switch (curStage)
-					{
-						case 'limo':
-							camFollow.x = bfMid.x - 300;
-						case 'mall':
-							camFollow.y = bfMid.y - 200;
-						case 'school', 'schoolEvil':
-							camFollow.x = bfMid.x - 200;
-							camFollow.y = bfMid.y - 200;
-					}
-				}
 				if (songLower == 'tutorial')
 					FlxTween.tween(FlxG.camera, {zoom: 1}, (Conductor.stepCrochet * 4 / 1000), {ease: FlxEase.elasticInOut});
 			}
