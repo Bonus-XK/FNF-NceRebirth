@@ -1488,14 +1488,24 @@ class PlayState extends MusicBeatState
 			var dadMid:FlxPoint = dad.getMidpoint(_camMidpoint);
 			if (camFollow.x != dadMid.x + 150 && !focusOnPlayer(curStep))
 			{
-				camFollow.setPosition(dadMid.x + 150, dadMid.y - 100);
-				switch (dad.curCharacter)
+				// per-stage camera offsets from the official stage data; the vanilla
+				// constants (+150/-100) only ever matched mainStage
+				var dadOff:Array<Float> = stage.StageLoader.cameraOffsets(stage.StageLoader.lastLoaded, 'dad');
+				var dOffX:Float = dadOff.length >= 2 ? dadOff[0] : 150;
+				var dOffY:Float = dadOff.length >= 2 ? dadOff[1] : -100;
+				camFollow.setPosition(dadMid.x + dOffX, dadMid.y + dOffY);
+
+				// legacy per-character framing for stages without JSON data
+				if (stage.StageLoader.lastLoaded == null)
 				{
-					case 'mom':
-						camFollow.y = dadMid.y;
-					case 'senpai', 'senpai-angry':
-						camFollow.y = dadMid.y - 430;
-						camFollow.x = dadMid.x - 100;
+					switch (dad.curCharacter)
+					{
+						case 'mom':
+							camFollow.y = dadMid.y;
+						case 'senpai', 'senpai-angry':
+							camFollow.y = dadMid.y - 430;
+							camFollow.x = dadMid.x - 100;
+					}
 				}
 				if (dad.curCharacter == 'mom')
 					vocals.volume = ClientPrefs.musicLevel();
@@ -1506,16 +1516,23 @@ class PlayState extends MusicBeatState
 			var bfMid:FlxPoint = boyfriend.getMidpoint(_camMidpoint);
 			if (focusOnPlayer(curStep) && camFollow.x != bfMid.x - 100)
 			{
-				camFollow.setPosition(bfMid.x - 100, bfMid.y - 100);
-				switch (curStage)
+				var bfOff:Array<Float> = stage.StageLoader.cameraOffsets(stage.StageLoader.lastLoaded, 'bf');
+				var bOffX:Float = bfOff.length >= 2 ? bfOff[0] : -100;
+				var bOffY:Float = bfOff.length >= 2 ? bfOff[1] : -100;
+				camFollow.setPosition(bfMid.x + bOffX, bfMid.y + bOffY);
+
+				if (stage.StageLoader.lastLoaded == null)
 				{
-					case 'limo':
-						camFollow.x = bfMid.x - 300;
-					case 'mall':
-						camFollow.y = bfMid.y - 200;
-					case 'school', 'schoolEvil':
-						camFollow.x = bfMid.x - 200;
-						camFollow.y = bfMid.y - 200;
+					switch (curStage)
+					{
+						case 'limo':
+							camFollow.x = bfMid.x - 300;
+						case 'mall':
+							camFollow.y = bfMid.y - 200;
+						case 'school', 'schoolEvil':
+							camFollow.x = bfMid.x - 200;
+							camFollow.y = bfMid.y - 200;
+					}
 				}
 				if (songLower == 'tutorial')
 					FlxTween.tween(FlxG.camera, {zoom: 1}, (Conductor.stepCrochet * 4 / 1000), {ease: FlxEase.elasticInOut});
