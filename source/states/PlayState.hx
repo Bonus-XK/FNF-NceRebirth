@@ -809,20 +809,20 @@ class PlayState extends MusicBeatState
 	private function buildStageSchoolEvil():Void
 	{
 		curStage = 'schoolEvil';
+		defaultCamZoom = stage.StageLoader.cameraZoom('schoolEvil', 1);
 
-		var waveEffectBG = new FlxWaveEffect(FlxWaveMode.ALL, 2, -1, 3, 2);
-		var waveEffectFG = new FlxWaveEffect(FlxWaveMode.ALL, 2, -1, 5, 2);
-
-		var posX = 400;
-		var posY = 200;
-
-		var bg:FlxSprite = new FlxSprite(posX, posY);
-		bg.frames = FlxAtlasFrames.fromSparrow('assets/images/weeb/animatedEvilSchool.png', 'assets/images/weeb/animatedEvilSchool.xml');
-		bg.animation.addByPrefix('idle', 'background 2', 24);
-		bg.animation.play('idle');
-		bg.scrollFactor.set(0.8, 0.9);
-		bg.scale.set(6, 6);
-		add(bg);
+		// data-driven props (FunkinCrew v0.8.x schoolEvil.json)
+		var loaded = stage.StageLoader.load('schoolEvil', this);
+		if (loaded == null)
+		{
+			var bg:FlxSprite = new FlxSprite(400, 200);
+			bg.frames = FlxAtlasFrames.fromSparrow('assets/images/weeb/animatedEvilSchool.png', 'assets/images/weeb/animatedEvilSchool.xml');
+			bg.animation.addByPrefix('idle', 'background 2', 24);
+			bg.animation.play('idle');
+			bg.scrollFactor.set(0.8, 0.9);
+			bg.scale.set(6, 6);
+			add(bg);
+		}
 
 		/* 
 			var bg:FlxSprite = new FlxSprite(posX, posY).loadGraphic('assets/images/weeb/evilSchoolBG.png');
@@ -872,31 +872,37 @@ class PlayState extends MusicBeatState
 	/** Stage scenery for any other song — extracted from create(). */
 	private function buildStageStage():Void
 	{
-		defaultCamZoom = 0.9;
 		curStage = 'stage';
-		var bg:FlxSprite = new FlxSprite(-600, -200).loadGraphic('assets/images/stageback.png');
-		bg.antialiasing = true;
-		bg.scrollFactor.set(0.9, 0.9);
-		bg.active = false;
-		add(bg);
+		defaultCamZoom = stage.StageLoader.cameraZoom('mainStage', 0.9);
 
-		var stageFront:FlxSprite = new FlxSprite(-650, 600).loadGraphic('assets/images/stagefront.png');
-		stageFront.setGraphicSize(Std.int(stageFront.width * 1.1));
-		stageFront.updateHitbox();
-		stageFront.antialiasing = true;
-		stageFront.scrollFactor.set(0.9, 0.9);
-		stageFront.active = false;
-		add(stageFront);
+		// data-driven props (FunkinCrew v0.8.x mainStage.json);
+		// falls back to the hardcoded layout if the JSON is missing.
+		var loaded = stage.StageLoader.load('mainStage', this);
+		if (loaded == null)
+		{
+			var bg:FlxSprite = new FlxSprite(-600, -200).loadGraphic('assets/images/stageback.png');
+			bg.antialiasing = true;
+			bg.scrollFactor.set(0.9, 0.9);
+			bg.active = false;
+			add(bg);
 
-		var stageCurtains:FlxSprite = new FlxSprite(-500, -300).loadGraphic('assets/images/stagecurtains.png');
-		stageCurtains.setGraphicSize(Std.int(stageCurtains.width * 0.9));
-		stageCurtains.updateHitbox();
-		stageCurtains.antialiasing = true;
-		stageCurtains.scrollFactor.set(1.3, 1.3);
-		stageCurtains.active = false;
+			var stageFront:FlxSprite = new FlxSprite(-650, 600).loadGraphic('assets/images/stagefront.png');
+			stageFront.setGraphicSize(Std.int(stageFront.width * 1.1));
+			stageFront.updateHitbox();
+			stageFront.antialiasing = true;
+			stageFront.scrollFactor.set(0.9, 0.9);
+			stageFront.active = false;
+			add(stageFront);
 
-		add(stageCurtains);
+			var stageCurtains:FlxSprite = new FlxSprite(-500, -300).loadGraphic('assets/images/stagecurtains.png');
+			stageCurtains.setGraphicSize(Std.int(stageCurtains.width * 0.9));
+			stageCurtains.updateHitbox();
+			stageCurtains.antialiasing = true;
+			stageCurtains.scrollFactor.set(1.3, 1.3);
+			stageCurtains.active = false;
+			add(stageCurtains);
 		}
+	}
 
 	function schoolIntro(?dialogueBox:DialogueBox):Void
 	{
