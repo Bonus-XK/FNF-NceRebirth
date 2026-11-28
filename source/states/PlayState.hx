@@ -661,25 +661,36 @@ class PlayState extends MusicBeatState
 	private function buildStageLimo():Void
 	{
 		curStage = 'limo';
-		defaultCamZoom = 0.90;
+		defaultCamZoom = stage.StageLoader.cameraZoom('limoRide', 0.9);
 
-		var skyBG:FlxSprite = new FlxSprite(-120, -50).loadGraphic('assets/images/limo/limoSunset.png');
-		skyBG.scrollFactor.set(0.1, 0.1);
-		add(skyBG);
+		// Data-driven background props (FunkinCrew v0.8.x limoRide.json).
+		// The dancing henchmen keep their BackgroundDancer class because the beat
+		// logic drives them directly.
+		if (stage.StageLoader.load('limoRide', this, ['limo/henchmen', 'limo/limoDrive', 'limo/fastCarLol']) == null)
+		{
+			var skyBG:FlxSprite = new FlxSprite(-120, -50).loadGraphic('assets/images/limo/limoSunset.png');
+			skyBG.scrollFactor.set(0.1, 0.1);
+			add(skyBG);
 
+			var bgFallback:FlxSprite = new FlxSprite(-200, 480);
+			bgFallback.frames = FlxAtlasFrames.fromSparrow('assets/images/limo/bgLimo.png', 'assets/images/limo/bgLimo.xml');
+			bgFallback.animation.addByPrefix('drive', "background limo pink", 24);
+			bgFallback.animation.play('drive');
+			bgFallback.scrollFactor.set(0.4, 0.4);
+			add(bgFallback);
+		}
+
+		// the limo overlay the stage scrolls behind the dancers
 		var bgLimo:FlxSprite = new FlxSprite(-200, 480);
-		bgLimo.frames = FlxAtlasFrames.fromSparrow('assets/images/limo/bgLimo.png', 'assets/images/limo/bgLimo.xml');
-		bgLimo.animation.addByPrefix('drive', "background limo pink", 24);
-		bgLimo.animation.play('drive');
 		bgLimo.scrollFactor.set(0.4, 0.4);
-		add(bgLimo);
 
 		grpLimoDancers = new FlxTypedGroup<BackgroundDancer>();
 		add(grpLimoDancers);
 
+		// henchmen positions from the official stage data
 		for (i in 0...5)
 		{
-			var dancer:BackgroundDancer = new BackgroundDancer((370 * i) + 130, bgLimo.y - 400);
+			var dancer:BackgroundDancer = new BackgroundDancer((300 * i) + 100, 100);
 			dancer.scrollFactor.set(0.4, 0.4);
 			grpLimoDancers.add(dancer);
 		}
