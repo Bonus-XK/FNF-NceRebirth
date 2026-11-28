@@ -1481,58 +1481,44 @@ class PlayState extends MusicBeatState
 				// trace(PlayState.SONG.notes[Std.int(curStep / 16)].mustHitSection);
 			}
 
-			// getMidpoint() allocates a FlxPoint per call; these comparisons run
-			// every frame in the steady state, so both reuse one scratch point.
-			var dadMid:FlxPoint = dad.getMidpoint(_camMidpoint);
-			if (camFollow.x != dadMid.x + 150 && !focusOnPlayer(curStep))
+			// Camera focus follows the official stage data: each stage JSON gives
+			// per-character cameraOffsets, and the target is the character's centre
+			// plus that offset. The old hardcoded +150/-100 constants only ever
+			// matched mainStage, which is why other weeks framed badly.
+			var lookAtPlayer:Bool = focusOnPlayer(curStep);
+			var secIdx:Int = Std.int(curStep / 16);
+			var sec = (secIdx >= 0 && secIdx < SONG.notes.length) ? SONG.notes[secIdx] : null;
+			var camChar:Int = (sec != null && sec.cameraChar != null) ? sec.cameraChar : (lookAtPlayer ? 0 : 1);
+			var camOffX:Float = (sec != null && sec.cameraOffsetX != null) ? sec.cameraOffsetX : 0;
+			var camOffY:Float = (sec != null && sec.cameraOffsetY != null) ? sec.cameraOffsetY : 0;
+
+			var target:Character = switch (camChar)
 			{
-				camFollow.setPosition(dadMid.x + 150, dadMid.y - 100);
-				// camFollow.setPosition(lucky.getMidpoint().x - 120, lucky.getMidpoint().y + 210);
+				case 2: gf;
+				case 1: dad;
+				default: boyfriend;
+			}
+			var charId:String = switch (camChar)
+			{
+				case 2: 'gf';
+				case 1: 'dad';
+				default: 'bf';
+			}
+			var offs:Array<Float> = stage.StageLoader.cameraOffsets(stage.StageLoader.lastLoaded, charId);
+			var wantX:Float = target.getMidpoint(_camMidpoint).x + (offs.length >= 2 ? offs[0] : (camChar == 0 ? -100 : 150)) + camOffX;
+			var wantY:Float = target.getMidpoint(_camMidpoint).y + (offs.length >= 2 ? offs[1] : -100) + camOffY;
 
-				switch (dad.curCharacter)
-				{
-					case 'mom':
-						camFollow.y = dadMid.y;
-					case 'senpai':
-						camFollow.y = dadMid.y - 430;
-						camFollow.x = dadMid.x - 100;
-					case 'senpai-angry':
-						camFollow.y = dadMid.y - 430;
-						camFollow.x = dadMid.x - 100;
-				}
+			if (camFollow.x != wantX || camFollow.y != wantY)
+			{
+				camFollow.setPosition(wantX, wantY);
 
-				if (dad.curCharacter == 'mom')
+				if (!lookAtPlayer && dad.curCharacter == 'mom')
 					vocals.volume = ClientPrefs.musicLevel();
 
-				if (songLower == 'tutorial')
-				{
+				if (songLower == 'tutorial' && !lookAtPlayer)
 					tweenCamIn();
-				}
-			}
-
-			var bfMid:FlxPoint = boyfriend.getMidpoint(_camMidpoint);
-			if (focusOnPlayer(curStep) && camFollow.x != bfMid.x - 100)
-			{
-				camFollow.setPosition(bfMid.x - 100, bfMid.y - 100);
-
-				switch (curStage)
-				{
-					case 'limo':
-						camFollow.x = bfMid.x - 300;
-					case 'mall':
-						camFollow.y = bfMid.y - 200;
-					case 'school':
-						camFollow.x = bfMid.x - 200;
-						camFollow.y = bfMid.y - 200;
-					case 'schoolEvil':
-						camFollow.x = bfMid.x - 200;
-						camFollow.y = bfMid.y - 200;
-				}
-
-				if (songLower == 'tutorial')
-				{
+				else if (songLower == 'tutorial')
 					FlxTween.tween(FlxG.camera, {zoom: 1}, (Conductor.stepCrochet * 4 / 1000), {ease: FlxEase.elasticInOut});
-				}
 			}
 		}
 

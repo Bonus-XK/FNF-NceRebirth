@@ -72,13 +72,25 @@ def main():
         # per-section camera list: [[sectionIndex, mustHitSection], ...]
         step_ms_full = 60000.0 / bpm / 4.0
         steps_per_section = 16
+        # Two shapes exist: a bare int (legacy, 0 = player, 1 = opponent) and
+        # an object { char, x, y, duration, ease }. char: 0 bf, 1 dad, 2 gf,
+        # -1 fixed position. x/y are offsets added on top of the character's
+        # cameraFocusPoint. We keep enough of that to reproduce the framing.
         camera = []
         for ev in chart.get('events', []):
             if ev.get('e') != 'FocusCamera':
                 continue
             sec_idx = int((ev['t'] / step_ms_full) / steps_per_section)
-            look_at_opponent = bool(ev.get('v', 0))
-            camera.append([sec_idx, not look_at_opponent])
+            v = ev.get('v', 0)
+            if isinstance(v, dict):
+                char = v.get('char', 0)
+                ox = v.get('x', 0)
+                oy = v.get('y', 0)
+            else:
+                # legacy int: 1 used to mean "look at the opponent"
+                char = 1 if v else 0
+                ox = oy = 0
+            camera.append([sec_idx, char, ox, oy])
 
         folder = our_name(sid)      # lowercase folder, e.g. 'satin-panties'
         song = audio_name(sid)      # audio id, e.g. 'Satin-Panties' / 'Philly'

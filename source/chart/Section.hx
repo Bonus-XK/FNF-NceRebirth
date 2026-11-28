@@ -11,6 +11,11 @@ typedef SwagSection =
 	 *  absolute sides (dir 0-3 player, 4-7 opponent). Optional: old charts fall
 	 *  back to mustHitSection. */
 	@:optional var cameraOnPlayer:Bool;
+	/** Camera target char id: 0 player, 1 opponent, 2 girlfriend, -1 fixed. */
+	@:optional var cameraChar:Int;
+	/** Camera offset added on top of the target character's focus point. */
+	@:optional var cameraOffsetX:Float;
+	@:optional var cameraOffsetY:Float;
 	var bpm:Int;
 	var changeBPM:Bool;
 	var altAnim:Bool;

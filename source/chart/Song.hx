@@ -88,11 +88,19 @@ class Song
 		var sectionMap:Map<Int, SwagSection> = new Map();
 
 		// Camera focus per section, from the official chart's FocusCamera events.
-		var cameraMap:Map<Int, Bool> = new Map();
+		// Entry shape: [sectionIndex, charId, offsetX, offsetY]
+		//   charId 0 = player, 1 = opponent, 2 = girlfriend, -1 = fixed position
+		var cameraMap:Map<Int, Array<Float>> = new Map();
 		var rawCamera:Array<Dynamic> = data.camera;
 		if (rawCamera != null)
 			for (c in rawCamera)
-				cameraMap.set(Std.int(c[0]), c[1] == true);
+			{
+				var cv:Array<Dynamic> = c;
+				var entry:Array<Float> = [cv.length > 1 ? cv[1] : 0];
+				entry.push(cv.length > 2 ? cv[2] : 0);
+				entry.push(cv.length > 3 ? cv[3] : 0);
+				cameraMap.set(Std.int(cv[0]), entry);
+			}
 
 		for (n in flat)
 		{
@@ -113,7 +121,10 @@ class Song
 					// side in `dir` (0-3 player, 4-7 opponent), so PlayState's
 					// `dir > 3` flip gives the right owner. Camera focus is separate.
 					mustHitSection: true,
-					cameraOnPlayer: cameraMap.exists(stepIndex) ? cameraMap.get(stepIndex) : true,
+					cameraChar: cameraMap.exists(stepIndex) ? Std.int(cameraMap.get(stepIndex)[0]) : 0,
+					cameraOffsetX: cameraMap.exists(stepIndex) ? cameraMap.get(stepIndex)[1] : 0,
+					cameraOffsetY: cameraMap.exists(stepIndex) ? cameraMap.get(stepIndex)[2] : 0,
+					cameraOnPlayer: cameraMap.exists(stepIndex) ? (cameraMap.get(stepIndex)[0] == 0) : true,
 					bpm: bpm,
 					changeBPM: false,
 					altAnim: false
@@ -134,24 +145,35 @@ class Song
 		for (k in cameraMap.keys()) if (k > maxStep) maxStep = k;
 
 		// carry the previous section's camera focus into empty gaps
-		var lastFocus:Bool = true;
+		var lastChar:Int = 0;
+		var lastOffX:Float = 0;
+		var lastOffY:Float = 0;
 		for (i in 0...(maxStep + 1))
 		{
 			var s:SwagSection = sectionMap.get(i);
 			if (s == null)
 			{
+				var entry:Array<Float> = cameraMap.get(i);
+				var cid:Int = entry != null ? Std.int(entry[0]) : lastChar;
+				var cox:Float = entry != null ? entry[1] : lastOffX;
+				var coy:Float = entry != null ? entry[2] : lastOffY;
 				s = {
 					sectionNotes: [],
 					lengthInSteps: 16,
 					typeOfSection: 0,
 					mustHitSection: true,
-					cameraOnPlayer: cameraMap.exists(i) ? cameraMap.get(i) : lastFocus,
+					cameraChar: cid,
+					cameraOffsetX: cox,
+					cameraOffsetY: coy,
+					cameraOnPlayer: cid == 0,
 					bpm: bpm,
 					changeBPM: false,
 					altAnim: false
 				};
 			}
-			lastFocus = s.cameraOnPlayer;
+			lastChar = s.cameraChar != null ? s.cameraChar : lastChar;
+			lastOffX = s.cameraOffsetX != null ? s.cameraOffsetX : lastOffX;
+			lastOffY = s.cameraOffsetY != null ? s.cameraOffsetY : lastOffY;
 			ordered.push(s);
 		}
 

@@ -245,6 +245,18 @@ class StageLoader
 		}
 	}
 
+	/** Camera offset for a character from the stage JSON, e.g. ('bf') -> [-100,-100]. */
+	public static function cameraOffsets(data:StageData, id:String):Array<Float>
+	{
+		if (data == null || data.characters == null)
+			return [];
+		var c:Dynamic = Reflect.field(data.characters, id);
+		if (c == null)
+			return [];
+		var o:Dynamic = Reflect.field(c, 'cameraOffsets');
+		return o != null ? cast o : [];
+	}
+
 	/** Character position from stage JSON, e.g. StageLoader.charPos(data,'bf'). */
 	public static function charPos(data:StageData, id:String):Array<Float>
 	{
