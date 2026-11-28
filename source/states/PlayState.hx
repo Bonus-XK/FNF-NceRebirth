@@ -540,6 +540,20 @@ class PlayState extends MusicBeatState
 
 	/** Stage scenery for SONG.song.toLowerCase() == 'spookeez' || SONG.song.toLowe... — extracted from create(). */
 	/**
+	 * Camera focus for the given step: true = look at the player.
+	 * New charts carry `cameraOnPlayer` (from FocusCamera events); charts that
+	 * predate it fall back to mustHitSection, which is how vanilla did it.
+	 */
+	inline function focusOnPlayer(step:Int):Bool
+	{
+		var idx:Int = Std.int(step / 16);
+		if (idx < 0 || idx >= SONG.notes.length)
+			return true;
+		var sec = SONG.notes[idx];
+		return sec.cameraOnPlayer != null ? sec.cameraOnPlayer : sec.mustHitSection;
+	}
+
+	/**
 	 * Place a character using the official stage data, which stores the FEET
 	 * position (bottom-centre). This engine positions sprites by their top-left
 	 * corner, and pixel characters are drawn with a scale factor, so the
@@ -1470,7 +1484,7 @@ class PlayState extends MusicBeatState
 			// getMidpoint() allocates a FlxPoint per call; these comparisons run
 			// every frame in the steady state, so both reuse one scratch point.
 			var dadMid:FlxPoint = dad.getMidpoint(_camMidpoint);
-			if (camFollow.x != dadMid.x + 150 && !PlayState.SONG.notes[Std.int(curStep / 16)].mustHitSection)
+			if (camFollow.x != dadMid.x + 150 && !focusOnPlayer(curStep))
 			{
 				camFollow.setPosition(dadMid.x + 150, dadMid.y - 100);
 				// camFollow.setPosition(lucky.getMidpoint().x - 120, lucky.getMidpoint().y + 210);
@@ -1497,7 +1511,7 @@ class PlayState extends MusicBeatState
 			}
 
 			var bfMid:FlxPoint = boyfriend.getMidpoint(_camMidpoint);
-			if (PlayState.SONG.notes[Std.int(curStep / 16)].mustHitSection && camFollow.x != bfMid.x - 100)
+			if (focusOnPlayer(curStep) && camFollow.x != bfMid.x - 100)
 			{
 				camFollow.setPosition(bfMid.x - 100, bfMid.y - 100);
 

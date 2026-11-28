@@ -109,7 +109,11 @@ class Song
 					sectionNotes: [],
 					lengthInSteps: 16,
 					typeOfSection: 0,
-					mustHitSection: cameraMap.exists(stepIndex) ? cameraMap.get(stepIndex) : true,
+					// mustHitSection stays TRUE: our note data already encodes the
+					// side in `dir` (0-3 player, 4-7 opponent), so PlayState's
+					// `dir > 3` flip gives the right owner. Camera focus is separate.
+					mustHitSection: true,
+					cameraOnPlayer: cameraMap.exists(stepIndex) ? cameraMap.get(stepIndex) : true,
 					bpm: bpm,
 					changeBPM: false,
 					altAnim: false
@@ -140,13 +144,14 @@ class Song
 					sectionNotes: [],
 					lengthInSteps: 16,
 					typeOfSection: 0,
-					mustHitSection: cameraMap.exists(i) ? cameraMap.get(i) : lastFocus,
+					mustHitSection: true,
+					cameraOnPlayer: cameraMap.exists(i) ? cameraMap.get(i) : lastFocus,
 					bpm: bpm,
 					changeBPM: false,
 					altAnim: false
 				};
 			}
-			lastFocus = s.mustHitSection;
+			lastFocus = s.cameraOnPlayer;
 			ordered.push(s);
 		}
 
