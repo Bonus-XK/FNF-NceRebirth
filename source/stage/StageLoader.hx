@@ -42,6 +42,10 @@ class StageLoader
 	/** Sprite animations from the alias atlas, keyed by prop name. */
 	public static var animatedProps:Array<FlxSprite> = [];
 
+	/** Data of the stage loaded most recently (used by PlayState for
+	 *  character positions and camera offsets). */
+	public static var lastLoaded:StageData = null;
+
 	public static function load(id:String, group:FlxGroup, ?skip:Array<String>):StageData
 	{
 		animatedProps = [];
@@ -146,6 +150,7 @@ class StageLoader
 			group.add(spr);
 		}
 
+		lastLoaded = data;
 		return data;
 	}
 

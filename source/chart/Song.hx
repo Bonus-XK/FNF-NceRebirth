@@ -28,6 +28,10 @@ typedef SwagSong =
 	var player1:String;
 	var player2:String;
 	var validScore:Bool;
+	/** Stage id from the official metadata (e.g. "mainStage", "school"). */
+	@:optional var stage:String;
+	/** Girlfriend variant from the official metadata (e.g. "gf-pixel"). */
+	@:optional var gfVersion:String;
 }
 
 class Song
@@ -134,14 +138,19 @@ class Song
 		}
 
 		var songName:String = data.song != null ? data.song : folder;
+		// Characters come from the official song metadata (playData.characters),
+		// carried through by tools/convert-charts.py. Without this every song
+		// fell back to bf/dad regardless of the week.
 		return {
 			song: songName,
 			notes: ordered,
 			bpm: bpm,
 			needsVoices: true,
 			speed: speed,
-			player1: 'bf',
-			player2: 'dad',
+			player1: data.player != null ? data.player : 'bf',
+			player2: data.opponent != null ? data.opponent : 'dad',
+			stage: data.stage != null ? data.stage : null,
+			gfVersion: data.girlfriend != null ? data.girlfriend : 'gf',
 			validScore: true
 		};
 	}

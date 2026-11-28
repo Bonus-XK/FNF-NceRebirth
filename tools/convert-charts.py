@@ -61,6 +61,11 @@ def main():
         if not notes_by_diff:
             continue
 
+        # characters + stage come from the official song metadata
+        play = meta.get('playData', {})
+        chars = play.get('characters', {})
+        stage_id = play.get('stage', 'mainStage')
+
         folder = our_name(sid)      # lowercase folder, e.g. 'satin-panties'
         song = audio_name(sid)      # audio id, e.g. 'Satin-Panties' / 'Philly'
         outdir = os.path.join(DST, folder)
@@ -85,6 +90,10 @@ def main():
                 'song': song,
                 'bpm': (int(bpm) if float(bpm).is_integer() else bpm),
                 'speed': speeds.get(diff, 1.0),
+                'stage': stage_id,
+                'player': chars.get('player', 'bf'),
+                'opponent': chars.get('opponent', 'dad'),
+                'girlfriend': chars.get('girlfriend', 'gf'),
                 'notes': out,
             }
             # normal difficulty has no suffix in this engine's Highscore.formatSong

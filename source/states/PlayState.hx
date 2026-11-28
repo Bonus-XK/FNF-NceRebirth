@@ -230,48 +230,88 @@ class PlayState extends MusicBeatState
 				dialogue = CoolUtil.coolTextFile('assets/data/thorns/thornsDialogue.txt');
 		}
 
-		// ---- stage scenery: one builder per stage, extracted from create() ----
-		if (SONG.song.toLowerCase() == 'spookeez' || SONG.song.toLowerCase() == 'monster' || SONG.song.toLowerCase() == 'south')
-			buildStageSpooky();
-		else if (SONG.song.toLowerCase() == 'pico' || SONG.song.toLowerCase() == 'blammed' || SONG.song.toLowerCase() == 'philly')
-			buildStagePhilly();
-		else if (SONG.song.toLowerCase() == 'milf' || SONG.song.toLowerCase() == 'satin-panties' || SONG.song.toLowerCase() == 'high')
-			buildStageLimo();
-		else if (SONG.song.toLowerCase() == 'cocoa' || SONG.song.toLowerCase() == 'eggnog')
-			buildStageMall();
-		else if (SONG.song.toLowerCase() == 'winter-horrorland')
-			buildStageMallEvil();
-		else if (SONG.song.toLowerCase() == 'senpai' || SONG.song.toLowerCase() == 'roses')
-			buildStageSchool();
-		else if (SONG.song.toLowerCase() == 'thorns')
-			buildStageSchoolEvil();
-		else
-			buildStageStage();
-
-		var gfVersion:String = 'gf';
-
-		switch (curStage)
+		// ---- stage scenery ----
+		// The chart's official stage id (FunkinCrew metadata) decides which stage
+		// to build; the song-name chain below is only a fallback for charts that
+		// predate the stage field.
+		switch (SONG.stage)
 		{
-			case 'limo':
-				gfVersion = 'gf-car';
-			case 'mall' | 'mallEvil':
-				gfVersion = 'gf-christmas';
-			case 'school':
-				gfVersion = 'gf-pixel';
-			case 'schoolEvil':
-				gfVersion = 'gf-pixel';
+			case 'spookyMansion': buildStageSpooky();
+			case 'phillyTrain': buildStagePhilly();
+			case 'limoRide': buildStageLimo();
+			case 'mallXmas': buildStageMall();
+			case 'mallEvil': buildStageMallEvil();
+			case 'school': buildStageSchool();
+			case 'schoolEvil': buildStageSchoolEvil();
+			case 'mainStage': buildStageStage();
+			default:
+			{
+				var s:String = SONG.song.toLowerCase();
+				if (s == 'spookeez' || s == 'monster' || s == 'south')
+					buildStageSpooky();
+				else if (s == 'pico' || s == 'blammed' || s == 'philly')
+					buildStagePhilly();
+				else if (s == 'milf' || s == 'satin-panties' || s == 'high')
+					buildStageLimo();
+				else if (s == 'cocoa' || s == 'eggnog')
+					buildStageMall();
+				else if (s == 'winter-horrorland')
+					buildStageMallEvil();
+				else if (s == 'senpai' || s == 'roses')
+					buildStageSchool();
+				else if (s == 'thorns')
+					buildStageSchoolEvil();
+				else
+					buildStageStage();
+			}
 		}
 
-		if (curStage == 'limo')
-			gfVersion = 'gf-car';
+		// Girlfriend variant: the chart metadata from the official song data wins;
+		// fall back to the per-stage default only when the chart has none.
+		var gfVersion:String = SONG.gfVersion != null && SONG.gfVersion.length > 0 ? SONG.gfVersion : 'gf';
+
+		if (SONG.gfVersion == null || SONG.gfVersion.length == 0)
+		{
+			switch (curStage)
+			{
+				case 'limo':
+					gfVersion = 'gf-car';
+				case 'mall' | 'mallEvil':
+					gfVersion = 'gf-christmas';
+				case 'school' | 'schoolEvil':
+					gfVersion = 'gf-pixel';
+			}
+		}
+
+		// Character positions come from the stage data (FunkinCrew stage JSON)
+		// when available, so the layout matches the new stages; otherwise keep
+		// this engine's original offsets.
+		var stageData = stage.StageLoader.lastLoaded;
+		var bfPos:Array<Float> = stage.StageLoader.charPos(stageData, 'bf');
+		var dadPos:Array<Float> = stage.StageLoader.charPos(stageData, 'dad');
+		var gfPos:Array<Float> = stage.StageLoader.charPos(stageData, 'gf');
+
+		// Official stage data stores the character's FEET position; this engine
+		// places sprites by their top-left corner, so subtract half the width
+		// and the full height once the sprite has its frame size.
+		var useStagePos:Bool = stageData != null;
 
 		gf = new Character(400, 130, gfVersion);
 		gf.scrollFactor.set(0.95, 0.95);
 
 		dad = new Character(100, 100, SONG.player2);
 
+		if (useStagePos && gfPos.length >= 2)
+			gf.setPosition(gfPos[0] - gf.width * 0.5, gfPos[1] - gf.height);
+
+		if (useStagePos && dadPos.length >= 2)
+			dad.setPosition(dadPos[0] - dad.width * 0.5, dadPos[1] - dad.height);
+
 		var camPos:FlxPoint = new FlxPoint(dad.getGraphicMidpoint().x, dad.getGraphicMidpoint().y);
 
+		// Only the character-swap special cases remain; every per-stage manual
+		// nudyt that used to live here is gone because the stage JSON now
+		// provides the exact positions.
 		switch (SONG.player2)
 		{
 			case 'gf':
@@ -282,70 +322,24 @@ class PlayState extends MusicBeatState
 					camPos.x += 600;
 					tweenCamIn();
 				}
-
-			case "spooky":
-				dad.y += 200;
-			case "monster":
-				dad.y += 100;
-			case 'monster-christmas':
-				dad.y += 130;
-			case 'dad':
-				camPos.x += 400;
-			case 'pico':
-				camPos.x += 600;
-				dad.y += 300;
-			case 'parents-christmas':
-				dad.x -= 500;
-			case 'senpai':
-				dad.x += 150;
-				dad.y += 360;
-				camPos.set(dad.getGraphicMidpoint().x + 300, dad.getGraphicMidpoint().y);
-			case 'senpai-angry':
-				dad.x += 150;
-				dad.y += 360;
-				camPos.set(dad.getGraphicMidpoint().x + 300, dad.getGraphicMidpoint().y);
-			case 'spirit':
-				dad.x -= 150;
-				dad.y += 100;
-				camPos.set(dad.getGraphicMidpoint().x + 300, dad.getGraphicMidpoint().y);
 		}
 
 		boyfriend = new Boyfriend(770, 450, SONG.player1);
+		if (useStagePos && bfPos.length >= 2)
+			boyfriend.setPosition(bfPos[0] - boyfriend.width * 0.5, bfPos[1] - boyfriend.height);
 
-		// REPOSITIONING PER STAGE
+		// Per-stage extras. Character positions now come from the stage JSON, so
+		// the old hand-tuned nudges are gone; only props that must exist for a
+		// specific stage are created here.
 		switch (curStage)
 		{
 			case 'limo':
-				boyfriend.y -= 220;
-				boyfriend.x += 260;
-
 				resetFastCar();
 				add(fastCar);
 
-			case 'mall':
-				boyfriend.x += 200;
-
-			case 'mallEvil':
-				boyfriend.x += 320;
-				dad.y -= 80;
-			case 'school':
-				boyfriend.x += 200;
-				boyfriend.y += 220;
-				gf.x += 180;
-				gf.y += 300;
 			case 'schoolEvil':
-				// trailArea.scrollFactor.set();
-
 				var evilTrail = new FlxTrail(dad, null, 4, 24, 0.3, 0.069);
-				// evilTrail.changeValuesEnabled(false, false, false, false);
-				// evilTrail.changeGraphic()
 				add(evilTrail);
-				// evilTrail.scrollFactor.set(1.1, 1.1);
-
-				boyfriend.x += 200;
-				boyfriend.y += 220;
-				gf.x += 180;
-				gf.y += 300;
 		}
 
 		add(gf);
