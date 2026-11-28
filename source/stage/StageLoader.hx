@@ -48,12 +48,19 @@ class StageLoader
 		var skipList:Array<String> = skip == null ? [] : skip;
 		var path:String = 'assets/stages/' + id + '.json';
 		if (!Assets.exists(path))
+		{
+			trace('[Stage] WARNING: ' + path + ' not found - stage will render no props. '
+				+ 'Check that Project.xml declares <assets path="assets/stages" />.');
 			return null;
+		}
 
 		var raw:String = Assets.getText(path).trim();
 		var data:StageData = cast Json.parse(raw);
 		if (data == null || data.props == null)
+		{
+			trace('[Stage] WARNING: ' + path + ' parsed but has no props.');
 			return null;
+		}
 
 		for (p in data.props)
 		{
@@ -192,6 +199,25 @@ class StageLoader
 			}
 			catch (err:Dynamic) {}
 		}
+
+		// An atlas keeps the whole spritesheet as its graphic, so width/height
+		// would be the size of the SHEET (e.g. 3591x1538) instead of one frame.
+		// Reset to the first frame before any scale is applied.
+		if (spr.frames != null)
+		{
+			var first = spr.frames.frames != null && spr.frames.frames.length > 0 ? spr.frames.frames[0] : null;
+			if (first != null)
+			{
+				var fw:Int = Std.int(first.sourceSize.x);
+				var fh:Int = Std.int(first.sourceSize.y);
+				if (fw > 0 && fh > 0)
+				{
+					spr.width = fw;
+					spr.height = fh;
+				}
+			}
+		}
+
 		if (spr.animation.getByName(start) != null)
 			animatedProps.push(spr);
 	}

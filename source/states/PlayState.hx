@@ -555,7 +555,17 @@ class PlayState extends MusicBeatState
 		// Data-driven from FunkinCrew v0.8.x spookyMansion.json. The official
 		// prop is an Adobe-Animate atlas, so StageLoader maps it onto this
 		// engine's equivalent sparrow export (same art, no flxanimate needed).
-		stage.StageLoader.load('spookyMansion', this);
+		if (stage.StageLoader.load('spookyMansion', this) == null)
+		{
+			var fbTex = FlxAtlasFrames.fromSparrow('assets/images/halloween_bg.png', 'assets/images/halloween_bg.xml');
+			halloweenBG = new FlxSprite(-200, -100);
+			halloweenBG.frames = fbTex;
+			halloweenBG.animation.addByPrefix('idle', 'halloweem bg0');
+			halloweenBG.animation.addByPrefix('lightning', 'halloweem bg lightning strike', 24, false);
+			halloweenBG.animation.play('idle');
+			halloweenBG.antialiasing = true;
+			add(halloweenBG);
+		}
 
 		// keep the reference the beat logic uses to trigger lightning
 		halloweenBG = null;
@@ -590,7 +600,19 @@ class PlayState extends MusicBeatState
 		// sky/city/behindTrain/street come from the JSON; the city-light layers
 		// and the passing train keep their dedicated members because the beat
 		// logic and the train tween drive them directly.
-		stage.StageLoader.load('phillyTrain', this, ['philly/win', 'philly/train']);
+		if (stage.StageLoader.load('phillyTrain', this, ['philly/win', 'philly/train']) == null)
+		{
+			var fbSky:FlxSprite = new FlxSprite(-100).loadGraphic('assets/images/philly/sky.png');
+			fbSky.scrollFactor.set(0.1, 0.1);
+			add(fbSky);
+			var fbCity:FlxSprite = new FlxSprite(-10).loadGraphic('assets/images/philly/city.png');
+			fbCity.scrollFactor.set(0.3, 0.3);
+			add(fbCity);
+			var fbBehind:FlxSprite = new FlxSprite(-40, 50).loadGraphic('assets/images/philly/behindTrain.png');
+			add(fbBehind);
+			var fbStreet:FlxSprite = new FlxSprite(-40, 50).loadGraphic('assets/images/philly/street.png');
+			add(fbStreet);
+		}
 
 		phillyCityLights = new FlxTypedGroup<FlxSprite>();
 		add(phillyCityLights);
@@ -671,7 +693,15 @@ class PlayState extends MusicBeatState
 		// Data-driven background props (FunkinCrew v0.8.x mallXmas.json).
 		// The bop-animated props keep their dedicated members below because the
 		// beat logic drives them directly.
-		stage.StageLoader.load('mallXmas', this, ['christmas/upperBop', 'christmas/bottomBop', 'christmas/santa']);
+		if (stage.StageLoader.load('mallXmas', this, ['christmas/upperBop', 'christmas/bottomBop', 'christmas/santa']) == null)
+		{
+			var walls:FlxSprite = new FlxSprite(-1000, -500).loadGraphic('assets/images/christmas/bgWalls.png');
+			walls.antialiasing = true;
+			walls.scrollFactor.set(0.2, 0.2);
+			walls.setGraphicSize(Std.int(walls.width * 0.8));
+			walls.updateHitbox();
+			add(walls);
+		}
 
 		upperBoppers = new FlxSprite(-240, -90);
 		upperBoppers.frames = FlxAtlasFrames.fromSparrow('assets/images/christmas/upperBop.png', 'assets/images/christmas/upperBop.xml');
@@ -706,7 +736,13 @@ class PlayState extends MusicBeatState
 
 		// Data-driven props (FunkinCrew v0.8.x mallEvil.json): the solid colour
 		// backdrop plus the evil mall scenery.
-		stage.StageLoader.load('mallEvil', this);
+		if (stage.StageLoader.load('mallEvil', this) == null)
+		{
+			var bg:FlxSprite = new FlxSprite(-400, -500).loadGraphic('assets/images/christmas/evilBG.png');
+			bg.antialiasing = true;
+			bg.scrollFactor.set(0.2, 0.2);
+			add(bg);
+		}
 	}
 
 	/** Stage scenery for SONG.song.toLowerCase() == 'senpai' || SONG.song.toLowerC... — extracted from create(). */
@@ -721,7 +757,14 @@ class PlayState extends MusicBeatState
 		// Data-driven background props from FunkinCrew v0.8.x school.json.
 		// bgFreaks is skipped here: it is driven by BackgroundGirls below, which
 		// keeps the danceLeft/Right + scared behaviour the song logic relies on.
-		stage.StageLoader.load('school', this, ['weeb/bgFreaks']);
+		if (stage.StageLoader.load('school', this, ['weeb/bgFreaks']) == null)
+		{
+			var skyFallback:FlxSprite = new FlxSprite(-626, -78).loadGraphic('assets/images/stages/weeb/weebSky.png');
+			skyFallback.scale.set(6, 6);
+			skyFallback.updateHitbox();
+			skyFallback.scrollFactor.set(0.2, 0.2);
+			add(skyFallback);
+		}
 
 		bgGirls = new BackgroundGirls(-100, 190);
 		bgGirls.scrollFactor.set(0.9, 0.9);
