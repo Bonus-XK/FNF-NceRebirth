@@ -241,3 +241,27 @@ IMPORTANT verification note: when testing repeatedly, macOS "reopen windows"
 / crash-report dialogs can block new game processes (empty log, ~60 MB RSS,
 no Haxe traces). Kill UserNotificationCenter and use a CLEAN rebuild after
 changing haxedefs; incremental builds left stale generated code that crashed.
+
+
+## FreeplayState: behaviour port from Meteoric (UI untouched)
+
+Ported the *behavioural* logic of FNF-MeteoricEngine's FreeplayState into our
+vanilla-UI FreeplayState (the visual redesign is deliberately NOT ported):
+
+- Score text is rebuilt only when the displayed number changes (was every
+  frame — the densest GC-feeding spot in a menu that sits still).
+- Per-song difficulty memory: returning to a song keeps its last difficulty.
+- Mouse wheel / click selection with throttling, HOME/END jumps, held-arrow
+  acceleration, SHIFT x3, and a mouse-vs-keyboard互斥 lock so tiny jitters do
+  not change selection.
+- 300 ms click-swallow window after closing a substate (prevents click-through).
+- SPACE previews the selected song (inst + voices), same song toggles
+  play/pause, changing song restarts preview after a 180 ms debounce; preview
+  is torn down when leaving the state or entering a song. ENTER (keyboard) or
+  gamepad ACCEPT enters a song, so SPACE no longer accidentally starts it.
+- Menu BPM is reset to 102 on create so returning from a different-BPM song
+  does not speed up the menu beat.
+
+Skipped (needs systems this engine does not have): WeekData/Difficulty class
+hierarchy, BackButton, the various SubStates, Mods, LoadProbe, songColors,
+accuracy/rating storage (this engine only stores scores).
