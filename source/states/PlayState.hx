@@ -551,8 +551,20 @@ class PlayState extends MusicBeatState
 			return;
 		// NOTE: width/height already include the sprite's scale for pixel
 		// characters, so multiplying by scale again throws them off-screen.
-		spr.x = feet[0] - spr.width * 0.5;
-		spr.y = feet[1] - spr.height;
+		// Flixel scales a sprite around its origin, so the visible box is NOT
+		// (x, y)..(x+width, y+height). Measure what is actually drawn from a
+		// temporary position, then shift so the bottom-centre lands on `feet`.
+		spr.x = 0;
+		spr.y = 0;
+		var b = spr.getScreenBounds();
+		if (b == null || b.width <= 0 || b.height <= 0)
+		{
+			spr.x = feet[0] - spr.width * 0.5;
+			spr.y = feet[1] - spr.height;
+			return;
+		}
+		spr.x = feet[0] - (b.x + b.width * 0.5);
+		spr.y = feet[1] - (b.y + b.height);
 	}
 
 	private function buildStageSpooky():Void
