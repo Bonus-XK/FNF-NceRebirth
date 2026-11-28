@@ -102,10 +102,6 @@ class PlayState extends MusicBeatState
 	public var scripts:ScriptManager;
 
 	private var camFollow:FlxObject;
-	/** Active camera-movement tween (tweens FlxG.camera.scroll like Codename). */
-	private var camFollowTween:FlxTween;
-	/** Current camera target: 0 = player, 1 = opponent, 2 = girlfriend, -1 = fixed. */
-	private var curCameraTarget:Int = -999;
 
 	private static var prevCamFollow:FlxObject;
 
@@ -418,16 +414,6 @@ class PlayState extends MusicBeatState
 		FlxG.camera.zoom = gameZoom();
 		FlxG.camera.focusOn(camFollow.getPosition());
 
-		// seed the camera target from the first section so the opening shot is
-		// already framed on the right character
-		curCameraTarget = -999;
-		if (SONG.notes.length > 0)
-		{
-			var firstSec = SONG.notes[0];
-			curCameraTarget = firstSec.cameraChar != null ? firstSec.cameraChar : 0;
-			applyCameraTarget(firstSec);
-		}
-
 		FlxG.worldBounds.set(0, 0, FlxG.width, FlxG.height);
 
 		FlxG.fixedTimestep = false;
@@ -553,70 +539,6 @@ class PlayState extends MusicBeatState
 	}
 
 	/** Stage scenery for SONG.song.toLowerCase() == 'spookeez' || SONG.song.toLowe... — extracted from create(). */
-	/**
-	 * Move the camera follow point to the given target character, mirroring
-	 * Codename Engine: base position = character midpoint offset by a fixed
-	 * amount (-100 for the player, +150 otherwise), plus the chart's offset.
-	 * CLASSIC snaps; any other ease tweens FlxG.camera.scroll for `duration`
-	 * steps exactly like Codename's "Camera Movement" event.
-	 */
-	private function applyCameraTarget(sec:Dynamic):Void
-	{
-		var target:Character = switch (curCameraTarget)
-		{
-			case 2: gf;
-			case 1: dad;
-			default: boyfriend;
-		}
-		if (target == null)
-			return;
-
-		var offX:Float = (sec != null && sec.cameraOffsetX != null) ? sec.cameraOffsetX : 0;
-		var offY:Float = (sec != null && sec.cameraOffsetY != null) ? sec.cameraOffsetY : 0;
-		var mid:FlxPoint = target.getMidpoint(_camMidpoint);
-		var wantX:Float = mid.x + (curCameraTarget == 0 ? -100 : 150) + offX;
-		var wantY:Float = mid.y - 100 + offY;
-
-		if (camFollowTween != null)
-		{
-			camFollowTween.cancel();
-			camFollowTween = null;
-		}
-
-		camFollow.setPosition(wantX, wantY);
-
-		var easeName:String = (sec != null && sec.cameraEase != null) ? sec.cameraEase : 'CLASSIC';
-		var durSteps:Float = (sec != null && sec.cameraDuration != null) ? sec.cameraDuration : 0;
-		if (easeName != 'CLASSIC' && easeName != 'INSTANT' && durSteps > 0)
-		{
-			var easeFn:Float->Float = (easeName == 'linear') ? FlxEase.linear : Reflect.field(FlxEase, easeName);
-			if (easeFn != null)
-			{
-				// flixel 6.2 has no followEnabled flag; stop following while we
-				// tween the scroll directly, then re-attach to camFollow.
-				FlxG.camera.follow(null);
-				camFollowTween = FlxTween.tween(FlxG.camera.scroll,
-					{x: wantX - FlxG.camera.width * 0.5, y: wantY - FlxG.camera.height * 0.5},
-					(Conductor.stepCrochet / 1000) * durSteps, {
-						ease: easeFn,
-						onComplete: function(_) FlxG.camera.follow(camFollow, LOCKON, 0.04)
-					});
-			}
-		}
-		else
-		{
-			FlxG.camera.snapToTarget();
-		}
-
-		if (curCameraTarget == 1 && dad.curCharacter == 'mom')
-			vocals.volume = ClientPrefs.musicLevel();
-
-		if (songLower == 'tutorial')
-		{
-			if (curCameraTarget == 1) tweenCamIn();
-			else FlxTween.tween(FlxG.camera, {zoom: 1}, (Conductor.stepCrochet * 4 / 1000), {ease: FlxEase.elasticInOut});
-		}
-	}
 
 	/**
 	 * Camera focus for the given step: true = look at the player.
@@ -1560,22 +1482,43 @@ class PlayState extends MusicBeatState
 				// trace(PlayState.SONG.notes[Std.int(curStep / 16)].mustHitSection);
 			}
 
-			// Camera focus follows the official stage data: each stage JSON gives
-			// per-character cameraOffsets, and the target is the character's centre
-			// plus that offset. The old hardcoded +150/-100 constants only ever
-			// matched mainStage, which is why other weeks framed badly.
-			// Camera follows the Codename Engine model: camFollow is only moved when
-			// the chart actually changes the camera target. Moving it every frame
-			// fights FlxG.camera.follow(LOCKON) and the camera never settles on the
-			// character. Flixel's own follow then interpolates the view.
-			var secIdx:Int = Std.int(curStep / 16);
-			var sec = (secIdx >= 0 && secIdx < SONG.notes.length) ? SONG.notes[secIdx] : null;
-			var camChar:Int = (sec != null && sec.cameraChar != null) ? sec.cameraChar : (focusOnPlayer(curStep) ? 0 : 1);
-
-			if (camChar != curCameraTarget)
+			// Original camera behaviour: midpoint-based offsets, driven by the
+			// section's camera focus. See focusOnPlayer() - it reads the chart's
+			// FocusCamera data (cameraOnPlayer) and falls back to mustHitSection.
+			var dadMid:FlxPoint = dad.getMidpoint(_camMidpoint);
+			if (camFollow.x != dadMid.x + 150 && !focusOnPlayer(curStep))
 			{
-				curCameraTarget = camChar;
-				applyCameraTarget(sec);
+				camFollow.setPosition(dadMid.x + 150, dadMid.y - 100);
+				switch (dad.curCharacter)
+				{
+					case 'mom':
+						camFollow.y = dadMid.y;
+					case 'senpai', 'senpai-angry':
+						camFollow.y = dadMid.y - 430;
+						camFollow.x = dadMid.x - 100;
+				}
+				if (dad.curCharacter == 'mom')
+					vocals.volume = ClientPrefs.musicLevel();
+				if (songLower == 'tutorial')
+					tweenCamIn();
+			}
+
+			var bfMid:FlxPoint = boyfriend.getMidpoint(_camMidpoint);
+			if (focusOnPlayer(curStep) && camFollow.x != bfMid.x - 100)
+			{
+				camFollow.setPosition(bfMid.x - 100, bfMid.y - 100);
+				switch (curStage)
+				{
+					case 'limo':
+						camFollow.x = bfMid.x - 300;
+					case 'mall':
+						camFollow.y = bfMid.y - 200;
+					case 'school', 'schoolEvil':
+						camFollow.x = bfMid.x - 200;
+						camFollow.y = bfMid.y - 200;
+				}
+				if (songLower == 'tutorial')
+					FlxTween.tween(FlxG.camera, {zoom: 1}, (Conductor.stepCrochet * 4 / 1000), {ease: FlxEase.elasticInOut});
 			}
 		}
 
