@@ -298,3 +298,39 @@ need no changes. mustHitSection stays true; dir>=4 notes are flipped to the
 opponent by PlayState's existing modulo logic.
 Verified: bopeebo normal loads 102 notes, gameplay + botplay works, story mode
 and Freeplay both load charts correctly.
+
+
+## Stages: data-driven, ported from FunkinCrew v0.8.x (batches 1-6)
+
+Replaced the nine hardcoded buildStageXxx() backgrounds with a data-driven
+loader that reads FunkinCrew-style stage JSON, so stage layout matches the new
+game while this engine keeps its own runtime.
+
+### Layout
+- source/stage/StageData.hx   typedefs (props / characters / cameraZoom)
+- source/stage/StageLoader.hx reads assets/stages/<id>.json and builds props:
+  plain images, solid colour props (#RRGGBB), sparrow + spritesheet-packer
+  atlases, per-prop animations (frameIndices or prefix), scroll factors,
+  scale, isPixel, and a skip list for props owned by bespoke engine classes.
+- assets/stages/*.json        official stage data
+- assets/images/stages/       official stage art (~5 MB)
+
+### Ported stages
+mainStage (bopeebo/fresh/dadbattle/tutorial), schoolEvil (thorns),
+spookyMansion (spookeez/south/monster), school (senpai/roses),
+mallXmas (cocoa/eggnog), mallEvil (winter-horrorland),
+phillyTrain (pico/philly/blammed). limoRide keeps the engine's
+BackgroundDancer implementation.
+
+### Notes
+- Props backed by bespoke classes keep their own code and are skipped by the
+  loader: weeb/bgFreaks (BackgroundGirls), christmas boppers + santa
+  (beat-driven members), philly city lights + passing train.
+- spookyMansion ships an Adobe-Animate atlas in the official build; StageLoader
+  aliases it to this engine's equivalent sparrow export and remaps the
+  frame prefixes, so no flxanimate dependency is needed.
+- Every builder falls back to its previous hardcoded layout if the JSON or art
+  is missing.
+
+Verified: each stage loads, renders and runs in botplay with no crashes
+(mainStage, schoolEvil, spookyMansion, school, mallXmas, mallEvil, phillyTrain).

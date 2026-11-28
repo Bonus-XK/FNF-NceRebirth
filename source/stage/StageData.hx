@@ -18,6 +18,7 @@ typedef StagePropData =
 	var animType:String;
 	var isPixel:Bool;
 	var animations:Array<Dynamic>;
+	var startingAnimation:String;
 }
 
 typedef StageCharData =
