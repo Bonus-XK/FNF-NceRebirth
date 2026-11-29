@@ -578,8 +578,22 @@ class PlayState extends MusicBeatState
 			spr.y = feet[1] - spr.height;
 			return;
 		}
+		// Official foot coordinates were authored for the official character
+		// sizes. Our characters can be much taller, so the raw foot y can push
+		// the whole sprite off-screen. General rule (no per-character magic):
+		// place the sprite so its rendered bottom sits on the foot point, then
+		// pull it up by however much the rendered box exceeds the viewport.
 		spr.x = feet[0] - (b.x + b.width * 0.5);
 		spr.y = feet[1] - (b.y + b.height);
+
+		var again = spr.getScreenBounds();
+		if (again != null && again.height > 0)
+		{
+			// bottom of the rendered sprite relative to the viewport
+			var overflow:Float = again.y + again.height - FlxG.height;
+			if (overflow > 0)
+				spr.y -= overflow;
+		}
 	}
 
 	private function buildStageSpooky():Void
