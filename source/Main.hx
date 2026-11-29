@@ -48,6 +48,13 @@ class Main extends Sprite
 		FlxG.save.bind('funkin', 'ninjamuffin99');
 		ClientPrefs.load();
 
+		// A background-launched window never gains focus, and flixel's autoPause
+		// would freeze the whole update loop (headless/automation runs would never
+		// even reach the first beat). NC_NO_AUTOPAUSE=1 / --no-autopause opts out;
+		// normal launches keep flixel's focus-lost pause.
+		if (AutoJump.noAutopause)
+			FlxG.autoPause = false;
+
 		// 双层资源缓存：跨场景复用 Image/Font/Sound，切换时释放上一场景
 		// 不再使用的资源（Codename Engine 同款，避免 openfl 缓存只增不减）。
 		DualLayerCache.init();

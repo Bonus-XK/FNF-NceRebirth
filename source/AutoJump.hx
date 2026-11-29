@@ -31,6 +31,13 @@ class AutoJump
 	public static var lang:String = null;
 	/** NC_BOTPLAY=1 / --botplay: force Botplay on for this launch (debug). */
 	public static var botplay:Bool = false;
+	/**
+	 * NC_NO_AUTOPAUSE=1 / --no-autopause: keep the game running when the window
+	 * loses focus (debug). A background-launched window never gets focus, and
+	 * flixel's autoPause would freeze the whole update loop - traces and songs
+	 * would never advance in headless/automation runs.
+	 */
+	public static var noAutopause:Bool = false;
 
 	/** True when any jump was requested. */
 	public static var enabled:Bool = false;
@@ -55,6 +62,8 @@ class AutoJump
 				lang = clean(arg.substr(7));
 			else if (arg.startsWith('--botplay'))
 				botplay = true;
+			else if (arg.startsWith('--no-autopause'))
+				noAutopause = true;
 			else if (arg.startsWith('--diff='))
 			{
 				var v = Std.parseInt(arg.substr(7));
@@ -67,6 +76,7 @@ class AutoJump
 		var envDiff = Std.parseInt(Sys.getEnv('NC_DIFF'));
 		if (envDiff != null && envDiff >= 0 && envDiff <= 2) diff = envDiff;
 		if (Sys.getEnv('NC_BOTPLAY') == '1') botplay = true;
+		if (Sys.getEnv('NC_NO_AUTOPAUSE') == '1') noAutopause = true;
 		#end
 
 		enabled = song != null || (state != null && state != 'title');

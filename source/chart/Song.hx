@@ -111,6 +111,17 @@ class Song
 				}
 			}
 
+		// Camera state carries forward until the next FocusCamera event, exactly
+		// like the official game (camera starts on the opponent and only moves
+		// when an event says so). Sections without events inherit the previous
+		// state — hardcoding a default here made the camera snap back to bf one
+		// section after every move.
+		var lastChar:Int = 1; // official PlayState.create aims the camera at dad
+		var lastOffX:Float = 0;
+		var lastOffY:Float = 0;
+		var lastEase:String = 'CLASSIC';
+		var lastDur:Float = 0;
+
 		for (n in flat)
 		{
 			var t:Float = n[0];
@@ -122,6 +133,12 @@ class Song
 			var sec:SwagSection = sectionMap.get(stepIndex);
 			if (sec == null)
 			{
+				var entry:Array<Float> = cameraMap.get(stepIndex);
+				var cid:Int = entry != null ? Std.int(entry[0]) : lastChar;
+				var cox:Float = entry != null ? entry[1] : lastOffX;
+				var coy:Float = entry != null ? entry[2] : lastOffY;
+				var ce:String = cameraEaseMap.exists(stepIndex) ? cameraEaseMap.get(stepIndex) : lastEase;
+				var cd:Float = entry != null && entry.length > 3 ? entry[3] : lastDur;
 				sec = {
 					sectionNotes: [],
 					lengthInSteps: 16,
@@ -130,14 +147,21 @@ class Song
 					// side in `dir` (0-3 player, 4-7 opponent), so PlayState's
 					// `dir > 3` flip gives the right owner. Camera focus is separate.
 					mustHitSection: true,
-					cameraChar: cameraMap.exists(stepIndex) ? Std.int(cameraMap.get(stepIndex)[0]) : 0,
-					cameraOffsetX: cameraMap.exists(stepIndex) ? cameraMap.get(stepIndex)[1] : 0,
-					cameraOffsetY: cameraMap.exists(stepIndex) ? cameraMap.get(stepIndex)[2] : 0,
-					cameraOnPlayer: cameraMap.exists(stepIndex) ? (cameraMap.get(stepIndex)[0] == 0) : true,
+					cameraChar: cid,
+					cameraOffsetX: cox,
+					cameraOffsetY: coy,
+					cameraEase: ce,
+					cameraDuration: cd,
+					cameraOnPlayer: cid == 0,
 					bpm: bpm,
 					changeBPM: false,
 					altAnim: false
 				};
+				lastChar = cid;
+				lastOffX = cox;
+				lastOffY = coy;
+				lastEase = ce;
+				lastDur = cd;
 				sectionMap.set(stepIndex, sec);
 			}
 
@@ -153,21 +177,24 @@ class Song
 		// camera events can extend past the last note section
 		for (k in cameraMap.keys()) if (k > maxStep) maxStep = k;
 
-		// carry the previous section's camera focus into empty gaps
-		var lastChar:Int = 0;
-		var lastOffX:Float = 0;
-		var lastOffY:Float = 0;
-		var lastEase:String = 'CLASSIC';
-		var lastDur:Float = 0;
+		// walk every section in index order and apply the carry-forward camera
+		// state (starts on the opponent, like the official game's create());
+		// existing note sections get their camera fields filled here too, so
+		// sections without events inherit the previous event's state.
+		var carryChar:Int = 1;
+		var carryOffX:Float = 0;
+		var carryOffY:Float = 0;
+		var carryEase:String = 'CLASSIC';
+		var carryDur:Float = 0;
 		for (i in 0...(maxStep + 1))
 		{
 			var s:SwagSection = sectionMap.get(i);
 			if (s == null)
 			{
 				var entry:Array<Float> = cameraMap.get(i);
-				var cid:Int = entry != null ? Std.int(entry[0]) : lastChar;
-				var cox:Float = entry != null ? entry[1] : lastOffX;
-				var coy:Float = entry != null ? entry[2] : lastOffY;
+				var cid:Int = entry != null ? Std.int(entry[0]) : carryChar;
+				var cox:Float = entry != null ? entry[1] : carryOffX;
+				var coy:Float = entry != null ? entry[2] : carryOffY;
 				s = {
 					sectionNotes: [],
 					lengthInSteps: 16,
@@ -176,19 +203,31 @@ class Song
 					cameraChar: cid,
 					cameraOffsetX: cox,
 					cameraOffsetY: coy,
-					cameraEase: cameraEaseMap.exists(i) ? cameraEaseMap.get(i) : lastEase,
-					cameraDuration: entry != null && entry.length > 3 ? entry[3] : 0,
+					cameraEase: cameraEaseMap.exists(i) ? cameraEaseMap.get(i) : carryEase,
+					cameraDuration: entry != null && entry.length > 3 ? entry[3] : carryDur,
 					cameraOnPlayer: cid == 0,
 					bpm: bpm,
 					changeBPM: false,
 					altAnim: false
 				};
 			}
-			lastChar = s.cameraChar != null ? s.cameraChar : lastChar;
-			lastOffX = s.cameraOffsetX != null ? s.cameraOffsetX : lastOffX;
-			lastOffY = s.cameraOffsetY != null ? s.cameraOffsetY : lastOffY;
-			lastEase = s.cameraEase != null ? s.cameraEase : lastEase;
-			lastDur = s.cameraDuration != null ? s.cameraDuration : lastDur;
+			else
+			{
+				// note section created earlier: fill/override camera fields with the
+				// carry-forward state so gaps and note sections stay consistent
+				var entry:Array<Float> = cameraMap.get(i);
+				s.cameraChar = entry != null ? Std.int(entry[0]) : carryChar;
+				s.cameraOffsetX = entry != null ? entry[1] : carryOffX;
+				s.cameraOffsetY = entry != null ? entry[2] : carryOffY;
+				s.cameraEase = cameraEaseMap.exists(i) ? cameraEaseMap.get(i) : carryEase;
+				s.cameraDuration = entry != null && entry.length > 3 ? entry[3] : carryDur;
+				s.cameraOnPlayer = s.cameraChar == 0;
+			}
+			carryChar = s.cameraChar != null ? s.cameraChar : carryChar;
+			carryOffX = s.cameraOffsetX != null ? s.cameraOffsetX : carryOffX;
+			carryOffY = s.cameraOffsetY != null ? s.cameraOffsetY : carryOffY;
+			carryEase = s.cameraEase != null ? s.cameraEase : carryEase;
+			carryDur = s.cameraDuration != null ? s.cameraDuration : carryDur;
 			ordered.push(s);
 		}
 

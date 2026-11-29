@@ -1498,7 +1498,12 @@ class PlayState extends MusicBeatState
 			var bfDy:Float = bfOff.length >= 2 && stageData != null ? bfOff[1] - (-100) : 0;
 
 			var dadMid:FlxPoint = dad.getMidpoint(_camMidpoint);
-			if (camFollow.x != dadMid.x + 150 && !focusOnPlayer(curStep))
+			// The guard must compare against the SAME point that gets set below.
+			// With a stage-dependent extra offset (dadDx) a vanilla-baseline guard
+			// never matches, so camFollow was re-set every frame from the current
+			// animation frame's midpoint - the camera visibly wobbled upward on
+			// stages like phillyTrain (Pico) whose frame sizes vary per animation.
+			if (camFollow.x != dadMid.x + 150 + dadDx && !focusOnPlayer(curStep))
 			{
 				camFollow.setPosition(dadMid.x + 150, dadMid.y - 100);
 				camFollow.x += dadDx;
@@ -1511,7 +1516,7 @@ class PlayState extends MusicBeatState
 			}
 
 			var bfMid:FlxPoint = boyfriend.getMidpoint(_camMidpoint);
-			if (focusOnPlayer(curStep) && camFollow.x != bfMid.x - 100)
+			if (focusOnPlayer(curStep) && camFollow.x != bfMid.x - 100 + bfDx)
 			{
 				camFollow.setPosition(bfMid.x - 100, bfMid.y - 100);
 				camFollow.x += bfDx;
