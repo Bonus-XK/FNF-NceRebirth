@@ -560,40 +560,48 @@ class PlayState extends MusicBeatState
 	 * corner, and pixel characters are drawn with a scale factor, so the
 	 * displayed size is width*scaleX / height*scaleY.
 	 */
+	/**
+	 * Rendered centre in WORLD space. Flixel scales sprites around their
+	 * origin (the frame centre by default), so the visible box is centred on
+	 * spr.x/y + frame/2 — NOT spr.x/y + (frame*scale)/2. Using the latter
+	 * shifts tall scaled characters hundreds of pixels upward.
+	 */
+	private function charCenter(spr:FlxSprite, out:FlxPoint):FlxPoint
+	{
+		var fw:Float = spr.frameWidth > 0 ? spr.frameWidth : spr.width;
+		var fh:Float = spr.frameHeight > 0 ? spr.frameHeight : spr.height;
+		out.set(spr.x + fw * 0.5, spr.y + fh * 0.5);
+		return out;
+	}
+
 	private function placeAtFeet(spr:FlxSprite, feet:Array<Float>):Void
 	{
 		if (spr == null || feet == null || feet.length < 2)
 			return;
-		// NOTE: width/height already include the sprite's scale for pixel
-		// characters, so multiplying by scale again throws them off-screen.
-		// Flixel scales a sprite around its origin, so the visible box is NOT
-		// (x, y)..(x+width, y+height). Measure what is actually drawn from a
-		// temporary position, then shift so the bottom-centre lands on `feet`.
-		spr.x = 0;
-		spr.y = 0;
-		var b = spr.getScreenBounds();
-		if (b == null || b.width <= 0 || b.height <= 0)
-		{
-			spr.x = feet[0] - spr.width * 0.5;
-			spr.y = feet[1] - spr.height;
-			return;
-		}
-		// Official foot coordinates were authored for the official character
-		// sizes. Our characters can be much taller, so the raw foot y can push
-		// the whole sprite off-screen. General rule (no per-character magic):
-		// place the sprite so its rendered bottom sits on the foot point, then
-		// pull it up by however much the rendered box exceeds the viewport.
-		spr.x = feet[0] - (b.x + b.width * 0.5);
-		spr.y = feet[1] - (b.y + b.height);
+		// Use WORLD-space math only. getScreenBounds() is in screen space (it
+		// includes camera scroll/zoom) and made characters drift whenever the
+		// camera moved. The rendered size of a sprite is frame * scale, and
+		// flixel scales around the origin (frame centre by default).
+		var fw:Float = spr.frameWidth * spr.scale.x;
+		var fh:Float = spr.frameHeight * spr.scale.y;
+		var renderW:Float = fw > 0 ? fw : spr.width;
+		var renderH:Float = fh > 0 ? fh : spr.height;
 
-		var again = spr.getScreenBounds();
-		if (again != null && again.height > 0)
-		{
-			// bottom of the rendered sprite relative to the viewport
-			var overflow:Float = again.y + again.height - FlxG.height;
-			if (overflow > 0)
-				spr.y -= overflow;
-		}
+		// origin is normally the frame centre, so the sprite's drawn bottom is
+		// spr.y + renderH * (1 + (origin.y / spr.frameHeight - 0.5) * 2) / 2...
+		// simpler and robust: position the CENTRE on the foot point minus half
+		// the rendered height, which is independent of camera state.
+		// Flixel scales around the origin (frame centre by default). The visible
+		// box is therefore centred on (spr.x+origin.x, spr.y+origin.y); its size
+		// grows with scale but its centre does NOT move. The rendered bottom is
+		// spr.y + origin.y + (frameHeight-origin.y)*scale. Solving for spr.y to
+		// put the rendered bottom on the foot point:
+		var fw:Float = spr.frameWidth > 0 ? spr.frameWidth : spr.width;
+		var fh:Float = spr.frameHeight > 0 ? spr.frameHeight : spr.height;
+		var ox:Float = spr.origin.x;
+		var oy:Float = spr.origin.y;
+		spr.x = feet[0] - ox;
+		spr.y = feet[1] - oy - (fh - oy) * spr.scale.y;
 	}
 
 	private function buildStageSpooky():Void
@@ -1511,7 +1519,7 @@ class PlayState extends MusicBeatState
 			var bfDx:Float = bfOff.length >= 2 && stageData != null ? bfOff[0] - (-100) : 0;
 			var bfDy:Float = bfOff.length >= 2 && stageData != null ? bfOff[1] - (-100) : 0;
 
-			var dadMid:FlxPoint = dad.getMidpoint(_camMidpoint);
+			var dadMid:FlxPoint = charCenter(dad, _camMidpoint);
 			// The guard must compare against the SAME point that gets set below.
 			// With a stage-dependent extra offset (dadDx) a vanilla-baseline guard
 			// never matches, so camFollow was re-set every frame from the current
@@ -1529,7 +1537,7 @@ class PlayState extends MusicBeatState
 					tweenCamIn();
 			}
 
-			var bfMid:FlxPoint = boyfriend.getMidpoint(_camMidpoint);
+			var bfMid:FlxPoint = charCenter(boyfriend, _camMidpoint);
 			if (focusOnPlayer(curStep) && camFollow.x != bfMid.x - 100 + bfDx)
 			{
 				camFollow.setPosition(bfMid.x - 100, bfMid.y - 100);
