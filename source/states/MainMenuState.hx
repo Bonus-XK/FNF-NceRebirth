@@ -200,17 +200,48 @@ class MainMenuState extends MusicBeatState
 		if (curSelected < 0)
 			curSelected = menuItems.length - 1;
 
+		var target:FlxSprite = null;
+
 		menuItems.forEach(function(spr:FlxSprite)
 		{
-			spr.animation.play('idle');
+			var selected:Bool = (spr.ID == curSelected);
 
-			if (spr.ID == curSelected)
-			{
-				spr.animation.play('selected');
-				camFollow.setPosition(spr.getGraphicMidpoint().x, spr.getGraphicMidpoint().y);
-			}
-
+			// The selected atlas frame is much larger than the idle one. Remember
+			// the currently rendered size, swap the frame, then start the new frame
+			// scaled to that same size and ease it to 1.0. This removes the hard
+			// one-frame size jump that makes the menu feel like it 'snaps'.
+			var prevW:Float = spr.width;
+			var prevH:Float = spr.height;
+			// Force the swap: FlxAnimation.play() early-returns if the target anim
+			// is already the current one, which would leave frameWidth stale.
+			spr.animation.play(selected ? 'selected' : 'idle', true);
 			spr.updateHitbox();
+
+			FlxTween.cancelTweensOf(spr.scale);
+			var startScale:Float = (prevW > 0 && spr.frameWidth > 0)
+				? prevW / spr.frameWidth
+				: 1.0;
+			var startScaleY:Float = (prevH > 0 && spr.frameHeight > 0)
+				? prevH / spr.frameHeight
+				: startScale;
+			spr.scale.set(startScale, startScaleY);
+			spr.updateHitbox();
+			FlxTween.tween(spr.scale, {x: 1.0, y: 1.0}, 0.22, {
+				ease: FlxEase.quartOut,
+				onUpdate: function(_:FlxTween)
+				{
+					spr.updateHitbox();
+				}
+			});
+
+			if (selected)
+				target = spr;
 		});
+
+		// Snap the follow target to the selected item. flixel's own camera lerp
+		// (followLerp 0.06, framerate-independent) supplies the glide, so adding a
+		// second tween here would only double-smooth it and add input lag.
+		if (target != null)
+			camFollow.setPosition(target.getGraphicMidpoint().x, target.getGraphicMidpoint().y);
 	}
 }

@@ -313,7 +313,12 @@ class CreditsState extends MusicBeatState
 		if (slot >= 0 && slot < ROWS_VISIBLE)
 		{
 			selectorBar.visible = true;
-			selectorBar.y = LIST_Y + slot * ROW_H - 4;
+			var targetBarY:Float = LIST_Y + slot * ROW_H - 4;
+			if (selectorBar.y != targetBarY)
+			{
+				FlxTween.cancelTweensOf(selectorBar);
+				FlxTween.tween(selectorBar, {y: targetBarY}, 0.18, {ease: FlxEase.quartOut});
+			}
 		}
 		else
 			selectorBar.visible = false;

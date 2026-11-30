@@ -34,6 +34,43 @@ else from the machine-wide repo. The build therefore never changes the global
 The FPS badge (`source/FpsCounter.hx`) also refreshes on a 20 ms (20000 µs)
 interval using the same clock, instead of the old 100 ms counter.
 
+## Menu input edge fix (in-repo FlxAction override)
+
+`source/flixel/input/actions/FlxAction.hx` shadows flixel 6.2.0's
+`FlxAction` (the project's `source/` classpath precedes the haxelib, same
+pattern as `source/flixel/text/FlxText.hx` and `RebirthScaleMode.hx`).
+The only behavioural change: the per-action `check()` dedup key moves from
+`FlxG.game.ticks` (an **Int millisecond** counter) to a counter that advances
+once per `FlxGame.update()` via `FlxG.signals.postUpdate`.
+
+Why: `ClientPrefs.applyFramerate()` runs the desktop build uncapped
+(`drawFramerate = updateFramerate = 1000`, `vsync=false`). Several game updates
+therefore land in the same millisecond, so flixel's `check()` would return a
+stale cached `triggered` edge without advancing the underlying `FlxInput`
+`JUST_PRESSED` / `JUST_RELEASED` states. A single arrow-key press in the main
+menu could then move the selection 2–3 slots or none at all (all menus use
+`Controls.UP_P`/`DOWN_P`). The per-frame counter keeps the "evaluate once per
+frame" guard intact while giving each real frame a distinct identity.
+
+The hook is registered lazily and idempotently on the first `check()`, so it
+survives `FlxG.reset()`/state switches and never registers twice. No haxelib is
+patched; the override lives entirely in this repo and is reproducible from a
+clean checkout. Global input semantics (gameplay keys under `NCE_MICRO_TIME`,
+gamepad, accept/back) are unchanged apart from consuming each edge exactly
+once per frame.
+
+### Smooth menu selection at uncapped framerates
+
+The same high-framerate issue affected menu *motion*: several helper lerps used
+a fixed per-update factor (`Alphabet`/`MenuItem` y/x at 0.16/0.17,
+`OptionsMenu` highlight fade at 0.35), which snapped almost instantly at 1000
+fps but glided at 60 fps. These now use framerate-independent exponential
+damping `1 - pow(1 - k, elapsed * 60)`, matching flixel's own camera-lean
+pattern. Focus alpha (Story week / Freeplay song / Pause items) is driven
+through a smoothed `targetAlpha` instead of an instant `alpha` assignment, and
+Credits' selector bar plus MainMenu's frame-size swap are eased with
+`FlxTween` (`quartOut`). Rapid presses cancel stale tweens so nothing stacks.
+
 ## Performance changes in this engine
 
 - Character/Boyfriend: per-frame `startsWith`/`endsWith` string work is cached
@@ -265,6 +302,28 @@ vanilla-UI FreeplayState (the visual redesign is deliberately NOT ported):
 Skipped (needs systems this engine does not have): WeekData/Difficulty class
 hierarchy, BackButton, the various SubStates, Mods, LoadProbe, songColors,
 accuracy/rating storage (this engine only stores scores).
+
+### Freeplay visual port from Meteoric (2026-11-30)
+
+The Meteoric **look** is now ported on top of our vanilla-UI Freeplay, without
+importing any of Meteoric's Psych-only systems (no WeekData / LoadProbe /
+BackButton class / GameplayChangers / Replay / ScriptManager substates):
+
+- Right-hand info panel: song title, `opponent · week · index/total` meta line,
+  a rank badge (derived from the stored score, **no new save fields**), the
+  personal-best score, difficulty and a score progress bar.
+- Bottom frosted hint strip and a circular back button with hover glow.
+- Per-song `HealthIcon` that follows its list row (reads `opponent` straight
+  from the chart JSON, cached; falls back to `dad`).
+- Background tinted per week with a `FlxTween.color` crossfade.
+
+Panels/circles are drawn pixel-by-pixel into `BitmapData` instead of going
+through `FlxSpriteUtil`'s Graphics API, so edges stay crisp under the HD
+supersampling patch. Layout uses `FlxG.width` so it follows the widescreen
+logical resolution (observed 1221×720 with `NC_WIDE`), not a hard-coded 1280.
+
+`StoryMenuState.weekDataStatic` is now exposed so Freeplay can label which week
+a song belongs to.
 
 
 ## Chart format: our own flat, per-difficulty format (official note data)

@@ -24,7 +24,10 @@ class StoryMenuState extends MusicBeatState
 {
 	var scoreText:FlxText;
 
-	var weekData:Array<Dynamic> = [
+	var weekData:Array<Dynamic> = weekDataStatic;
+
+	/** 周目曲目表：Freeplay 也读它来显示「这首歌属于第几周」。 */
+	public static var weekDataStatic:Array<Dynamic> = [
 		['Tutorial'],
 		['Bopeebo', 'Fresh', 'Dadbattle'],
 		['Spookeez', 'South'],
@@ -393,10 +396,9 @@ class StoryMenuState extends MusicBeatState
 		for (item in grpWeekText.members)
 		{
 			item.targetY = bullShit - curWeek;
-			if (item.targetY == Std.int(0) && weekUnlocked[curWeek])
-				item.alpha = 1;
-			else
-				item.alpha = 0.6;
+			// Drive alpha through the object's smoothed target so the focus
+			// fades instead of snapping between 1 and 0.6.
+			item.targetAlpha = (item.targetY == Std.int(0) && weekUnlocked[curWeek]) ? 1 : 0.6;
 			bullShit++;
 		}
 

@@ -8,6 +8,7 @@ import flixel.math.FlxMath;
 class MenuItem extends FlxSpriteGroup
 {
 	public var targetY:Float = 0;
+	public var targetAlpha:Float = 1;
 	public var week:FlxSprite;
 
 	public function new(x:Float, y:Float, weekNum:Int = 0)
@@ -36,6 +37,11 @@ class MenuItem extends FlxSpriteGroup
 	override function update(elapsed:Float)
 	{
 		super.update(elapsed);
-		y = FlxMath.lerp(y, (targetY * 120) + 480, 0.17);
+		// Framerate-independent smoothing. The old constant 0.17 per update
+		// snapped almost instantly at this engine's 1000fps and was smooth only
+		// at 60fps; exponential damping keeps the same feel at any framerate.
+		var t:Float = 1 - Math.pow(1 - 0.17, elapsed * 60);
+		y = FlxMath.lerp(y, (targetY * 120) + 480, t);
+		alpha = FlxMath.lerp(alpha, targetAlpha, t);
 	}
 }

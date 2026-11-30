@@ -460,8 +460,13 @@ class OptionsMenu extends MusicBeatState
 	// layout / rendering
 	// =====================================================================
 
-	function layoutRows():Void
+	function layoutRows(?elapsed:Float = 0):Void
 	{
+		// Framerate-independent highlight fade. The old fixed 0.35 per call
+		// snapped at 1000fps because layoutRows runs every frame here.
+		var fade:Float = (elapsed > 0)
+			? 1 - Math.pow(1 - 0.35, elapsed * 60)
+			: 0.35;
 		for (i in 0...rows.length)
 		{
 			var row = rows[i];
@@ -486,7 +491,7 @@ class OptionsMenu extends MusicBeatState
 			}
 
 			// highlight fades in for the selected row only
-			row.highlight.alpha = FlxMath.lerp(row.highlight.alpha, selected ? 0.14 : 0, 0.35);
+			row.highlight.alpha = FlxMath.lerp(row.highlight.alpha, selected ? 0.14 : 0, fade);
 
 			if (row.valueText != null)
 			{
@@ -602,7 +607,7 @@ class OptionsMenu extends MusicBeatState
 			return;
 		}
 
-		layoutRows();
+		layoutRows(elapsed);
 		updateScroll(elapsed);
 	}
 

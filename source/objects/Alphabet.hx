@@ -21,7 +21,45 @@ class Alphabet extends FlxSpriteGroup
 
 	// for menu shit
 	public var targetY:Float = 0;
+	public var targetAlpha:Float = 1;
 	public var isMenuItem:Bool = false;
+
+	/**
+	 * 菜单项水平居中（默认关闭，保持暂停菜单等既有界面的原版左侧布局）。
+	 * 开启后每一行按自身文字宽度在 [centerLeft, centerRight] 区间内水平居中，
+	 * 选中行仍是完全居中；未选中行按原版保留 targetY 的 20px 阶梯缩进，
+	 * 但整段缩进以中心为基准左右对称，视觉上不会整体偏左。
+	 */
+	public var centerBetween(default, set):Bool = false;
+	/** 居中区间左缘（逻辑坐标）。 */
+	public var centerLeft:Float = 0;
+	/** 居中区间右缘（逻辑坐标）。 */
+	public var centerRight:Float = 0;
+	/** 渲染右缘硬上限：居中后若超出则等比缩小。0 = 不限制。 */
+	public var maxRight:Float = 0;
+
+	function set_centerBetween(v:Bool):Bool
+	{
+		centerBetween = v;
+		if (v) snapToCenter();
+		return v;
+	}
+
+	/** 立即把本行摆到居中位置（避免首帧从 x=0 滑入）。 */
+	public function snapToCenter():Void
+	{
+		if (!centerBetween) return;
+		var baseW:Float = width;
+		var midX:Float = (centerLeft + centerRight) * 0.5;
+		var maxW:Float = baseW;
+		if (maxRight > 0)
+			maxW = Math.min(maxW, (maxRight - midX) * 2);
+		if (centerLeft > 0)
+			maxW = Math.min(maxW, (midX - centerLeft) * 2);
+		var fitScale:Float = (maxW > 0 && baseW > maxW) ? maxW / baseW : 1;
+		scale.set(fitScale, fitScale);
+		x = midX - baseW * fitScale * 0.5;
+	}
 
 	public var text:String = "";
 
@@ -226,8 +264,42 @@ class Alphabet extends FlxSpriteGroup
 		{
 			var scaledY = FlxMath.remapToRange(targetY, 0, 1, 0, 1.3);
 
-			y = FlxMath.lerp(y, (scaledY * 120) + (FlxG.height * 0.48), 0.16);
-			x = FlxMath.lerp(x, (targetY * 20) + 90, 0.16);
+			// Framerate-independent smoothing: the old 0.16-per-update lerp
+			// snapped at this engine's 1000fps but glided at 60fps. Damping with
+			// elapsed keeps the same motion at every framerate.
+			var t:Float = 1 - Math.pow(1 - 0.16, elapsed * 60);
+			y = FlxMath.lerp(y, (scaledY * 120) + (FlxG.height * 0.48), t);
+
+			if (centerBetween)
+			{
+				// 每行都按自身文字宽度摆到区间正中。原版那套 targetY*20 的阶梯缩进
+				// 在居中布局下会让列表整体向右倾斜，看起来「没居中」，故不再叠加。
+				// 超长歌名先按比例缩放到可用区间内，否则会左右溢出屏幕（视觉上重心偏移）。
+				var baseW:Float = width; // 未缩放宽度
+				var midX:Float = (centerLeft + centerRight) * 0.5;
+
+				// 以屏幕正中为基准居中；再用右缘硬上限 + 左缘留白算出最大允许宽度，
+				// 超宽行等比缩小。这样短歌名严格居中，长歌名也不会压到右侧面板。
+				var maxW:Float = baseW;
+				if (maxRight > 0)
+					maxW = Math.min(maxW, (maxRight - midX) * 2);
+				if (centerLeft > 0)
+					maxW = Math.min(maxW, (midX - centerLeft) * 2);
+
+				var fitScale:Float = (maxW > 0 && baseW > maxW) ? maxW / baseW : 1;
+				if (Math.abs(scale.x - fitScale) > 0.001)
+				{
+					scale.set(fitScale, fitScale);
+				}
+				// FlxSpriteGroup.width 不随 scale 变化，居中必须显式乘缩放系数。
+				x = FlxMath.lerp(x, midX - baseW * fitScale * 0.5, t);
+			}
+			else
+			{
+				x = FlxMath.lerp(x, (targetY * 20) + 90, t);
+			}
+
+			alpha = FlxMath.lerp(alpha, targetAlpha, t);
 		}
 
 		super.update(elapsed);

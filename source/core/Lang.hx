@@ -118,6 +118,8 @@ class Lang
 			"credits.noHomepage" => "no homepage",
 			// freeplay / hud
 			"freeplay.best" => "PERSONAL BEST:",
+			"freeplay.hint" => "UP / DOWN select   -   LEFT / RIGHT difficulty   -   SPACE preview   -   ENTER play   -   ESC back",
+			"freeplay.week" => "WEEK",
 		];
 
 		tables[ZH] = [
@@ -195,6 +197,8 @@ class Lang
 			"credits.hint" => "上下键选择   -   回车打开主页   -   ESC 返回",
 			"credits.noHomepage" => "暂无主页链接",
 			"freeplay.best" => "个人最佳:",
+			"freeplay.hint" => "上下键选歌   -   左右键换难度   -   空格试听   -   回车开始   -   ESC 返回",
+			"freeplay.week" => "周目",
 		];
 	}
 
