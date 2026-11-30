@@ -19,6 +19,41 @@ real directories (each with its own `.current` pointer) and symlinks everything
 else from the machine-wide repo. The build therefore never changes the global
 `haxelib set` pointers used by other projects (e.g. FNF-MeteoricEngine).
 
+## CI (GitHub Actions): macOS x86_64
+
+`.github/workflows/build-macos.yml` (adapted from FNF-MeteoricEngine's
+`build-macos.yml`; runs on push to main + manual dispatch, macos-26 runner):
+
+1. `ci/setup-haxe-ci.sh` — Haxe 4.2.5 + Neko 2.3.0 into `$HOME` (x86_64 under
+   Rosetta, same as the local Intel Homebrew toolchain).
+2. `ci/install-deps.sh` — NCE's pinned haxelib set: flixel 6.2.0 / openfl 9.4.1 /
+   flixel-addons 4.0.1 / flixel-ui 2.6.5 / hxcpp 4.3.2 / newgrounds 2.0.3 /
+   format 3.8.0 / hxp 1.3.1 + `haxelib git hscript-meteoric`.
+3. hxcpp patches — mac-toolchain.xml switches from `xcrun --sdk macosx${VER}`
+   aliasing to absolute clang++ + MacOSX.sdk symlink (macos-26 image cannot
+   resolve the alias); zutil.h overwrite for the TARGET_OS_MAC/fdopen clash.
+4. `ci/setup-lime-sdl3.sh` + `ci/lime-sdl3-patch/` — assembles the same custom
+   lime 8.2.2 tree as the local `~/lime-full` checkout (the patch files are
+   byte-identical to it), then `neko run.n rebuild lime mac` rebuilds the ndll.
+5. `tools/build-mac.sh` builds the game; `tools/test_scripts.sh` runs the
+   47-case script gate; ad-hoc codesign; artifact upload `funkin-macos-x64`.
+
+CI-mode adjustments in the tools (all local-behaviour preserving):
+
+- `tools/setup-haxelib.sh` falls back to `$HOME/haxelib` as the dependency
+  source when `/usr/local/lib/haxe/lib` is absent; **lime is written as a
+  `.dev` pointer** (local: `~/lime-full`, CI: `/tmp/lime-full`) instead of
+  symlinked, and picks it up from `$SRC/lime/.dev` or `/tmp/lime-full`.
+- `tools/build-mac.sh` / `tools/test_scripts.sh` NEKOPATH fallback order:
+  env > `$HOME/neko` (CI) > `/usr/local/lib/neko` (local Intel Homebrew).
+- `tools/test_scripts.sh` prefers the project-local `.haxelib` for
+  HAXELIB_PATH so the hscript-meteoric git dependency resolves in CI.
+
+The local `~/lime-full` checkout is the single source of truth for the lime
+patch set: when it changes, re-copy the touched files into `ci/lime-sdl3-patch/`
+and commit (the CI cache key hashes the patch dir, so caches rotate then).
+The historical `superlinter.yml` (permanently failing dead file) was removed.
+
 ## Microsecond game clock
 
 `NCE_MICRO_TIME` in `Project.xml` enables `source/core/MicroTime.hx`, which:
