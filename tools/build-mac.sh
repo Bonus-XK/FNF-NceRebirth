@@ -11,7 +11,14 @@ if [ ! -d "$ROOT/.haxelib/flixel" ]; then
   bash "$ROOT/tools/setup-haxelib.sh"
 fi
 
-export NEKOPATH="${NEKOPATH:-/usr/local/lib/neko}"
+# NEKOPATH 兜底顺序：环境已设 > CI 的 $HOME/neko > 本机 Intel Homebrew 路径
+if [ -z "${NEKOPATH:-}" ]; then
+  if [ -d "$HOME/neko" ]; then
+    export NEKOPATH="$HOME/neko"
+  else
+    export NEKOPATH="/usr/local/lib/neko"
+  fi
+fi
 # IMPORTANT: run from the project root - haxelib treats the cwd-local
 # .haxelib/ as the repository when HAXELIB_PATH is set explicitly.
 cd "$ROOT"

@@ -1,0 +1,153 @@
+# macOS (x86_64) 构建工作流 —— 改编自 FNF-MeteoricEngine 的 build-macos.yml。
+# 与 Meteoric 的差异（NCE 适配）：
+#   - 只出 x86_64（本地产物即 x86_64，Apple Silicon 走 Rosetta；arm64 原生
+#     需重建 arm64 lime.ndll，超出当前范围）；
+#   - 无 SScript / hxCodec / linc_luajit / flxanimate（NCE 不用这些库）；
+#   - haxelib 依赖用 NCE 的 ci/install-deps.sh（flixel 6.2.0 / openfl 9.4.1
+#     / flixel-addons 4.0.1 / flixel-ui 2.6.5 + hscript-meteoric + newgrounds）；
+#   - 构建入口用 NCE 的 tools/build-mac.sh（项目本地 .haxelib 仓库）；
+#   - 产物 Funkin.app，另跑脚本语义门禁 tools/test_scripts.sh。
+name: 构建 macOS (x86_64)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  HXCPP_COMPILE_CACHE: ${{ github.workspace }}/.hxcpp-cache
+
+jobs:
+  macos:
+    name: macOS (x86_64)
+    # macos-26：自带 MacOSX26.5.sdk；Rosetta 2 在 macOS 26 仍提供
+    runs-on: macos-26
+    timeout-minutes: 120
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      # x86_64 Haxe/Neko 工具链依赖 Rosetta 2；macos-26 镜像不保证预装，
+      # 显式装一次（已装时为幂等 no-op）
+      - name: 确保 Rosetta 2 就位（x86_64 工具链依赖）
+        run: |
+          /usr/bin/pgrep -q oahd && echo "Rosetta 已在运行" || {
+            echo "Rosetta 未安装，正在安装..."
+            softwareupdate --install-rosetta --agree-to-license
+          }
+
+      - name: 安装 Haxe/Neko（Rosetta 运行 x86_64 工具链）
+        run: bash ci/setup-haxe-ci.sh
+
+      - name: 恢复 haxelib 依赖缓存
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: $HOME/haxelib
+          key: haxelib-${{ runner.os }}-${{ hashFiles('ci/install-deps.sh') }}
+
+      - name: 安装 haxelib 依赖
+        run: |
+          export PATH="$HOME/haxe:$HOME/neko:$PATH"
+          export NEKOPATH="$HOME/neko"
+          bash ci/install-deps.sh
+
+      # 官方 hxcpp 4.3.2 的 mac 编译器走 xcrun --sdk macosx${MACOSX_VER} 别名解析；
+      # macos-26 镜像上别名拼法对不上。换绝对路径 clang++，isysroot 用 MacOSX.sdk
+      # 符号链接，摆脱 SDK 别名。幂等：已打过补丁时 sed 无匹配。
+      - name: 修补 hxcpp mac 工具链（摆脱 SDK 别名解析）
+        run: |
+          HXCPP_DIR="$HOME/haxelib/hxcpp/4,3,2"
+          sed -i '' \
+            -e 's|xcrun --sdk macosx\${MACOSX_VER} clang++|/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang++|g' \
+            -e 's|MacOSX\${MACOSX_VER}.sdk|MacOSX.sdk|g' \
+            "$HXCPP_DIR/toolchain/mac-toolchain.xml"
+          echo "剩余 xcrun SDK 别名引用: $(grep -c 'xcrun --sdk macosx' "$HXCPP_DIR/toolchain/mac-toolchain.xml" || true)"
+
+      # hxcpp 内嵌 zlib-1.2.11 的 zutil.h 在 TARGET_OS_MAC 被预定义时启用 fdopen
+      # 宏，与 Xcode 26 新 SDK 的 fdopen 声明相撞。盖上修好的 zutil.h（Meteoric 同款）。
+      - name: 修补 hxcpp 内嵌 zlib 的 zutil.h
+        run: |
+          HXCPP_DIR="$HOME/haxelib/hxcpp/4,3,2"
+          cp ci/lime-sdl3-patch/project/lib/zlib/zutil.h \
+             "$HXCPP_DIR/project/thirdparty/zlib-1.2.11/zutil.h"
+
+      - name: 恢复 SDL3 lime 源码树缓存
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: /tmp/lime-full
+          key: limefull-${{ runner.os }}-macos-${{ hashFiles('ci/setup-lime-sdl3.sh', 'ci/lime-sdl3-patch/**') }}
+
+      - name: 组装 SDL3 lime（缓存未命中才现场组装）
+        run: |
+          export PATH="$HOME/haxe:$HOME/neko:$PATH"
+          export NEKOPATH="$HOME/neko"
+          if [ -d /tmp/lime-full/project ]; then
+            echo "==> lime-full 缓存命中，跳过组装，仅关联 dev"
+            haxelib dev lime /tmp/lime-full
+          else
+            GH_PROXY="" bash ci/setup-lime-sdl3.sh
+          fi
+
+      - name: 重建 lime macOS ndll（x86_64）
+        run: |
+          export PATH="$HOME/haxe:$HOME/neko:$PATH"
+          export NEKOPATH="$HOME/neko"
+          cd /tmp/lime-full
+          neko run.n rebuild lime mac
+
+      # key 含 lime 树哈希：lime 头文件一变，引擎 C++ 全量重编，缓存整体换代
+      - name: 恢复 hxcpp 编译缓存
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: .hxcpp-cache
+          key: hxcpp-macos-x64-v1-${{ hashFiles('ci/setup-lime-sdl3.sh', 'ci/lime-sdl3-patch/**', 'ci/install-deps.sh', 'source/**/*.hx', 'Project.xml') }}
+          restore-keys: |
+            hxcpp-macos-x64-v1-
+
+      - name: 构建 macOS x86_64
+        run: |
+          set -o pipefail
+          export PATH="$HOME/haxe:$HOME/neko:$PATH"
+          export NEKOPATH="$HOME/neko"
+          bash tools/build-mac.sh 2>&1 | tee /tmp/mac-build.log
+
+      - name: 脚本语义门禁（47 项）
+        run: |
+          export PATH="$HOME/haxe:$HOME/neko:$PATH"
+          export NEKOPATH="$HOME/neko"
+          bash tools/test_scripts.sh
+
+      - name: 失败时提取编译错误到注解
+        if: failure()
+        run: |
+          grep -i -B2 -A6 "error" /tmp/mac-build.log 2>/dev/null | tail -60 \
+            | tr '\n' '\001' | sed 's/\x01/ ⏎ /g' | fold -w 850 | tail -8 \
+            | while IFS= read -r line; do
+                [ -n "$line" ] && echo "::error::${line}"
+              done
+          tail -40 /tmp/mac-build.log 2>/dev/null \
+            | tr '\n' '\001' | sed 's/\x01/ ⏎ /g' | fold -w 850 | tail -2 \
+            | while IFS= read -r line; do
+                [ -n "$line" ] && echo "::error::[tail] ${line}"
+              done
+          exit 0
+
+      - name: ad-hoc 签名
+        run: codesign --force --deep -s - export/release/macos/bin/Funkin.app
+
+      - name: 归档
+        run: |
+          rm -rf export/release/macos-artifact
+          mkdir -p export/release/macos-artifact
+          cp -R export/release/macos/bin/Funkin.app export/release/macos-artifact/
+
+      - name: 上传
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: funkin-macos-x64
+          path: export/release/macos-artifact/
+          if-no-files-found: error
+          retention-days: 14
