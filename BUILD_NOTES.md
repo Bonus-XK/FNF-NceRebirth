@@ -118,6 +118,14 @@ Meteoric's approach is **not** to slow the animation frames; it holds the
 Not ported: the `-loop` animation suffix (`singXXX-loop`) — NCE's bundled
 character atlases have no such frames; it only applies to mod characters.
 
+**Root cause of "dad repeats the up pose several times"**: flixel's
+`addByPrefix(name, prefix, frameRate, looped=true, ...)` defaults `looped` to
+**true**. Dad's four `sing*` clips (and Pico's two `sing*miss`) were the only
+sing animations in the repo that omitted the `false` argument, so one key
+press looped the pose forever instead of playing once and holding. All sing
+clips now pass `looped=false`; the pose holds until `singDuration` expires,
+then returns to dance. `idle`/`dance` clips keep their intentional looping.
+
 ### Smooth menu selection at uncapped framerates
 
 The same high-framerate issue affected menu *motion*: several helper lerps used
