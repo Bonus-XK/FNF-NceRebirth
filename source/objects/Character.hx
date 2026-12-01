@@ -18,6 +18,16 @@ class Character extends FlxSprite
 
 	public var holdTimer:Float = 0;
 
+	// --- 人物动作显示优化（移植自 FNF-MeteoricEngine Character） ---------------
+	/**
+	 * 歌唱姿势保持时长的倍率。Meteoric 默认 4；这里取 6 让姿势停留更久
+	 * （约 0.83 秒 @120BPM），比原 NCE 玩家(0.5s)/对手(0.76s)都长，
+	 * 对应「显示时间长」的需求。可按角色 JSON 覆写。
+	 */
+	public var singDuration:Float = 6;
+	/** 玩家侧 sing→idle 兜底：记录上一帧是否处于 sing（动画播完被清空后也能恢复）。 */
+	var _lastSing:Bool = false;
+
 	// --- per-frame string caches ------------------------------------------------
 	// StringTools.startsWith()/endsWith() allocate a substring per call, and the
 	// checks they feed run every frame in update(). The results are cached and
@@ -566,22 +576,38 @@ class Character extends FlxSprite
 	{
 		syncAnimFlags();
 
-		if (!isBf)
+		// Meteoric 同款：sing 姿势保持时长由 singDuration 统一控制，
+		// 玩家（isBf）与对手使用同一个阈值公式，不再各写一套魔数。
+		if (singAnim)
 		{
-			if (singAnim)
+			holdTimer += elapsed;
+			_lastSing = true;
+		}
+		else if (isBf)
+		{
+			holdTimer = 0;
+			// sing 动画播完被控制器清空 curAnim 时会「定格」在最后一帧；
+			// 这里在角色自身兜底恢复 dance/idle，避免卡住。
+			if (_lastSing)
 			{
-				holdTimer += elapsed;
+				_lastSing = false;
+				var c = animation.curAnim;
+				if (c == null || c.finished)
+					dance();
 			}
+		}
 
-			var dadVar:Float = 4;
-
-			if (curCharacter == 'dad')
-				dadVar = 6.1;
-			if (holdTimer >= Conductor.stepCrochet * dadVar * 0.001)
-			{
-				dance();
-				holdTimer = 0;
-			}
+		var singThreshold:Float = Conductor.stepCrochet * 0.0011 * singDuration;
+		if (!isBf && singAnim && holdTimer >= singThreshold)
+		{
+			dance();
+			holdTimer = 0;
+		}
+		else if (isBf && singAnim && holdTimer >= singThreshold)
+		{
+			dance();
+			holdTimer = 0;
+			_lastSing = false;
 		}
 
 		switch (curCharacter)

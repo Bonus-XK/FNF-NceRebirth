@@ -2067,7 +2067,10 @@ class PlayState extends MusicBeatState
 			}
 		}
 
-		if (boyfriend.holdTimer > Conductor.stepCrochet * 4 * 0.001 && !up && !down && !right && !left)
+		// 回 idle 阈值改用 singDuration（Meteoric 同款），与 Character.update 的
+		// 兜底逻辑一致，避免两处魔数不一致导致动作时长忽长忽短。
+		var bfSingThreshold:Float = Conductor.stepCrochet * 0.0011 * boyfriend.singDuration;
+		if (boyfriend.holdTimer > bfSingThreshold && !up && !down && !right && !left)
 		{
 			if (boyfriend.animation.curAnim != null
 				&& boyfriend.animation.curAnim.name.startsWith('sing')

@@ -88,6 +88,11 @@ class StrumNote extends FlxSprite
 	/** Note was hit: flash the confirm clip. */
 	public function confirm():Void
 	{
+		// Meteoric 同款节流：confirm 动画还在播时不重复重播。
+		// 同一箭头连打（或 botplay 一帧内批量命中）时，若每次都 playAnim(CONFIRM, true)
+		// 会把动画重置到第 0 帧，看起来像同一个箭头反复闪多次。
+		if (animation.name == CONFIRM && animation.curAnim != null && !animation.curAnim.finished)
+			return;
 		playAnim(CONFIRM, true);
 	}
 

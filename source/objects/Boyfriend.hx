@@ -18,16 +18,11 @@ class Boyfriend extends Character
 
 	override function update(elapsed:Float)
 	{
+		// holdTimer / sing→idle 的保持时长已统一到 Character.update（Meteoric 同款，
+		// 用 singDuration 控制），这里只保留 BF 专属的 miss / 死亡动画收尾。
 		if (!debugMode)
 		{
 			syncAnimFlags();
-
-			if (singAnim)
-			{
-				holdTimer += elapsed;
-			}
-			else
-				holdTimer = 0;
 
 			var cur = animation.curAnim;
 			if (cur != null)

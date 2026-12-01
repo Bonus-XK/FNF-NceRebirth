@@ -94,6 +94,30 @@ clean checkout. Global input semantics (gameplay keys under `NCE_MICRO_TIME`,
 gamepad, accept/back) are unchanged apart from consuming each edge exactly
 once per frame.
 
+### Character/arrow animation display (ported from Meteoric)
+
+Meteoric's approach is **not** to slow the animation frames; it holds the
+*pose* longer and lets each hit restart the clip cleanly:
+
+- `Character.singDuration` (default **6** here, Meteoric uses 4, overridable
+  per character) drives a shared `singThreshold = stepCrochet * 0.0011 *
+  singDuration`. Both player (`isBf`) and opponent now use this one formula —
+  the old code had separate magic numbers (`stepCrochet*4*0.001` player,
+  `*6.1*0.001` for dad), which made holds inconsistent.
+- `_lastSing` fallback: when a sing clip finishes and flixel clears `curAnim`,
+  the character still returns to dance/idle instead of freezing on the last
+  frame (Meteoric's visual-fix commit 58dddb9 has the same guard).
+- `Boyfriend.update()` no longer duplicates `holdTimer` bookkeeping; it stays
+  in `Character.update()` so player/opponent share one code path.
+- `StrumNote.confirm()` throttles replay: if the confirm clip is still playing,
+  a same-lane hit does not `playAnim(CONFIRM, true)` again — otherwise rapid
+  same-arrow hits reset the clip to frame 0 and look like multiple flashes.
+  (Meteoric does the equivalent per-frame per-lane with `botBatchStrumDone` /
+  `_settleAnimDone`.)
+
+Not ported: the `-loop` animation suffix (`singXXX-loop`) — NCE's bundled
+character atlases have no such frames; it only applies to mod characters.
+
 ### Smooth menu selection at uncapped framerates
 
 The same high-framerate issue affected menu *motion*: several helper lerps used
