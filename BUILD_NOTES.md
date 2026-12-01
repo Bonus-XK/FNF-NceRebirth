@@ -118,6 +118,21 @@ Meteoric's approach is **not** to slow the animation frames; it holds the
 Not ported: the `-loop` animation suffix (`singXXX-loop`) — NCE's bundled
 character atlases have no such frames; it only applies to mod characters.
 
+**Root cause of "the sing pose is over almost instantly"**: `PlayState.beatHit()`
+unconditionally called `dad.dance()` on every `mustHitSection` beat, without
+checking whether dad was mid-sing. That truncated the pose to at most one beat
+(500ms at 120BPM) regardless of `singDuration`. The call (and the GF equivalent)
+now skips while the character's current animation is a `sing*` clip, so the
+`singDuration` hold is what actually governs the pose length.
+
+**Root cause of "the camera drifts slightly after hitting a note"**:
+`PlayState.charCenter()` built the camera-follow target from
+`spr.frameWidth`/`frameHeight`, which change per frame. A sing frame is bigger
+than the idle frame, so every note hit nudged the follow target and the camera
+followed it. Sizes are now captured once per sprite (the idle framing) and only
+`spr.x`/`spr.y` move the target, so animation-driven frame size no longer moves
+the camera.
+
 **Root cause of "dad repeats the up pose several times"**: flixel's
 `addByPrefix(name, prefix, frameRate, looped=true, ...)` defaults `looped` to
 **true**. Dad's four `sing*` clips (and Pico's two `sing*miss`) were the only

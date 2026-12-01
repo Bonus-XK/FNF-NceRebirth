@@ -566,13 +566,31 @@ class PlayState extends MusicBeatState
 	 * spr.x/y + frame/2 — NOT spr.x/y + (frame*scale)/2. Using the latter
 	 * shifts tall scaled characters hundreds of pixels upward.
 	 */
+	/**
+	 * 相机跟随用的角色中心点。
+	 *
+	 * 注意：不要用 spr.frameWidth/frameHeight —— 这两个值随「当前帧」变化，
+	 * sing 姿势的帧比 idle 帧大，会导致角色一唱歌 getGraphicMidpoint 就跳，
+	 * camFollow 被重设、相机跟着微微移动（「按下音符后镜头轻微晃」）。
+	 * 这里用精灵的世界坐标 + 一个稳定尺寸缓存：首次取到有效尺寸后固定下来，
+	 * 后续帧只跟 x/y 走，帧尺寸变化不再影响相机。
+	 */
 	private function charCenter(spr:FlxSprite, out:FlxPoint):FlxPoint
 	{
-		var fw:Float = spr.frameWidth > 0 ? spr.frameWidth : spr.width;
-		var fh:Float = spr.frameHeight > 0 ? spr.frameHeight : spr.height;
-		out.set(spr.x + fw * 0.5, spr.y + fh * 0.5);
+		var cached:Array<Float> = _camCenterSize.get(spr);
+		if (cached == null || cached[0] <= 0 || cached[1] <= 0)
+		{
+			var fw:Float = spr.frameWidth > 0 ? spr.frameWidth : spr.width;
+			var fh:Float = spr.frameHeight > 0 ? spr.frameHeight : spr.height;
+			cached = [fw, fh];
+			_camCenterSize.set(spr, cached);
+		}
+		out.set(spr.x + cached[0] * 0.5, spr.y + cached[1] * 0.5);
 		return out;
 	}
+
+	/** 相机中心点用的稳定尺寸缓存（按精灵对象缓存，避免帧尺寸变化带动相机）。 */
+	var _camCenterSize:Map<flixel.FlxSprite, Array<Float>> = new Map();
 
 	private function placeAtFeet(spr:FlxSprite, feet:Array<Float>):Void
 	{
@@ -2472,8 +2490,11 @@ class PlayState extends MusicBeatState
 			// else
 			// Conductor.changeBPM(SONG.bpm);
 
-			// Dad doesnt interupt his own notes
-			if (SONG.notes[Math.floor(curStep / 16)].mustHitSection)
+			// Dad doesnt interupt his own notes：必须检查 dad 当前是否正在 sing，
+			// 否则每个 beat 的强制 dance 会把 sing 姿势截断（120BPM 下最多撑 500ms，
+			// 表现为「动画播放时间超级短」）。
+			if (SONG.notes[Math.floor(curStep / 16)].mustHitSection
+				&& (dad.animation.curAnim == null || !dad.animation.curAnim.name.startsWith('sing')))
 				dad.dance();
 		}
 		// FlxG.log.add('change bpm' + SONG.notes[Std.int(curStep / 16)].changeBPM);
@@ -2498,7 +2519,9 @@ class PlayState extends MusicBeatState
 		iconP1.updateHitbox();
 		iconP2.updateHitbox();
 
-		if (curBeat % gfSpeed == 0)
+		// 同样不要打断 GF 自己的歌唱动作
+		if (curBeat % gfSpeed == 0
+			&& (gf.animation.curAnim == null || !gf.animation.curAnim.name.startsWith('sing')))
 		{
 			gf.dance();
 		}
