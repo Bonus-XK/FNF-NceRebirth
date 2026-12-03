@@ -94,6 +94,23 @@ clean checkout. Global input semantics (gameplay keys under `NCE_MICRO_TIME`,
 gamepad, accept/back) are unchanged apart from consuming each edge exactly
 once per frame.
 
+### Song time readout (HUD)
+
+`objects/SongTimer.hx` draws `elapsed / total` (mm:ss) plus a thin progress bar
+in the top-left of the HUD (the top centre holds the BOTPLAY badge and the
+top-right holds the score, so the left edge is the only free corner).
+
+- **Clock**: `Conductor.songPosition` is in **milliseconds** and is clamped at 0
+  because the countdown drives it negative; the readout must never show a
+  negative time.
+- **Total length**: `FlxG.sound.music.length` (also ms) is latched the first
+  time it reads positive — a streamed track answers 0 for the first few frames,
+  so reading it per frame would flicker `--:--`. Verified: Bopeebo reports
+  76800 ms → `01:16`.
+- **Cost**: the label is only rebuilt when the displayed *second* flips, and the
+  bar only re-scales when the ratio moves by >0.0005, so a static frame does no
+  string allocation. Same caching discipline as `ScoreDisplay`.
+
 ### Character/arrow animation display (ported from Meteoric)
 
 Meteoric's approach is **not** to slow the animation frames; it holds the

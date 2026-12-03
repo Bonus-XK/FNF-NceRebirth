@@ -149,6 +149,10 @@ class PlayState extends MusicBeatState
 	var talking:Bool = true;
 	var songScore:Int = 0;
 	var scoreDisplay:ScoreDisplay;
+	/** 曲目时间显示（当前/总时长 + 进度条），左上角。 */
+	var songTimer:objects.SongTimer;
+	/** 歌曲总时长（秒）。0 = 还没拿到（流式音乐的 length 可能要几帧后才可用）。 */
+	var songLengthSec:Float = 0;
 
 	public static var campaignScore:Int = 0;
 
@@ -436,6 +440,12 @@ class PlayState extends MusicBeatState
 			"assets/fonts/vcr.ttf", 16, true); // HUD stays English in every language
 		for (seg in scoreDisplay.getSegments()) add(seg);
 
+		// Song time readout (elapsed / total + progress bar), top-left. The top
+		// centre is taken by the BOTPLAY badge and the top-right by the score,
+		// so the left edge is the only free corner.
+		songTimer = new objects.SongTimer(12, 12, "assets/fonts/vcr.ttf", 18);
+		for (seg in songTimer.getSegments()) add(seg);
+
 		// BOTPLAY badge, top-centre of the screen (the health bar row is already
 		// crowded: icons meet there at 50% health and the score text sits below).
 		botplayTxt = new FlxText(0, 16, FlxG.width, "BOTPLAY", 20);
@@ -459,6 +469,7 @@ class PlayState extends MusicBeatState
 		iconP1.cameras = [camHUD];
 		iconP2.cameras = [camHUD];
 		for (seg in scoreDisplay.getSegments()) seg.cameras = [camHUD];
+		for (seg in songTimer.getSegments()) seg.cameras = [camHUD];
 		botplayTxt.cameras = [camHUD];
 		doof.cameras = [camHUD];
 
@@ -1446,6 +1457,7 @@ class PlayState extends MusicBeatState
 		super.update(elapsed);
 
 		scoreDisplay.score = songScore;
+		updateSongTimer();
 
 		if (FlxG.keys.justPressed.ENTER && startedCountdown && canPause)
 		{
@@ -2392,6 +2404,28 @@ class PlayState extends MusicBeatState
 	}
 
 	var startedMoving:Bool = false;
+
+	/**
+	 * Feeds the song-clock readout. `Conductor.songPosition` is milliseconds and
+	 * OpenFL reports `FlxSound.length` in milliseconds too, but a streamed track
+	 * can answer 0 for the first few frames — so the total is latched once it
+	 * becomes positive and never re-read afterwards.
+	 */
+	function updateSongTimer():Void
+	{
+		if (songTimer == null)
+			return;
+
+		if (songLengthSec <= 0 && FlxG.sound.music != null && FlxG.sound.music.length > 0)
+			songLengthSec = FlxG.sound.music.length / 1000;
+
+		var pos:Float = Conductor.songPosition / 1000;
+		// The countdown runs the clock negative; clamp so the readout never shows
+		// a negative time (the bar stays empty until the song actually starts).
+		if (pos < 0) pos = 0;
+
+		songTimer.update(pos, songLengthSec);
+	}
 
 	function updateTrainPos():Void
 	{
