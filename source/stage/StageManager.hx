@@ -10,6 +10,9 @@ import stage.stages.MallStage;
 import stage.stages.MallEvilStage;
 import stage.stages.SchoolStage;
 import stage.stages.SchoolEvilStage;
+import stage.stages.TankStage;
+import stage.stages.PhillyStreetsStage;
+import stage.stages.PhillyBlazinStage;
 
 /**
  * 舞台调度中枢。PlayState 只跟它打交道，不再认识任何具体舞台。
@@ -159,6 +162,9 @@ class StageManager
 			case 'mallEvil': new MallEvilStage(ctx);
 			case 'school': new SchoolStage(ctx);
 			case 'schoolEvil': new SchoolEvilStage(ctx);
+			case 'tank': new TankStage(ctx);
+			case 'phillyStreets': new PhillyStreetsStage(ctx);
+			case 'phillyBlazin': new PhillyBlazinStage(ctx);
 			default: new MainStage(ctx); // 未知舞台安全兜底
 		};
 	}

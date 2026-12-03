@@ -112,6 +112,8 @@ class PlayState extends MusicBeatState implements StageContext
 		{
 			case 'philly' | 'spooky' | 'mallEvil' | 'school' | 'schoolEvil': 1.05;
 			case 'mall': 0.8;
+			case 'phillyStreets': 0.77;
+			case 'phillyBlazin': 0.75;
 			default: 0.9;
 		};
 	}
