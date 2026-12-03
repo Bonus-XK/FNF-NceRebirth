@@ -4,7 +4,7 @@ import flixel.addons.effects.FlxTrail;
 import stage.BaseStage;
 import stage.StageContext;
 
-/** Week6 邪恶校园 —— 像素舞台：dad 拖尾。 */
+/** Week6 邪恶校园 —— 像素舞台：dad 拖尾。背景 props 由 schoolEvil.json 提供。 */
 class SchoolEvilStage extends BaseStage
 {
 	var trail:FlxTrail;

@@ -11,6 +11,7 @@ import core.ClientPrefs;
 import stage.BaseStage;
 import stage.StageContext;
 import stage.StageEvent;
+import stage.StageLoader;
 
 /** Week3 —— 费城：火车经过 + Philly Glow 事件。 */
 class PhillyStage extends BaseStage
@@ -40,21 +41,38 @@ class PhillyStage extends BaseStage
 
 	override public function create():Void
 	{
+		// 灯光贴图与 city 背景同尺寸（1729x955），必须复用 city 的坐标与缩放才对得齐。
+		var cityX:Float = -255, cityY:Float = 45, cityScale:Float = 0.9;
+		var sd = StageLoader.lastLoaded;
+		if (sd != null && sd.props != null)
+		{
+			for (p in sd.props)
+			{
+				if (p.assetPath == 'philly/city')
+				{
+					if (p.position != null && p.position.length >= 2) { cityX = p.position[0]; cityY = p.position[1]; }
+					if (p.scale != null && p.scale.length >= 1) cityScale = p.scale[0];
+					break;
+				}
+			}
+		}
+
 		lights = new FlxTypedGroup<FlxSprite>();
 		ctx.add(lights);
 		for (i in 0...5)
 		{
-			var light = new FlxSprite(-255).loadGraphic('assets/images/stages/philly/win' + i + '.png');
+			var light = new FlxSprite(cityX, cityY).loadGraphic('assets/images/philly/win' + i + '.png');
 			light.scrollFactor.set(0.3, 0.3);
+			light.scale.set(cityScale, cityScale);
+			light.updateHitbox();
 			light.visible = false;
 			light.antialiasing = true;
 			lights.add(light);
 		}
-
 		train = new FlxSprite(2000, 360).loadGraphic('assets/images/stages/philly/train.png');
 		ctx.add(train);
 
-		trainSound = new FlxSound().loadEmbedded('assets/sounds/train_passes');
+		trainSound = new FlxSound().loadEmbedded('assets/sounds/train_passes' + states.TitleState.soundExt);
 		FlxG.sound.list.add(trainSound);
 
 		// Glow 遮罩
@@ -63,7 +81,7 @@ class PhillyStage extends BaseStage
 		glowBlack.visible = false;
 		glowBlack.scrollFactor.set(0, 0);
 		ctx.add(glowBlack);
-		glowWindow = new FlxSprite(-255).loadGraphic('assets/images/stages/philly/win.png');
+		glowWindow = new FlxSprite(-255).loadGraphic('assets/images/philly/win0.png');
 		glowWindow.visible = false;
 		glowWindow.scrollFactor.set(0.3, 0.3);
 		ctx.add(glowWindow);
