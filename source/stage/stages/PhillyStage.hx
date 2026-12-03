@@ -41,17 +41,18 @@ class PhillyStage extends BaseStage
 
 	override public function create():Void
 	{
-		// 灯光贴图与 city 背景同尺寸（1729x955），必须复用 city 的坐标与缩放才对得齐。
-		var cityX:Float = -255, cityY:Float = 45, cityScale:Float = 0.9;
+		// 城市灯光：必须用与 city 配套的 philly/win（2119x414），坐标取 JSON 的 lights 项。
+		// 旧实现用 philly/win0-4（1729x955，另一套素材），与 Stages/philly/city 不同基准 => 必然错位。
+		var lightX:Float = -184, lightY:Float = 155, lightScale:Float = 0.9;
 		var sd = StageLoader.lastLoaded;
 		if (sd != null && sd.props != null)
 		{
-			for (p in sd.props)
+			for (pd in sd.props)
 			{
-				if (p.assetPath == 'philly/city')
+				if (pd.assetPath == 'philly/win')
 				{
-					if (p.position != null && p.position.length >= 2) { cityX = p.position[0]; cityY = p.position[1]; }
-					if (p.scale != null && p.scale.length >= 1) cityScale = p.scale[0];
+					if (pd.position != null && pd.position.length >= 2) { lightX = pd.position[0]; lightY = pd.position[1]; }
+					if (pd.scale != null && pd.scale.length >= 1) lightScale = pd.scale[0];
 					break;
 				}
 			}
@@ -61,12 +62,13 @@ class PhillyStage extends BaseStage
 		ctx.add(lights);
 		for (i in 0...5)
 		{
-			var light = new FlxSprite(cityX, cityY).loadGraphic('assets/images/philly/win' + i + '.png');
+			var light = new FlxSprite(lightX, lightY).loadGraphic('assets/images/stages/philly/win.png');
 			light.scrollFactor.set(0.3, 0.3);
-			light.scale.set(cityScale, cityScale);
+			light.scale.set(lightScale, lightScale);
 			light.updateHitbox();
 			light.visible = false;
 			light.antialiasing = true;
+			light.color = glowColors[i];
 			lights.add(light);
 		}
 		train = new FlxSprite(2000, 360).loadGraphic('assets/images/stages/philly/train.png');
