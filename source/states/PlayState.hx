@@ -58,15 +58,63 @@ import objects.NoteSplash;
 import objects.StrumNote;
 import script.ScriptManager;
 import objects.ScoreDisplay;
+import stage.StageContext;
+import stage.StageManager;
 import chart.Section;
 import chart.Song;
 import shaders.WiggleEffect;
 
 using StringTools;
 
-class PlayState extends MusicBeatState
+class PlayState extends MusicBeatState implements StageContext
 {
 	public static var curStage:String = '';
+	// --- StageContext 实现（舞台只通过窄接口访问 PlayState）---
+	var stageMgr:StageManager;
+	@:isVar public var boyfriend(get, set):Boyfriend;
+	@:isVar public var dad(get, set):Character;
+	@:isVar public var gf(get, set):Character;
+	inline function get_boyfriend():Boyfriend return boyfriend;
+	inline function set_boyfriend(v:Boyfriend):Boyfriend return boyfriend = v;
+	inline function get_dad():Character return dad;
+	inline function set_dad(v:Character):Character return dad = v;
+	inline function get_gf():Character return gf;
+	inline function set_gf(v:Character):Character return gf = v;
+	@:isVar public var camGame(get, set):FlxCamera;
+	@:isVar public var camHUD(get, set):FlxCamera;
+	@:isVar public var camFollow(get, set):FlxObject;
+	inline function get_camGame():FlxCamera return camGame;
+	inline function set_camGame(v:FlxCamera):FlxCamera return camGame = v;
+	inline function get_camHUD():FlxCamera return camHUD;
+	inline function set_camHUD(v:FlxCamera):FlxCamera return camHUD = v;
+	inline function get_camFollow():FlxObject return camFollow;
+	inline function set_camFollow(v:FlxObject):FlxObject return camFollow = v;
+	@:isVar public var defaultCamZoom(get, set):Float;
+	inline function get_defaultCamZoom():Float return defaultCamZoom;
+	inline function set_defaultCamZoom(v:Float):Float return defaultCamZoom = v;
+	public var songName(get, never):String;
+	public var lowQuality(get, never):Bool;
+	public var pixelZoom(get, never):Float;
+	inline function get_songName():String return SONG != null ? SONG.song : '';
+	inline function get_lowQuality():Bool return false;
+	inline function get_pixelZoom():Float return daPixelZoom;
+	public function asGroup():flixel.group.FlxGroup return this;
+	public function playSound(path:String, ?volume:Float):Void
+		ClientPrefs.playSfx(path + TitleState.soundExt, volume == null ? 1 : volume);
+	public function requestStartCountdown():Void startCountdown();
+	public function focusOn(point:FlxPoint):Void FlxG.camera.focusOn(point);
+	public function moveCamera(isDad:Bool):Void {}
+	public function storyMode():Bool return isStoryMode;
+	/** 舞台 JSON 缺失时的默认镜头缩放。 */
+	static function stageDefaultZoom(id:String):Float
+	{
+		return switch (id)
+		{
+			case 'philly' | 'spooky' | 'mallEvil' | 'school' | 'schoolEvil': 1.05;
+			case 'mall': 0.8;
+			default: 0.9;
+		};
+	}
 	public static var SONG:SwagSong;
 	public static var isStoryMode:Bool = false;
 	public static var storyWeek:Int = 0;
@@ -82,13 +130,9 @@ class PlayState extends MusicBeatState
 	/** Cached exact-case `SONG.song == 'Tutorial'` (the opponent-sing gate). */
 	var songIsTutorial:Bool = false;
 
-	var halloweenLevel:Bool = false;
 
 	private var vocals:FlxSound;
 
-	private var dad:Character;
-	private var gf:Character;
-	private var boyfriend:Boyfriend;
 
 	private var notes:FlxTypedGroup<Note>;
 	private var unspawnNotes:Array<Note> = [];
@@ -101,7 +145,6 @@ class PlayState extends MusicBeatState
 	/** Song scripts (script.hx / script.lua in the song folder). */
 	public var scripts:ScriptManager;
 
-	private var camFollow:FlxObject;
 
 	private static var prevCamFollow:FlxObject;
 
@@ -123,27 +166,9 @@ class PlayState extends MusicBeatState
 
 	private var iconP1:HealthIcon;
 	private var iconP2:HealthIcon;
-	private var camHUD:FlxCamera;
-	private var camGame:FlxCamera;
 
 	var dialogue:Array<String> = ['blah blah blah', 'coolswag'];
 
-	var halloweenBG:FlxSprite;
-	var isHalloween:Bool = false;
-
-	var phillyCityLights:FlxTypedGroup<FlxSprite>;
-	var phillyTrain:FlxSprite;
-	var trainSound:FlxSound;
-
-	var limo:FlxSprite;
-	var grpLimoDancers:FlxTypedGroup<BackgroundDancer>;
-	var fastCar:FlxSprite;
-
-	var upperBoppers:FlxSprite;
-	var bottomBoppers:FlxSprite;
-	var santa:FlxSprite;
-
-	var bgGirls:BackgroundGirls;
 	var wiggleShit:WiggleEffect = new WiggleEffect();
 
 	var talking:Bool = true;
@@ -155,8 +180,6 @@ class PlayState extends MusicBeatState
 	var songLengthSec:Float = 0;
 
 	public static var campaignScore:Int = 0;
-
-	var defaultCamZoom:Float = 1.05;
 
 	// 宽屏适配：舞台/角色随逻辑分辨率一起放大的系数（非宽屏恒为 1）。
 	// 每个 stage 的 defaultCamZoom 在 buildStage*() 里设定，读取时统一乘上本系数，
@@ -235,40 +258,13 @@ class PlayState extends MusicBeatState
 		}
 
 		// ---- stage scenery ----
-		// The chart's official stage id (FunkinCrew metadata) decides which stage
-		// to build; the song-name chain below is only a fallback for charts that
-		// predate the stage field.
-		switch (SONG.stage)
-		{
-			case 'spookyMansion': buildStageSpooky();
-			case 'phillyTrain': buildStagePhilly();
-			case 'limoRide': buildStageLimo();
-			case 'mallXmas': buildStageMall();
-			case 'mallEvil': buildStageMallEvil();
-			case 'school': buildStageSchool();
-			case 'schoolEvil': buildStageSchoolEvil();
-			case 'mainStage': buildStageStage();
-			default:
-			{
-				var s:String = SONG.song.toLowerCase();
-				if (s == 'spookeez' || s == 'monster' || s == 'south')
-					buildStageSpooky();
-				else if (s == 'pico' || s == 'blammed' || s == 'philly')
-					buildStagePhilly();
-				else if (s == 'milf' || s == 'satin-panties' || s == 'high')
-					buildStageLimo();
-				else if (s == 'cocoa' || s == 'eggnog')
-					buildStageMall();
-				else if (s == 'winter-horrorland')
-					buildStageMallEvil();
-				else if (s == 'senpai' || s == 'roses')
-					buildStageSchool();
-				else if (s == 'thorns')
-					buildStageSchoolEvil();
-				else
-					buildStageStage();
-			}
-		}
+		// 唯一一处舞台决策：StageManager 按谱面 stage 字段（或曲名兜底）建舞台。
+		curStage = StageManager.resolveId(SONG);
+		stageMgr = new StageManager(this);
+		stageMgr.build(curStage);
+		stageMgr.events.compile(SONG.events);
+		defaultCamZoom = stage.StageLoader.cameraZoom(
+			StageManager.propsId(curStage), stageDefaultZoom(curStage));
 
 		// Girlfriend variant: the chart metadata from the official song data wins;
 		// fall back to the per-stage default only when the chart has none.
@@ -332,28 +328,11 @@ class PlayState extends MusicBeatState
 		if (useStagePos && bfPos.length >= 2)
 			placeAtFeet(boyfriend, bfPos);
 
-		// Per-stage extras. Character positions now come from the stage JSON, so
-		// the old hand-tuned nudges are gone; only props that must exist for a
-		// specific stage are created here.
-		switch (curStage)
-		{
-			case 'limo':
-				resetFastCar();
-				add(fastCar);
-
-			case 'schoolEvil':
-				var evilTrail = new FlxTrail(dad, null, 4, 24, 0.3, 0.069);
-				add(evilTrail);
-		}
-
 		add(gf);
-
-		// Shitty layering but whatev it works LOL
-		if (curStage == 'limo')
-			add(limo);
 
 		add(dad);
 		add(boyfriend);
+		stageMgr.postCreate();
 
 		var doof:DialogueBox = new DialogueBox(false, dialogue);
 		// doof.x += 70;
@@ -443,7 +422,7 @@ class PlayState extends MusicBeatState
 		// Song time readout (elapsed / total + progress bar), top-left. The top
 		// centre is taken by the BOTPLAY badge and the top-right by the score,
 		// so the left edge is the only free corner.
-		songTimer = new objects.SongTimer(12, 12, "assets/fonts/vcr.ttf", 18);
+		songTimer = new objects.SongTimer(FlxG.width - 12, 12, "assets/fonts/vcr.ttf", 18, true);
 		for (seg in songTimer.getSegments()) add(seg);
 
 		// BOTPLAY badge, top-centre of the screen (the health bar row is already
@@ -633,348 +612,15 @@ class PlayState extends MusicBeatState
 		spr.y = feet[1] - oy - (fh - oy) * spr.scale.y;
 	}
 
-	private function buildStageSpooky():Void
-	{
-		curStage = "spooky";
-		halloweenLevel = true;
-		isHalloween = true;
-		defaultCamZoom = stage.StageLoader.cameraZoom('spookyMansion', 1);
-
-		// Data-driven from FunkinCrew v0.8.x spookyMansion.json. The official
-		// prop is an Adobe-Animate atlas, so StageLoader maps it onto this
-		// engine's equivalent sparrow export (same art, no flxanimate needed).
-		if (stage.StageLoader.load('spookyMansion', this) == null)
-		{
-			var fbTex = FlxAtlasFrames.fromSparrow('assets/images/halloween_bg.png', 'assets/images/halloween_bg.xml');
-			halloweenBG = new FlxSprite(-200, -100);
-			halloweenBG.frames = fbTex;
-			halloweenBG.animation.addByPrefix('idle', 'halloweem bg0');
-			halloweenBG.animation.addByPrefix('lightning', 'halloweem bg lightning strike', 24, false);
-			halloweenBG.animation.play('idle');
-			halloweenBG.antialiasing = true;
-			add(halloweenBG);
-		}
-
-		// keep the reference the beat logic uses to trigger lightning
-		halloweenBG = null;
-		for (s in stage.StageLoader.animatedProps)
-			if (s.animation.getByName('lightning') != null)
-			{
-				halloweenBG = s;
-				break;
-			}
-
-		if (halloweenBG == null)
-		{
-			// fallback: previous hardcoded layout
-			var hallowTex = FlxAtlasFrames.fromSparrow('assets/images/halloween_bg.png', 'assets/images/halloween_bg.xml');
-			halloweenBG = new FlxSprite(-200, -100);
-			halloweenBG.frames = hallowTex;
-			halloweenBG.animation.addByPrefix('idle', 'halloweem bg0');
-			halloweenBG.animation.addByPrefix('lightning', 'halloweem bg lightning strike', 24, false);
-			halloweenBG.animation.play('idle');
-			halloweenBG.antialiasing = true;
-			add(halloweenBG);
-		}
-	}
-
 	/** Stage scenery for SONG.song.toLowerCase() == 'pico' || SONG.song.toLowerCas... — extracted from create(). */
-	private function buildStagePhilly():Void
-	{
-		curStage = 'philly';
-		defaultCamZoom = stage.StageLoader.cameraZoom('phillyTrain', 1.1);
-
-		// Data-driven background props (FunkinCrew v0.8.x phillyTrain.json).
-		// sky/city/behindTrain/street come from the JSON; the city-light layers
-		// and the passing train keep their dedicated members because the beat
-		// logic and the train tween drive them directly.
-		if (stage.StageLoader.load('phillyTrain', this, ['philly/win', 'philly/train']) == null)
-		{
-			var fbSky:FlxSprite = new FlxSprite(-100).loadGraphic('assets/images/philly/sky.png');
-			fbSky.scrollFactor.set(0.1, 0.1);
-			add(fbSky);
-			var fbCity:FlxSprite = new FlxSprite(-10).loadGraphic('assets/images/philly/city.png');
-			fbCity.scrollFactor.set(0.3, 0.3);
-			add(fbCity);
-			var fbBehind:FlxSprite = new FlxSprite(-40, 50).loadGraphic('assets/images/philly/behindTrain.png');
-			add(fbBehind);
-			var fbStreet:FlxSprite = new FlxSprite(-40, 50).loadGraphic('assets/images/philly/street.png');
-			add(fbStreet);
-		}
-
-		phillyCityLights = new FlxTypedGroup<FlxSprite>();
-		add(phillyCityLights);
-
-		// city-light layers sit at the city prop's x (-255 in the stage JSON)
-		for (i in 0...5)
-		{
-			var light:FlxSprite = new FlxSprite(-255).loadGraphic('assets/images/philly/win' + i + '.png');
-			light.scrollFactor.set(0.3, 0.3);
-			light.visible = false;
-			light.updateHitbox();
-			light.antialiasing = true;
-			phillyCityLights.add(light);
-		}
-
-		phillyTrain = new FlxSprite(2000, 360).loadGraphic('assets/images/philly/train.png');
-		add(phillyTrain);
-
-		trainSound = new FlxSound().loadEmbedded('assets/sounds/train_passes' + TitleState.soundExt);
-		FlxG.sound.list.add(trainSound);
-	}
-
 	/** Stage scenery for SONG.song.toLowerCase() == 'milf' || SONG.song.toLowerCas... — extracted from create(). */
-	private function buildStageLimo():Void
-	{
-		curStage = 'limo';
-		defaultCamZoom = stage.StageLoader.cameraZoom('limoRide', 0.9);
-
-		// Data-driven background props (FunkinCrew v0.8.x limoRide.json).
-		// The dancing henchmen keep their BackgroundDancer class because the beat
-		// logic drives them directly.
-		if (stage.StageLoader.load('limoRide', this, ['limo/henchmen', 'limo/limoDrive', 'limo/fastCarLol']) == null)
-		{
-			var skyBG:FlxSprite = new FlxSprite(-120, -50).loadGraphic('assets/images/limo/limoSunset.png');
-			skyBG.scrollFactor.set(0.1, 0.1);
-			add(skyBG);
-
-			var bgFallback:FlxSprite = new FlxSprite(-200, 480);
-			bgFallback.frames = FlxAtlasFrames.fromSparrow('assets/images/limo/bgLimo.png', 'assets/images/limo/bgLimo.xml');
-			bgFallback.animation.addByPrefix('drive', "background limo pink", 24);
-			bgFallback.animation.play('drive');
-			bgFallback.scrollFactor.set(0.4, 0.4);
-			add(bgFallback);
-		}
-
-		// the limo overlay the stage scrolls behind the dancers
-		var bgLimo:FlxSprite = new FlxSprite(-200, 480);
-		bgLimo.scrollFactor.set(0.4, 0.4);
-
-		grpLimoDancers = new FlxTypedGroup<BackgroundDancer>();
-		add(grpLimoDancers);
-
-		// henchmen positions from the official stage data
-		for (i in 0...5)
-		{
-			var dancer:BackgroundDancer = new BackgroundDancer((300 * i) + 100, 100);
-			dancer.scrollFactor.set(0.4, 0.4);
-			grpLimoDancers.add(dancer);
-		}
-
-		var overlayShit:FlxSprite = new FlxSprite(-500, -600).loadGraphic('assets/images/limo/limoOverlay.png');
-		overlayShit.alpha = 0.5;
-		// add(overlayShit);
-
-		// var shaderBullshit = new BlendModeEffect(new OverlayShader(), FlxColor.RED);
-
-		// FlxG.camera.setFilters([new ShaderFilter(cast shaderBullshit.shader)]);
-
-		// overlayShit.shader = shaderBullshit;
-
-		var limoTex = FlxAtlasFrames.fromSparrow('assets/images/limo/limoDrive.png', 'assets/images/limo/limoDrive.xml');
-
-		limo = new FlxSprite(-120, 550);
-		limo.frames = limoTex;
-		limo.animation.addByPrefix('drive', "Limo stage", 24);
-		limo.animation.play('drive');
-		limo.antialiasing = true;
-
-		fastCar = new FlxSprite(-300, 160).loadGraphic('assets/images/limo/fastCarLol.png');
-		// add(limo);
-		}
-
 	/** Stage scenery for SONG.song.toLowerCase() == 'cocoa' || SONG.song.toLowerCa... — extracted from create(). */
-	private function buildStageMall():Void
-	{
-		curStage = 'mall';
-		defaultCamZoom = stage.StageLoader.cameraZoom('mallXmas', 0.8);
-
-		// Data-driven background props (FunkinCrew v0.8.x mallXmas.json).
-		// The bop-animated props keep their dedicated members below because the
-		// beat logic drives them directly.
-		if (stage.StageLoader.load('mallXmas', this, ['christmas/upperBop', 'christmas/bottomBop', 'christmas/santa']) == null)
-		{
-			var walls:FlxSprite = new FlxSprite(-1000, -500).loadGraphic('assets/images/christmas/bgWalls.png');
-			walls.antialiasing = true;
-			walls.scrollFactor.set(0.2, 0.2);
-			walls.setGraphicSize(Std.int(walls.width * 0.8));
-			walls.updateHitbox();
-			add(walls);
-		}
-
-		upperBoppers = new FlxSprite(-240, -90);
-		upperBoppers.frames = FlxAtlasFrames.fromSparrow('assets/images/christmas/upperBop.png', 'assets/images/christmas/upperBop.xml');
-		upperBoppers.animation.addByPrefix('bop', "Upper Crowd Bob", 24, false);
-		upperBoppers.antialiasing = true;
-		upperBoppers.scrollFactor.set(0.33, 0.33);
-		upperBoppers.setGraphicSize(Std.int(upperBoppers.width * 0.85));
-		upperBoppers.updateHitbox();
-		add(upperBoppers);
-
-		bottomBoppers = new FlxSprite(-300, 140);
-		bottomBoppers.frames = FlxAtlasFrames.fromSparrow('assets/images/christmas/bottomBop.png', 'assets/images/christmas/bottomBop.xml');
-		bottomBoppers.animation.addByPrefix('bop', 'Bottom Level Boppers', 24, false);
-		bottomBoppers.antialiasing = true;
-		bottomBoppers.scrollFactor.set(0.9, 0.9);
-		bottomBoppers.setGraphicSize(Std.int(bottomBoppers.width * 1));
-		bottomBoppers.updateHitbox();
-		add(bottomBoppers);
-
-		santa = new FlxSprite(-840, 150);
-		santa.frames = FlxAtlasFrames.fromSparrow('assets/images/christmas/santa.png', 'assets/images/christmas/santa.xml');
-		santa.animation.addByPrefix('idle', 'santa idle in fear', 24, false);
-		santa.antialiasing = true;
-		add(santa);
-		}
-
 	/** Stage scenery for SONG.song.toLowerCase() == 'winter-horrorland' — extracted from create(). */
-	private function buildStageMallEvil():Void
-	{
-		curStage = 'mallEvil';
-		defaultCamZoom = stage.StageLoader.cameraZoom('mallEvil', 1);
-
-		// Data-driven props (FunkinCrew v0.8.x mallEvil.json): the solid colour
-		// backdrop plus the evil mall scenery.
-		if (stage.StageLoader.load('mallEvil', this) == null)
-		{
-			var bg:FlxSprite = new FlxSprite(-400, -500).loadGraphic('assets/images/christmas/evilBG.png');
-			bg.antialiasing = true;
-			bg.scrollFactor.set(0.2, 0.2);
-			add(bg);
-		}
-	}
-
 	/** Stage scenery for SONG.song.toLowerCase() == 'senpai' || SONG.song.toLowerC... — extracted from create(). */
-	private function buildStageSchool():Void
-	{
-		curStage = 'school';
-
-		// defaultCamZoom = 0.9;
-
-		defaultCamZoom = stage.StageLoader.cameraZoom('school', 1);
-
-		// Data-driven background props from FunkinCrew v0.8.x school.json.
-		// bgFreaks is skipped here: it is driven by BackgroundGirls below, which
-		// keeps the danceLeft/Right + scared behaviour the song logic relies on.
-		if (stage.StageLoader.load('school', this, ['weeb/bgFreaks']) == null)
-		{
-			var skyFallback:FlxSprite = new FlxSprite(-626, -78).loadGraphic('assets/images/stages/weeb/weebSky.png');
-			skyFallback.scale.set(6, 6);
-			skyFallback.updateHitbox();
-			skyFallback.scrollFactor.set(0.2, 0.2);
-			add(skyFallback);
-		}
-
-		bgGirls = new BackgroundGirls(-100, 190);
-		bgGirls.scrollFactor.set(0.9, 0.9);
-
-		if (SONG.song.toLowerCase() == 'roses')
-		{
-			bgGirls.getScared();
-		}
-
-		bgGirls.setGraphicSize(Std.int(bgGirls.width * daPixelZoom));
-		bgGirls.updateHitbox();
-		add(bgGirls);
-		}
-
 	/** Stage scenery for SONG.song.toLowerCase() == 'thorns' — extracted from create(). */
-	private function buildStageSchoolEvil():Void
-	{
-		curStage = 'schoolEvil';
-		defaultCamZoom = stage.StageLoader.cameraZoom('schoolEvil', 1);
-
-		// data-driven props (FunkinCrew v0.8.x schoolEvil.json)
-		var loaded = stage.StageLoader.load('schoolEvil', this);
-		if (loaded == null)
-		{
-			// fallback when the stage JSON is missing: reuse the school art
-			var bg:FlxSprite = new FlxSprite(400, 200).loadGraphic('assets/images/stages/weeb/evil/weebSchool.png');
-			bg.scrollFactor.set(0.8, 0.9);
-			bg.scale.set(6, 6);
-			bg.updateHitbox();
-			add(bg);
-		}
-
-		/* 
-			var bg:FlxSprite = new FlxSprite(posX, posY).loadGraphic('assets/images/weeb/evilSchoolBG.png');
-			bg.scale.set(6, 6);
-			// bg.setGraphicSize(Std.int(bg.width * 6));
-			// bg.updateHitbox();
-			add(bg);
-
-			var fg:FlxSprite = new FlxSprite(posX, posY).loadGraphic('assets/images/weeb/evilSchoolFG.png');
-			fg.scale.set(6, 6);
-			// fg.setGraphicSize(Std.int(fg.width * 6));
-			// fg.updateHitbox();
-			add(fg);
-
-			wiggleShit.effectType = WiggleEffectType.DREAMY;
-			wiggleShit.waveAmplitude = 0.01;
-			wiggleShit.waveFrequency = 60;
-			wiggleShit.waveSpeed = 0.8;
-		 */
-
-		// bg.shader = wiggleShit.shader;
-		// fg.shader = wiggleShit.shader;
-
-		/* 
-			var waveSprite = new FlxEffectSprite(bg, [waveEffectBG]);
-			var waveSpriteFG = new FlxEffectSprite(fg, [waveEffectFG]);
-
-			// Using scale since setGraphicSize() doesnt work???
-			waveSprite.scale.set(6, 6);
-			waveSpriteFG.scale.set(6, 6);
-			waveSprite.setPosition(posX, posY);
-			waveSpriteFG.setPosition(posX, posY);
-
-			waveSprite.scrollFactor.set(0.7, 0.8);
-			waveSpriteFG.scrollFactor.set(0.9, 0.8);
-
-			// waveSprite.setGraphicSize(Std.int(waveSprite.width * 6));
-			// waveSprite.updateHitbox();
-			// waveSpriteFG.setGraphicSize(Std.int(fg.width * 6));
-			// waveSpriteFG.updateHitbox();
-
-			add(waveSprite);
-			add(waveSpriteFG);
-		 */
-		}
-
 	/** Stage scenery for any other song — extracted from create(). */
-	private function buildStageStage():Void
-	{
-		curStage = 'stage';
-		defaultCamZoom = stage.StageLoader.cameraZoom('mainStage', 0.9);
-
-		// data-driven props (FunkinCrew v0.8.x mainStage.json);
-		// falls back to the hardcoded layout if the JSON is missing.
-		var loaded = stage.StageLoader.load('mainStage', this);
-		if (loaded == null)
-		{
-			var bg:FlxSprite = new FlxSprite(-600, -200).loadGraphic('assets/images/stageback.png');
-			bg.antialiasing = true;
-			bg.scrollFactor.set(0.9, 0.9);
-			bg.active = false;
-			add(bg);
-
-			var stageFront:FlxSprite = new FlxSprite(-650, 600).loadGraphic('assets/images/stagefront.png');
-			stageFront.setGraphicSize(Std.int(stageFront.width * 1.1));
-			stageFront.updateHitbox();
-			stageFront.antialiasing = true;
-			stageFront.scrollFactor.set(0.9, 0.9);
-			stageFront.active = false;
-			add(stageFront);
-
-			var stageCurtains:FlxSprite = new FlxSprite(-500, -300).loadGraphic('assets/images/stagecurtains.png');
-			stageCurtains.setGraphicSize(Std.int(stageCurtains.width * 0.9));
-			stageCurtains.updateHitbox();
-			stageCurtains.antialiasing = true;
-			stageCurtains.scrollFactor.set(1.3, 1.3);
-			stageCurtains.active = false;
-			add(stageCurtains);
-		}
-	}
+	var startTimer:FlxTimer;
+	var perfectMode:Bool = false;
 
 	function schoolIntro(?dialogueBox:DialogueBox):Void
 	{
@@ -1060,11 +706,10 @@ class PlayState extends MusicBeatState
 		});
 	}
 
-	var startTimer:FlxTimer;
-	var perfectMode:Bool = false;
 
 	function startCountdown():Void
 	{
+		stageMgr.start();
 		inCutscene = false;
 
 		generateStaticArrows(0);
@@ -1118,7 +763,7 @@ class PlayState extends MusicBeatState
 					ready.scrollFactor.set();
 					ready.updateHitbox();
 
-					if (curStage.startsWith('school'))
+					if ((stageMgr != null && stageMgr.current != null && stageMgr.current.isPixelStage))
 						ready.setGraphicSize(Std.int(ready.width * daPixelZoom));
 
 					ready.screenCenter();
@@ -1135,7 +780,7 @@ class PlayState extends MusicBeatState
 					var set:FlxSprite = new FlxSprite().loadGraphic('assets/images/' + introAlts[1]);
 					set.scrollFactor.set();
 
-					if (curStage.startsWith('school'))
+					if ((stageMgr != null && stageMgr.current != null && stageMgr.current.isPixelStage))
 						set.setGraphicSize(Std.int(set.width * daPixelZoom));
 
 					set.screenCenter();
@@ -1152,7 +797,7 @@ class PlayState extends MusicBeatState
 					var go:FlxSprite = new FlxSprite().loadGraphic('assets/images/' + introAlts[2]);
 					go.scrollFactor.set();
 
-					if (curStage.startsWith('school'))
+					if ((stageMgr != null && stageMgr.current != null && stageMgr.current.isPixelStage))
 						go.setGraphicSize(Std.int(go.width * daPixelZoom));
 
 					go.updateHitbox();
@@ -1438,22 +1083,11 @@ class PlayState extends MusicBeatState
 				iconP1.animation.play('bf-old');
 		}
 
-		switch (curStage)
+		if (stageMgr != null)
 		{
-			case 'philly':
-				if (trainMoving)
-				{
-					trainFrameTiming += elapsed;
-
-					if (trainFrameTiming >= 1 / 24)
-					{
-						updateTrainPos();
-						trainFrameTiming = 0;
-					}
-				}
-				// phillyCityLights.members[curLight].alpha -= (Conductor.crochet / 1000) * FlxG.elapsed;
+			stageMgr.update(elapsed);
+			stageMgr.tickEvents(Conductor.songPosition);
 		}
-
 		super.update(elapsed);
 
 		scoreDisplay.score = songScore;
@@ -1912,7 +1546,7 @@ class PlayState extends MusicBeatState
 		var pixelShitPart1:String = "";
 		var pixelShitPart2:String = '';
 
-		if (curStage.startsWith('school'))
+		if ((stageMgr != null && stageMgr.current != null && stageMgr.current.isPixelStage))
 		{
 			pixelShitPart1 = 'weeb/pixelUI/';
 			pixelShitPart2 = '-pixel';
@@ -1935,7 +1569,7 @@ class PlayState extends MusicBeatState
 		comboSpr.velocity.x += FlxG.random.int(1, 10);
 		add(rating);
 
-		if (!curStage.startsWith('school'))
+		if (!(stageMgr != null && stageMgr.current != null && stageMgr.current.isPixelStage))
 		{
 			rating.setGraphicSize(Std.int(rating.width * 0.7));
 			rating.antialiasing = true;
@@ -1965,7 +1599,7 @@ class PlayState extends MusicBeatState
 			numScore.x = coolText.x + (43 * daLoop) - 90;
 			numScore.y += 80;
 
-			if (!curStage.startsWith('school'))
+			if (!(stageMgr != null && stageMgr.current != null && stageMgr.current.isPixelStage))
 			{
 				numScore.antialiasing = true;
 				numScore.setGraphicSize(Std.int(numScore.width * 0.5));
@@ -2367,27 +2001,6 @@ class PlayState extends MusicBeatState
 		note.destroy();
 	}
 
-	var fastCarCanDrive:Bool = true;
-
-	function resetFastCar():Void
-	{
-		fastCar.x = -12600;
-		fastCar.y = FlxG.random.int(140, 250);
-		fastCar.velocity.x = 0;
-		fastCarCanDrive = true;
-	}
-
-	function fastCarDrive()
-	{
-		ClientPrefs.playSfx('assets/sounds/carPass' + FlxG.random.int(0, 1) + TitleState.soundExt, 0.7);
-
-		fastCar.velocity.x = (FlxG.random.int(170, 220) / FlxG.elapsed) * 3;
-		fastCarCanDrive = false;
-		new FlxTimer().start(2, function(tmr:FlxTimer)
-		{
-			resetFastCar();
-		});
-	}
 
 	var trainMoving:Bool = false;
 	var trainFrameTiming:Float = 0;
@@ -2395,13 +2008,6 @@ class PlayState extends MusicBeatState
 	var trainCars:Int = 8;
 	var trainFinishing:Bool = false;
 	var trainCooldown:Int = 0;
-
-	function trainStart():Void
-	{
-		trainMoving = true;
-		if (!trainSound.playing)
-			trainSound.play(true);
-	}
 
 	var startedMoving:Bool = false;
 
@@ -2427,61 +2033,10 @@ class PlayState extends MusicBeatState
 		songTimer.update(pos, songLengthSec);
 	}
 
-	function updateTrainPos():Void
-	{
-		if (trainSound.time >= 4700)
-		{
-			startedMoving = true;
-			gf.playAnim('hairBlow');
-		}
-
-		if (startedMoving)
-		{
-			phillyTrain.x -= 400;
-
-			if (phillyTrain.x < -2000 && !trainFinishing)
-			{
-				phillyTrain.x = -1150;
-				trainCars -= 1;
-
-				if (trainCars <= 0)
-					trainFinishing = true;
-			}
-
-			if (phillyTrain.x < -4000 && trainFinishing)
-				trainReset();
-		}
-	}
-
-	function trainReset():Void
-	{
-		gf.playAnim('hairFall');
-		phillyTrain.x = FlxG.width + 200;
-		trainMoving = false;
-		// trainSound.stop();
-		// trainSound.time = 0;
-		trainCars = 8;
-		trainFinishing = false;
-		startedMoving = false;
-	}
-
-	function lightningStrikeShit():Void
-	{
-		ClientPrefs.playSfx('assets/sounds/thunder_' + FlxG.random.int(1, 2) + TitleState.soundExt);
-		// the flash itself is what photosensitive players need to be able to turn off
-		if (ClientPrefs.flashingLights)
-			halloweenBG.animation.play('lightning');
-
-		lightningStrikeBeat = curBeat;
-		lightningOffset = FlxG.random.int(8, 24);
-
-		boyfriend.playAnim('scared', true);
-		gf.playAnim('scared', true);
-	}
-
 	override function stepHit()
 	{
 		super.stepHit();
+		if (stageMgr != null) stageMgr.step(curStep);
 		if (SONG.needsVoices)
 		{
 			if (vocals.time > Conductor.songPosition + 20 || vocals.time < Conductor.songPosition - 20)
@@ -2505,6 +2060,7 @@ class PlayState extends MusicBeatState
 	override function beatHit()
 	{
 		super.beatHit();
+		if (stageMgr != null) stageMgr.beat(curBeat);
 
 		if (scripts != null)
 			scripts.onBeat(curBeat);
@@ -2575,53 +2131,6 @@ class PlayState extends MusicBeatState
 			}
 		}
 
-		switch (curStage)
-		{
-			case 'school':
-				bgGirls.dance();
-
-			case 'mall':
-				upperBoppers.animation.play('bop', true);
-				bottomBoppers.animation.play('bop', true);
-				santa.animation.play('idle', true);
-
-			case 'limo':
-				grpLimoDancers.forEach(function(dancer:BackgroundDancer)
-				{
-					dancer.dance();
-				});
-
-				if (FlxG.random.bool(10) && fastCarCanDrive)
-					fastCarDrive();
-			case "philly":
-				if (!trainMoving)
-					trainCooldown += 1;
-
-				if (curBeat % 4 == 0)
-				{
-					phillyCityLights.forEach(function(light:FlxSprite)
-					{
-						light.visible = false;
-					});
-
-					curLight = FlxG.random.int(0, phillyCityLights.length - 1);
-
-					phillyCityLights.members[curLight].visible = true;
-					// phillyCityLights.members[curLight].alpha = 1;
-				}
-
-				if (curBeat % 8 == 4 && FlxG.random.bool(30) && !trainMoving && trainCooldown > 8)
-				{
-					trainCooldown = FlxG.random.int(-4, 0);
-					trainStart();
-				}
-		}
-
-		if (isHalloween && FlxG.random.bool(10) && curBeat > lightningStrikeBeat + lightningOffset)
-		{
-			lightningStrikeShit();
-		}
 	}
 
-	var curLight:Int = 0;
 }

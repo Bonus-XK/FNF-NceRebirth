@@ -15,8 +15,14 @@ class MusicBeatState extends FlxUIState
 	private var lastBeat:Float = 0;
 	private var lastStep:Float = 0;
 
-	private var curStep:Int = 0;
-	private var curBeat:Int = 0;
+	public var curStep(get, set):Int;
+	public var curBeat(get, set):Int;
+	inline function get_curStep():Int return _curStep;
+	inline function set_curStep(v:Int):Int return _curStep = v;
+	inline function get_curBeat():Int return _curBeat;
+	inline function set_curBeat(v:Int):Int return _curBeat = v;
+	var _curStep:Int = 0;
+	var _curBeat:Int = 0;
 	private var controls(get, never):Controls;
 
 	inline function get_controls():Controls

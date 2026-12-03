@@ -20,12 +20,37 @@ class BackgroundGirls extends FlxSprite
 	}
 
 	var danceDir:Bool = false;
+	var scared:Bool = false;
 
 	public function getScared():Void
 	{
-		animation.addByIndices('danceLeft', 'BG fangirls dissuaded', CoolUtil.numberArray(14), "", 24, false);
-		animation.addByIndices('danceRight', 'BG fangirls dissuaded', CoolUtil.numberArray(30, 15), "", 24, false);
+		scared = true;
+		applyAnims();
 		dance();
+	}
+
+	/** BG Freaks Expression 事件：在开心/害怕两套动画间切换。 */
+	public function swapDanceType():Void
+	{
+		scared = !scared;
+		applyAnims();
+		dance();
+	}
+
+	/** 快速重开时恢复到构造完成态（事件重放会再切到正确表情）。 */
+	public function resetState():Void
+	{
+		scared = false;
+		danceDir = false;
+		applyAnims();
+		animation.play('danceLeft', true);
+	}
+
+	function applyAnims():Void
+	{
+		var prefix:String = scared ? 'BG fangirls dissuaded' : 'BG girls group';
+		animation.addByIndices('danceLeft', prefix, CoolUtil.numberArray(14), "", 24, false);
+		animation.addByIndices('danceRight', prefix, CoolUtil.numberArray(30, 15), "", 24, false);
 	}
 
 	public function dance():Void

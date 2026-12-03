@@ -32,6 +32,8 @@ typedef SwagSong =
 	@:optional var stage:String;
 	/** Girlfriend variant from the official metadata (e.g. "gf-pixel"). */
 	@:optional var gfVersion:String;
+	/** 舞台事件扁平数组：[[ms, "name", v1, v2], ...]。 */
+	@:optional var events:Array<Dynamic>;
 }
 
 class Song
@@ -245,6 +247,7 @@ class Song
 			player2: data.opponent != null ? data.opponent : 'dad',
 			stage: data.stage != null ? data.stage : null,
 			gfVersion: data.girlfriend != null ? data.girlfriend : 'gf',
+			events: data.events != null ? data.events : [],
 			validScore: true
 		};
 	}
