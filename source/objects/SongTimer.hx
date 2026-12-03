@@ -39,30 +39,37 @@ class SongTimer
 	/** Last bar ratio actually applied, to skip redundant scale work. */
 	var _lastRatio:Float = -1;
 
+	/** Right-align the text against the bar's right edge (for a top-right widget). */
+	var rightAligned:Bool = false;
+
 	/**
-	 * @param x        left edge of the widget
-	 * @param y        top edge of the widget
-	 * @param font     font path (HUD keeps vcr like the rest of the score area)
-	 * @param size     text size
+	 * @param x            left edge of the widget (or right edge when rightAligned)
+	 * @param y            top edge of the widget
+	 * @param font         font path (HUD keeps vcr like the rest of the score area)
+	 * @param size         text size
+	 * @param rightAligned align the mm:ss text to the right edge of the bar
 	 */
-	public function new(x:Float, y:Float, ?font:String = "assets/fonts/vcr.ttf", size:Int = 18)
+	public function new(x:Float, y:Float, ?font:String = "assets/fonts/vcr.ttf", size:Int = 18, ?rightAligned:Bool = false)
 	{
 		this.font = font;
 		this.size = size;
-		anchorX = x;
+		this.rightAligned = rightAligned;
 		anchorY = y;
+		// When right-aligned, x is the widget's RIGHT edge; the bar spans
+		// [x - barWidth, x] and the text hugs that same right edge.
+		anchorX = rightAligned ? (x - barWidth) : x;
 
-		timeText = new FlxText(x, y, 0, "00:00 / 00:00", size);
+		timeText = new FlxText(anchorX, y, 0, "00:00 / 00:00", size);
 		timeText.setFormat(font, size, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		// flixel 6 maps antialiasing=false to ADVANCED+sharpness400, which turns
 		// font hinting OFF -> blurry at this size. true keeps hinting on.
 		timeText.antialiasing = true;
 		timeText.scrollFactor.set();
 
-		barBG = new FlxSprite(x, y + size + 6).makeGraphic(Std.int(barWidth), Std.int(barHeight), 0x66000000, true);
+		barBG = new FlxSprite(anchorX, y + size + 6).makeGraphic(Std.int(barWidth), Std.int(barHeight), 0x66000000, true);
 		barBG.scrollFactor.set();
 
-		barFill = new FlxSprite(x, y + size + 6).makeGraphic(Std.int(barWidth), Std.int(barHeight), 0xFFFFFFFF, true);
+		barFill = new FlxSprite(anchorX, y + size + 6).makeGraphic(Std.int(barWidth), Std.int(barHeight), 0xFFFFFFFF, true);
 		barFill.scrollFactor.set();
 		barFill.scale.x = 0.0001;
 		barFill.updateHitbox();
@@ -109,6 +116,10 @@ class SongTimer
 			_lastShownSec = elapsedSec;
 			_lastShownTotal = totalSec;
 			timeText.text = format(elapsedSec) + " / " + (totalSec > 0 ? format(totalSec) : "--:--");
+			// Auto-width text: right-align by moving x against the widget's right edge
+			// (alignment=RIGHT would need a fixed-width box and can wrap).
+			if (rightAligned)
+				timeText.x = anchorX + barWidth - timeText.width;
 		}
 
 		var ratio:Float = (total > 0) ? FlxMath.bound(position / total, 0, 1) : 0;
