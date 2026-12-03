@@ -34,7 +34,7 @@
     {
       "danceEvery": 0,
       "zIndex": 30,
-      "position": [-662, 6],
+      "position": [-662, -20],
       "scale": [6, 6],
       "animType": "sparrow",
       "name": "street",
@@ -46,7 +46,7 @@
     {
       "danceEvery": 0,
       "zIndex": 30,
-      "position": [-662, 6],
+      "position": [-662, -20],
       "scale": [6, 6],
       "animType": "sparrow",
       "name": "trees",
