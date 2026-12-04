@@ -24,7 +24,7 @@ class MallStage extends BaseStage
 
 	override public function create():Void
 	{
-		upper = bopper(-240, -90, 'assets/images/christmas/upperBop.png',
+		upper = bopper(-396, -98, 'assets/images/christmas/upperBop.png',
 			'assets/images/christmas/upperBop.xml', 'Upper Crowd Bob', 0.33, 0.85);
 		ctx.add(upper);
 

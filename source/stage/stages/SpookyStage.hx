@@ -31,6 +31,13 @@ class SpookyStage extends BaseStage
 		ctx.add(white);
 	}
 
+	override public function update(elapsed:Float):Void
+	{
+		// 闪电动画播放完后，切回静态背景
+		if (bg != null && bg.animation.curAnim != null && bg.animation.curAnim.name == 'lightning' && bg.animation.curAnim.finished)
+			bg.animation.play('static');
+	}
+
 	override public function beat():Void
 	{
 		if (FlxG.random.bool(10) && curBeat > strikeBeat + offset)
@@ -40,7 +47,10 @@ class SpookyStage extends BaseStage
 	function strike():Void
 	{
 		ctx.playSound('assets/sounds/thunder_' + FlxG.random.int(1, 2));
-		if (bg != null) bg.animation.play('lightning');
+		if (bg != null)
+		{
+			bg.animation.play('lightning');
+		}
 		strikeBeat = curBeat;
 		offset = FlxG.random.int(8, 24);
 
@@ -59,5 +69,6 @@ class SpookyStage extends BaseStage
 		strikeBeat = 0;
 		offset = 8;
 		white.alpha = 0;
+		if (bg != null) bg.animation.play('static');
 	}
 }
