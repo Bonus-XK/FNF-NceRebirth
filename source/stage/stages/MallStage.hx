@@ -24,11 +24,13 @@ class MallStage extends BaseStage
 
 	override public function create():Void
 	{
-		upper = bopper(-396, -98, 'assets/images/christmas/upperBop.png',
+		// 上排人群站在二楼扶手后：由本类自建（JSON 同款坐标 -240,-55），
+		// create() 时尾插在扶梯 prop 之后、角色之前 —— z 序正确且稳定。
+		upper = bopper(-240, -55, 'assets/images/christmas/upperBop.png',
 			'assets/images/christmas/upperBop.xml', 'Upper Crowd Bob', 0.33, 0.85);
 		ctx.add(upper);
 
-		bottom = bopper(-300, 140, 'assets/images/christmas/bottomBop.png',
+		bottom = bopper(-300, 200, 'assets/images/christmas/bottomBop.png',
 			'assets/images/christmas/bottomBop.xml', 'Bottom Level Boppers', 0.9, 1);
 		bottom.animation.addByPrefix('hey', 'Bottom Level Boppers Hey', 24, false);
 		ctx.add(bottom);
@@ -55,7 +57,7 @@ class MallStage extends BaseStage
 
 	function everyoneDance():Void
 	{
-		upper.animation.play('bop', true);
+		if (upper != null) upper.animation.play('bop', true);
 		bottom.animation.play('bop', true);
 		santa.animation.play('bop', true);
 	}

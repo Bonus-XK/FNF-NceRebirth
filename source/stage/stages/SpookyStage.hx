@@ -23,6 +23,9 @@ class SpookyStage extends BaseStage
 		// 记录 StageLoader 加载的动画 prop（含 lightning 动画的那个）。
 		for (s in StageLoader.animatedProps)
 			if (s.animation.getByName('lightning') != null) { bg = s; break; }
+		// StageLoader 把所有 prop 设为 active=false，flixel 不会推进动画；
+		// 万圣节背景需要播放闪电动画，必须恢复 active。
+		if (bg != null) bg.active = true;
 
 		white = new FlxSprite(-800, -400).makeGraphic(FlxG.width * 2, FlxG.height * 2, 0xFFFFFFFF);
 		white.alpha = 0;
@@ -35,7 +38,7 @@ class SpookyStage extends BaseStage
 	{
 		// 闪电动画播放完后，切回静态背景
 		if (bg != null && bg.animation.curAnim != null && bg.animation.curAnim.name == 'lightning' && bg.animation.curAnim.finished)
-			bg.animation.play('static');
+			bg.animation.play('idle');
 	}
 
 	override public function beat():Void
@@ -69,6 +72,6 @@ class SpookyStage extends BaseStage
 		strikeBeat = 0;
 		offset = 8;
 		white.alpha = 0;
-		if (bg != null) bg.animation.play('static');
+		if (bg != null) bg.animation.play('idle');
 	}
 }
