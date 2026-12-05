@@ -374,6 +374,88 @@ Verified by screenshot + OCR (zh language): 偏好设置 / 延迟校准 / 重置
 退出 / 玩法、音频与显示相关的设置都在这里 / 上下键 选择回车 确认 ESC 返回
 all render correctly.
 
+## CNE 内存对照实测 (2026-12-06, Windows)
+
+调查 Codename Engine 内存占用低于本引擎的原因，并在 Windows 上做了对照实测。
+
+### 测量方法
+
+`tools/mem-probe.ps1` 启动 `export/debug/windows/bin/Funkin.exe`，每 500 ms 采样
+进程 Working Set（`GetProcessMemoryInfo`），输出时间序列与峰值。
+为此给 `source/FpsCounter.hx` 的 `currentMemoryBytes()` 补了 Windows 分支
+（此前只有 linux 读 `/proc/self/statm`，Windows 会回退到 GC 堆大小，测不到真实占用）。
+`ncr_rss_bytes()` 用 `PROCESS_MEMORY_COUNTERS.WorkingSetSize`，与任务管理器一致。
+
+### 结果：CNE 抄来的两个 define 无可测量收益（已否决）
+
+`openfl_pool_events` + `lime_disable_assets_version`（CNE `project.xml` 里启用的）
+在标准 openfl 9.5.2 / lime 8.3.2 上实测：
+
+| 场景 | 未启用 | 启用 | 差异 |
+|---|---|---|---|
+| 主菜单稳定值 | 310.7 MB | 320.3 MB | +9.6 MB |
+| 歌曲峰值 (bopeebo) | 672.5 MB | 673.3 MB | +0.8 MB（噪声） |
+| 歌曲结束后稳定值 | 207.5 MB | 195.1 MB | -12.4 MB |
+
+**重要修正**：主菜单同一构建三次重复测得 294.4 / 314.7 / 312.9 MB，单次运行内
+曲线在 300–317 MB 之间持续抖动（±10 MB，与 debug 构建和 GC 行为有关）。
+因此上表中的 ±10 MB 级差异**落在噪声范围内，不足以支撑任何结论**；唯一可信的
+是歌曲峰值（±0.8 MB）在误差内没有变化。
+
+判定仍为**不启用**：没有任何可测量的收益，改动只会增加不必要的风险面。
+`Project.xml` 里保留为注释并注明上述实测数据。
+
+结论修正：真正测量歌曲内存需要 release 构建，debug 构建的抖动会淹没差异。
+
+### 歌曲内存主体不是引擎差异，是资产尺寸
+
+进曲后稳定在 ~680 MB，逐项测算（`bopeebo` / mainStage）：
+
+| 图集 | 像素 | 解码后 RGBA |
+|---|---|---|
+| `GF_assets` | 8192x8192 | **256 MB** |
+| `BOYFRIEND` | 8192x4096 | **128 MB** |
+| `DADDY_DEAREST` | 4096x2048 | 32 MB |
+| 其余（NOTE/splash/logo 等） | — | ~33 MB |
+| 合计 | — | **~449 MB** |
+
+即剩余内存的主体是两张超大图集的解码结果，与脚本层、GC、事件池全部无关。
+`GF_assets` 一张就是 256 MB——这是官方资产的尺寸问题，不是引擎问题。
+
+### GfxPolicy 确实在工作，且本引擎已领先 CNE
+
+进曲日志证实：
+
+```
+[GfxPolicy] preloadWarm: 8 textures uploaded, 7 CPU copies released in 248 ms
+```
+
+即 8 张大纹理已提前上传显存、7 份 CPU 副本已释放（约省 200+ MB 的常驻 CPU 副本）。
+`ClientPrefs.gfxCpuRelease` 默认 **true**（注意 `source/core/GfxPolicy.hx` 文件头注释
+写的「默认 false」已过时，应以 `ClientPrefs` 为准）。
+
+CNE 没有等价的「大纹理 GPU 预上传 + CPU 副本释放」机制，这是本引擎相对 CNE 的
+既有优势。继续压低歌曲内存的**唯一有效手段是把 GF_assets 从 8192² 缩到 4096²
+（256 MB → 64 MB）或拆分图集**，属于资产侧工作，不需要改动引擎。
+
+### CNE 真正的内存优势（源码结论，未移植）
+
+CNE 的 `building/libs.xml` 显示它自建了五个分叉库：`cne-hxcpp` / `cne-openfl` /
+`cne-lime` / `cne-flixel` / `cne-flixel-addons`。其内存优势主要来自：
+
+1. **`flixel.sound.FlxSoundData`**（`cne-flixel`）：`streamMinimumLength = 8000`，
+   任何 ≥8 秒音频自动流式解码；配合 `useCount` / `destroyOnNoUse` / `unused`
+   做引用计数自动释放。本引擎用标准 `FlxSound.loadStreamed()` 手动版，已拿到大部分
+   收益，但没有自动释放。
+2. **`HXCPP_GC_NURSERY` + `HXCPP_GC_BLOCK_16K`**：CNE 启用；本引擎实测会启动崩溃
+   （见「故意不移植」清单），不可用。
+3. `FunkinCache` 双层缓存：本引擎已移植为 `core/DualLayerCache.hx`。
+4. 舞台 `high-memory` / `low-memory` XML 裁剪：仅影响 4 个舞台的背景装饰，收益低。
+
+`Options.lowMemoryMode` 本身只是 `Stage.hx:108-112` 的两行节点分派，与全局内存无关；
+在低质量画质下被强制打开（`Options.applyQuality()`）。官方舞台 XML **只用了
+`<high-memory>`，没有一处 `<low-memory>`**。
+
 ## Memory: streaming audio
 
 Music was fully decoded into RAM. A 3-minute OGG decodes to ~25-30 MB of PCM,

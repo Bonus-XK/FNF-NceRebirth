@@ -137,6 +137,13 @@
 	<haxedef name="NCE_MICRO_TIME" />
 	<!-- hxcpp GC 调优暂缓：GC_NURSERY 在本项目 patched flixel 下导致启动崩溃 -->
 
+	<!-- 实测否决（2026-12-06, Windows debug）：从 CNE 的 project.xml 抄来的
+	     openfl_pool_events / lime_disable_assets_version 没有可测量的内存收益。
+	     歌曲峰值 672.5 -> 673.3 MB（误差内）；菜单差异 ±10 MB 落在 debug 构建
+	     自身的抖动范围内，不构成结论。见 BUILD_NOTES.md「CNE 内存对照实测」。-->
+	<!-- <haxedef name="openfl_pool_events" /> -->
+	<!-- <haxedef name="lime_disable_assets_version" /> -->
+
 	<!-- _________________________________ Custom _______________________________ -->
 
 	<!--Place custom nodes like icons here (higher priority to override the HaxeFlixel icon)-->

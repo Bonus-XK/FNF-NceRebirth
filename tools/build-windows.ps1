@@ -111,7 +111,20 @@ if ($Clean -or -not $Release) {
 $outDir = if ($Release) { 'export\release\windows' } else { 'export\debug\windows' }
 if ($Clean -and (Test-Path $outDir)) {
     Write-Host "cleaning $outDir"
-    Remove-Item $outDir -Recurse -Force
+    # hxcpp leaves files that can be locked briefly by antivirus / a dying
+    # linker process; retry instead of aborting the whole build.
+    for ($i = 0; $i -lt 5; $i++) {
+        try {
+            Remove-Item $outDir -Recurse -Force -ErrorAction Stop
+            break
+        } catch {
+            if ($i -eq 4) {
+                Write-Warning "could not fully clean $outDir ($($_.Exception.Message)); continuing"
+            } else {
+                Start-Sleep -Milliseconds 700
+            }
+        }
+    }
 }
 
 $target = if ($Release) { @('windows', '-release') } else { @('windows', '-debug') }

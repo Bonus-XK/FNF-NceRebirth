@@ -10,6 +10,7 @@ import openfl.text.TextFormat;
 #if windows
 @:cppFileCode('
 #include <windows.h>
+#include <psapi.h>
 static double ncr_cpu_time() {
 	FILETIME create, exit, kernel, user;
 	if (!GetProcessTimes(GetCurrentProcess(), &create, &exit, &kernel, &user)) return -1.0;
@@ -21,6 +22,11 @@ static double ncr_cpu_time() {
 static int ncr_cpu_cores() {
 	SYSTEM_INFO si; GetSystemInfo(&si);
 	return si.dwNumberOfProcessors;
+}
+static double ncr_rss_bytes() {
+	PROCESS_MEMORY_COUNTERS pmc;
+	if (!GetProcessMemoryInfo(GetCurrentProcess(), &pmc, sizeof(pmc))) return -1.0;
+	return (double)pmc.WorkingSetSize;
 }
 ')
 #else
@@ -36,6 +42,12 @@ static double ncr_cpu_time() {
 static int ncr_cpu_cores() {
 	long n = sysconf(_SC_NPROCESSORS_ONLN);
 	return (n > 0) ? (int)n : 0;
+}
+static double ncr_rss_bytes() {
+	struct rusage ru;
+	if (getrusage(RUSAGE_SELF, &ru) != 0) return -1.0;
+	// Linux reports ru_maxrss as the PEAK; prefer statm for the current RSS.
+	return -1.0;
 }
 ')
 #end
@@ -254,6 +266,17 @@ class FpsCounter extends Sprite
 				return pages * 4096;
 		}
 		catch (e:Dynamic) {}
+		#end
+
+		#if windows
+		if (true)
+		{
+			// Task-manager-equivalent working set: includes native allocations
+			// (textures, audio PCM, hxcpp heap) that the Haxe GC knows nothing about.
+			var rss:Float = untyped __cpp__("::ncr_rss_bytes()");
+			if (rss > 0)
+				return rss;
+		}
 		#end
 
 		var mem:Float = openfl.system.System.totalMemory;
