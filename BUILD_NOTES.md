@@ -374,6 +374,70 @@ Verified by screenshot + OCR (zh language): 偏好设置 / 延迟校准 / 重置
 退出 / 玩法、音频与显示相关的设置都在这里 / 上下键 选择回车 确认 ESC 返回
 all render correctly.
 
+## 图集重打包：本次内存工作的主体 (2026-12-06, Windows release)
+
+### 问题
+
+资产 PNG 在磁盘上只有 ~60 MB，但解码成 RGBA 后合计 **2.9 GB**。原因是官方图集
+用 8192x8192 这类超大画布，而内容占用普遍不到 70%，且大量动画帧**共用同一块像素**
+（Adobe Animate 每帧都写一条 SubTexture，即使连续帧完全相同）。一张 8192x8192
+图集解码即 256 MB，CPU 与 GPU 各一份。
+
+### 做法
+
+`tools/repack-atlas.py` 重打包 Sparrow 图集：
+
+- 以 **唯一矩形**为单位重排（像素完全相同的帧继续共享一块，不去重画）；
+- 帧名、`width`/`height`、`frameX`/`frameY`/`frameWidth`/`frameHeight` **原样保留**，
+  只有 `x`/`y` 改变 —— 因此不可能产生视觉差异；
+- 行式 best-fit-decreasing shelf 打包，行列两个方向都试，取面积更小的；
+- 备份原图为 `*.orig`；若打包后不更省则不写。
+
+`tools/repack-all-atlases.py` 批量处理 `assets/images` 下所有配对的 xml/png。
+
+### 结果
+
+74 个图集，解码后总画布 **2709 MB → 1051 MB（省 1659 MB）**。
+完整性校验：74 个图集、全部 SubTexture 的帧名与尺寸/偏移逐条比对，**0 处差异**。
+
+Windows release 实测（`tools/mem-probe.ps1`，RSS）：
+
+| 场景 | 改动前 | 改动后 |
+|---|---|---|
+| 歌曲峰值 (bopeebo) | 682.3 MB | ~270-350 MB |
+| 歌曲稳定 | 171.2 MB | **~175 MB** |
+| 主菜单稳定 | 296.8 MB | **~214 MB** |
+| 进曲时 Private（含 GPU 纹理） | 758.5 MB | 393.0 MB |
+
+画面验证：`--song=bopeebo --botplay` 截图，角色/音符/舞台/HUD 全部正确，
+BOTPLAY 判定 Score 0 / Combo Breaks 0 / Accuracy 100% / Rank S。
+
+### 为什么进曲稳定值没有跟着下降 —— 已到平台下限
+
+图集画布从 2709 降到 1051 MB 后，进曲 RSS 仍稳定在 ~175 MB，说明剩余部分不是纹理。
+空载实测（窗口刚出现、未加载任何资产）RSS 已达 **105 MB**，其构成：
+
+| 模块 | 内存 |
+|---|---|
+| `nvoglv64.dll`（NVIDIA OpenGL 驱动） | 37.9 MB |
+| `nvgpucomp64.dll`（NVIDIA GPU 编译后端） | 31.9 MB |
+| `Funkin.exe`（游戏本体，含 hxcpp 运行时） | 16.2 MB |
+| `lime.ndll` | 8.4 MB |
+| 其余系统 DLL（88 个模块合计 187.9 MB，含共享页） | — |
+
+即**约 70 MB 是显卡驱动 DLL，完全不在游戏代码控制范围内**。
+Haxe/OpenFL/Lime/hxcpp 空载 105 MB RSS 是这套技术栈的下限；在此之上再加载一首歌的
+舞台与角色，175 MB 已是可持续的最低水平。**100 MB 以下对这个技术栈不可达**，
+除非更换渲染后端（如自行实现 SDL3/Vulkan 路径并绕开 OpenGL 驱动）或改写成原生程序。
+
+### 注意
+
+- 重打包后 PNG 磁盘体积反而略升（60.5 → 68.7 MB），因为画布不再是 2 次幂、压缩率
+  下降。运行时内存与磁盘体积无关，此项无影响。
+- 原图备份 `*.orig` 保留在 assets 内，**不要随发布包分发**（`*.orig` 已被
+  `.gitattributes` 之外的路径保留；发布前应清理或在 Project.xml 中排除）。
+- 规则沿用 `AGENTS.md`：改资产后必须真机验证，本次已做 BOTPLAY 截图确认。
+
 ## CNE 内存对照实测 (2026-12-06, Windows)
 
 调查 Codename Engine 内存占用低于本引擎的原因，并在 Windows 上做了对照实测。

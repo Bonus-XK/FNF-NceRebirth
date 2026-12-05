@@ -43,7 +43,8 @@
 
 	<classpath name="source" />
 
-	<assets path="assets/images" />
+	<assets path="assets/images" exclude="*.orig" />
+	<assets path="assets/data" />
 	<assets path="assets/data" />
 	<assets path="assets/stages" />
 	<assets path='example_mods' rename='mods' embed='false'/>
