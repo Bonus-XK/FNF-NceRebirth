@@ -19,6 +19,66 @@ real directories (each with its own `.current` pointer) and symlinks everything
 else from the machine-wide repo. The build therefore never changes the global
 `haxelib set` pointers used by other projects (e.g. FNF-MeteoricEngine).
 
+## Reproducible build (Windows)
+
+```powershell
+pwsh -File tools/build-windows.ps1            # debug build -> export/debug/windows/bin/Funkin.exe
+pwsh -File tools/build-windows.ps1 -Release    # release build
+pwsh -File tools/build-windows.ps1 -SetupOnly  # deps only
+pwsh -File tools/build-windows.ps1 -Clean      # wipe the target before building
+```
+
+Unlike the macOS path, the Windows script does not rely on a dev Lime checkout:
+stock lime 8.3.2 ships `ndll/Windows64/lime.ndll`, so no `setup-lime-sdl3.sh`
+equivalent is needed. `allow-high-dpi` in `Project.xml` is therefore inert here
+(it needs the patched SDLWindow); HD rendering must be validated on Windows
+before claiming the mode works.
+
+Toolchain used for the verified build (2026-12-05):
+
+- Haxe 4.2.5, Neko 2.3.0 (`NEKOPATH` set by the script; override with
+  `NC_NEKO_DIR`), MSVC from `D:\VSBuildTools` (VS 2022 Build Tools, x64).
+- haxelib repo is project-local: `.haxelib/` under the repo root. The script
+  never touches the machine-wide `haxelib set` pointers (the same isolation
+  rule as `tools/setup-haxelib.sh`). `NC_HAXELIB_SRC` names the fallback source
+  used when a download fails and a machine-wide copy of the exact version
+  already exists.
+- Pinned versions now match the latest published haxelib releases:
+  flixel 6.2.1, flixel-addons 4.0.2, flixel-ui 2.6.5, openfl 9.5.2,
+  lime 8.3.2, hxcpp 4.3.2, newgrounds 2.0.3, format 3.8.0, hxp 1.3.1,
+  plus `hscript-meteoric` from git (`Bonus-XK/hscript-meteoric`).
+
+### Dependency bump 2026-12-05 (macOS pins -> latest)
+
+The previous pins were flixel 6.2.0 / flixel-addons 4.0.1 / openfl 9.4.1.
+Two in-repo flixel overrides were checked against the newer upstream before
+bumping:
+
+- `source/flixel/input/actions/FlxAction.hx` — its whole reason for existing is
+  that upstream `check()` dedups on `FlxG.game.ticks`. flixel 6.2.1 still does
+  exactly that (`FlxAction.hx:439`), so the override is still required and still
+  correct.
+- `source/flixel/text/FlxText.hx` — the DPI supersampling patch. Not diffed
+  against 6.2.1's upstream copy; treat the HD-text path as needing a visual
+  re-verification after any further flixel bump.
+
+`hscript-meteoric` compiles unchanged against Haxe 4.2.5.
+
+### Verified on Windows (2026-12-05)
+
+Only what was actually observed is listed:
+
+- `lime build windows -debug` links and exits 0 (1751 objects).
+- `export/debug/windows/bin/Funkin.exe` launches, creates its window, and the
+  title screen (logo, gf animation, HaxeFlixel 6.2.1 debug overlay) renders at
+  ~344 fps with ~158 MB in the debugger readout.
+- Incremental rebuild after the full build succeeds.
+
+NOT verified on Windows yet: menus, Freeplay, story mode, gameplay/judgement,
+widescreen (`NC_WIDE`) and HD modes, streaming audio, the `tools/test_scripts.sh`
+47-case gate, and a release (non-debug) build. Do not describe these as working
+on Windows until they are run.
+
 ## CI (GitHub Actions): macOS x86_64
 
 `.github/workflows/build-macos.yml` (adapted from FNF-MeteoricEngine's

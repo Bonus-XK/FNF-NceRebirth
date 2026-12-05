@@ -1,0 +1,17 @@
+build: add Windows build script and dependency upgrade notes
+
+The repo had macOS/CI tooling only; a Windows checkout could not be reproduced
+from the docs. tools/build-windows.ps1 installs the pinned haxelibs into the
+project-local .haxelib (never the machine-wide pointers) and runs
+`lime build windows`, with -Release / -SetupOnly / -Clean switches.
+
+BUILD_NOTES.md now documents the Windows toolchain, records the pins moving to
+the latest published releases, and lists exactly what has and has not been
+verified here.
+
+- note: stock lime 8.3.2 ships the Windows64 ndll, so no dev-lime equivalent
+  of setup-lime-sdl3.sh is needed; Project.xml `allow-high-dpi` is inert on
+  this path until the patched SDLWindow is ported.
+
+NOTE (unverified): gameplay, menus, widescreen/HD, streaming audio, the 47-case
+script gate and a release build have not been run on Windows.
