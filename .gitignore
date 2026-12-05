@@ -13,3 +13,6 @@
 # ==== 平台杂项 ====
 .DS_Store
 Thumbs.db
+
+# 提交用临时文件
+.commit-msg.txt
