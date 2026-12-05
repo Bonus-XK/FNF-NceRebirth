@@ -1,0 +1,494 @@
+# NCE Rebirth - build / performance notes
+
+## Requirements
+
+- Haxe 4.2.5, Neko 2.3, and a local **dev** checkout of Lime (the one that
+  provides `ndll/Mac64/lime.ndll` and `ndll/MacArm64/lime.ndll`).
+- Installed haxelib versions: flixel 6.2.0, flixel-addons 4.0.1, flixel-ui 2.6.5,
+  openfl 9.4.1. The exact versions are pinned in `Project.xml`.
+
+## Reproducible build (macOS)
+
+```bash
+bash tools/setup-haxelib.sh   # one-time: isolated project-local haxelib repo
+bash tools/build-mac.sh       # release build -> export/release/macos/bin/Funkin.app
+```
+
+`tools/setup-haxelib.sh` creates `.haxelib/` with the four pinned libraries in
+real directories (each with its own `.current` pointer) and symlinks everything
+else from the machine-wide repo. The build therefore never changes the global
+`haxelib set` pointers used by other projects (e.g. FNF-MeteoricEngine).
+
+## CI (GitHub Actions): macOS x86_64
+
+`.github/workflows/build-macos.yml` (adapted from FNF-MeteoricEngine's
+`build-macos.yml`; runs on push to main + manual dispatch, macos-26 runner):
+
+1. `ci/setup-haxe-ci.sh` — Haxe 4.2.5 + Neko 2.3.0 into `$HOME` (x86_64 under
+   Rosetta, same as the local Intel Homebrew toolchain).
+2. `ci/install-deps.sh` — NCE's pinned haxelib set: flixel 6.2.0 / openfl 9.4.1 /
+   flixel-addons 4.0.1 / flixel-ui 2.6.5 / hxcpp 4.3.2 / newgrounds 2.0.3 /
+   format 3.8.0 / hxp 1.3.1 + `haxelib git hscript-meteoric`.
+3. hxcpp patches — mac-toolchain.xml switches from `xcrun --sdk macosx${VER}`
+   aliasing to absolute clang++ + MacOSX.sdk symlink (macos-26 image cannot
+   resolve the alias); zutil.h overwrite for the TARGET_OS_MAC/fdopen clash.
+4. `ci/setup-lime-sdl3.sh` + `ci/lime-sdl3-patch/` — assembles the same custom
+   lime 8.2.2 tree as the local `~/lime-full` checkout (the patch files are
+   byte-identical to it), then `neko run.n rebuild lime mac` rebuilds the ndll.
+5. `tools/build-mac.sh` builds the game; `tools/test_scripts.sh` runs the
+   47-case script gate; ad-hoc codesign; artifact upload `funkin-macos-x64`.
+
+CI-mode adjustments in the tools (all local-behaviour preserving):
+
+- `tools/setup-haxelib.sh` falls back to `$HOME/haxelib` as the dependency
+  source when `/usr/local/lib/haxe/lib` is absent; **lime is written as a
+  `.dev` pointer** (local: `~/lime-full`, CI: `/tmp/lime-full`) instead of
+  symlinked, and picks it up from `$SRC/lime/.dev` or `/tmp/lime-full`.
+- `tools/build-mac.sh` / `tools/test_scripts.sh` NEKOPATH fallback order:
+  env > `$HOME/neko` (CI) > `/usr/local/lib/neko` (local Intel Homebrew).
+- `tools/test_scripts.sh` prefers the project-local `.haxelib` for
+  HAXELIB_PATH so the hscript-meteoric git dependency resolves in CI.
+
+The local `~/lime-full` checkout is the single source of truth for the lime
+patch set: when it changes, re-copy the touched files into `ci/lime-sdl3-patch/`
+and commit (the CI cache key hashes the patch dir, so caches rotate then).
+The historical `superlinter.yml` (permanently failing dead file) was removed.
+
+## Microsecond game clock
+
+`NCE_MICRO_TIME` in `Project.xml` enables `source/core/MicroTime.hx`, which:
+
+1. Reads hxcpp `__time_stamp()` (gettimeofday, µs resolution) — note that
+   `haxe.Timer.stamp()` is **not** µs-precision here: the dev Lime checkout
+   overrides it with `System.getTimer()/1000` (whole milliseconds).
+2. Overwrites `FlxG.elapsed` on flixel's `preUpdate` signal, after flixel computes
+   its ms-quantised value but before sound/state/camera/tween updates consume it.
+3. Uses `Reflect.setField` to write `FlxG.elapsed` (it is `default,null`), so no
+   global flixel patch is needed.
+
+The FPS badge (`source/FpsCounter.hx`) also refreshes on a 20 ms (20000 µs)
+interval using the same clock, instead of the old 100 ms counter.
+
+## Menu input edge fix (in-repo FlxAction override)
+
+`source/flixel/input/actions/FlxAction.hx` shadows flixel 6.2.0's
+`FlxAction` (the project's `source/` classpath precedes the haxelib, same
+pattern as `source/flixel/text/FlxText.hx` and `RebirthScaleMode.hx`).
+The only behavioural change: the per-action `check()` dedup key moves from
+`FlxG.game.ticks` (an **Int millisecond** counter) to a counter that advances
+once per `FlxGame.update()` via `FlxG.signals.postUpdate`.
+
+Why: `ClientPrefs.applyFramerate()` runs the desktop build uncapped
+(`drawFramerate = updateFramerate = 1000`, `vsync=false`). Several game updates
+therefore land in the same millisecond, so flixel's `check()` would return a
+stale cached `triggered` edge without advancing the underlying `FlxInput`
+`JUST_PRESSED` / `JUST_RELEASED` states. A single arrow-key press in the main
+menu could then move the selection 2–3 slots or none at all (all menus use
+`Controls.UP_P`/`DOWN_P`). The per-frame counter keeps the "evaluate once per
+frame" guard intact while giving each real frame a distinct identity.
+
+The hook is registered lazily and idempotently on the first `check()`, so it
+survives `FlxG.reset()`/state switches and never registers twice. No haxelib is
+patched; the override lives entirely in this repo and is reproducible from a
+clean checkout. Global input semantics (gameplay keys under `NCE_MICRO_TIME`,
+gamepad, accept/back) are unchanged apart from consuming each edge exactly
+once per frame.
+
+### Song time readout (HUD)
+
+`objects/SongTimer.hx` draws `elapsed / total` (mm:ss) plus a thin progress bar
+in the top-left of the HUD (the top centre holds the BOTPLAY badge and the
+top-right holds the score, so the left edge is the only free corner).
+
+- **Clock**: `Conductor.songPosition` is in **milliseconds** and is clamped at 0
+  because the countdown drives it negative; the readout must never show a
+  negative time.
+- **Total length**: `FlxG.sound.music.length` (also ms) is latched the first
+  time it reads positive — a streamed track answers 0 for the first few frames,
+  so reading it per frame would flicker `--:--`. Verified: Bopeebo reports
+  76800 ms → `01:16`.
+- **Cost**: the label is only rebuilt when the displayed *second* flips, and the
+  bar only re-scales when the ratio moves by >0.0005, so a static frame does no
+  string allocation. Same caching discipline as `ScoreDisplay`.
+
+### Character/arrow animation display (ported from Meteoric)
+
+Meteoric's approach is **not** to slow the animation frames; it holds the
+*pose* longer and lets each hit restart the clip cleanly:
+
+- `Character.singDuration` (default **6** here, Meteoric uses 4, overridable
+  per character) drives a shared `singThreshold = stepCrochet * 0.0011 *
+  singDuration`. Both player (`isBf`) and opponent now use this one formula —
+  the old code had separate magic numbers (`stepCrochet*4*0.001` player,
+  `*6.1*0.001` for dad), which made holds inconsistent.
+- `_lastSing` fallback: when a sing clip finishes and flixel clears `curAnim`,
+  the character still returns to dance/idle instead of freezing on the last
+  frame (Meteoric's visual-fix commit 58dddb9 has the same guard).
+- `Boyfriend.update()` no longer duplicates `holdTimer` bookkeeping; it stays
+  in `Character.update()` so player/opponent share one code path.
+- `StrumNote.confirm()` throttles replay: if the confirm clip is still playing,
+  a same-lane hit does not `playAnim(CONFIRM, true)` again — otherwise rapid
+  same-arrow hits reset the clip to frame 0 and look like multiple flashes.
+  (Meteoric does the equivalent per-frame per-lane with `botBatchStrumDone` /
+  `_settleAnimDone`.)
+
+Not ported: the `-loop` animation suffix (`singXXX-loop`) — NCE's bundled
+character atlases have no such frames; it only applies to mod characters.
+
+**Root cause of "the sing pose is over almost instantly"**: `PlayState.beatHit()`
+unconditionally called `dad.dance()` on every `mustHitSection` beat, without
+checking whether dad was mid-sing. That truncated the pose to at most one beat
+(500ms at 120BPM) regardless of `singDuration`. The call (and the GF equivalent)
+now skips while the character's current animation is a `sing*` clip, so the
+`singDuration` hold is what actually governs the pose length.
+
+**Root cause of "the camera drifts slightly after hitting a note"**:
+`PlayState.charCenter()` built the camera-follow target from
+`spr.frameWidth`/`frameHeight`, which change per frame. A sing frame is bigger
+than the idle frame, so every note hit nudged the follow target and the camera
+followed it. Sizes are now captured once per sprite (the idle framing) and only
+`spr.x`/`spr.y` move the target, so animation-driven frame size no longer moves
+the camera.
+
+**Root cause of "dad repeats the up pose several times"**: flixel's
+`addByPrefix(name, prefix, frameRate, looped=true, ...)` defaults `looped` to
+**true**. Dad's four `sing*` clips (and Pico's two `sing*miss`) were the only
+sing animations in the repo that omitted the `false` argument, so one key
+press looped the pose forever instead of playing once and holding. All sing
+clips now pass `looped=false`; the pose holds until `singDuration` expires,
+then returns to dance. `idle`/`dance` clips keep their intentional looping.
+
+### Smooth menu selection at uncapped framerates
+
+The same high-framerate issue affected menu *motion*: several helper lerps used
+a fixed per-update factor (`Alphabet`/`MenuItem` y/x at 0.16/0.17,
+`OptionsMenu` highlight fade at 0.35), which snapped almost instantly at 1000
+fps but glided at 60 fps. These now use framerate-independent exponential
+damping `1 - pow(1 - k, elapsed * 60)`, matching flixel's own camera-lean
+pattern. Focus alpha (Story week / Freeplay song / Pause items) is driven
+through a smoothed `targetAlpha` instead of an instant `alpha` assignment, and
+Credits' selector bar plus MainMenu's frame-size swap are eased with
+`FlxTween` (`quartOut`). Rapid presses cancel stale tweens so nothing stacks.
+
+## Performance changes in this engine
+
+- Character/Boyfriend: per-frame `startsWith`/`endsWith` string work is cached
+  and refreshed only when the animation/character name actually changes.
+- PlayState: caches `SONG.song.toLowerCase()`, reuses one scratch `FlxPoint`
+  for camera-follow midpoints, and iterates `notes.members` with a plain for-in
+  instead of allocating a closure via `forEachAlive` every frame.
+
+## Known platform note
+
+The produced binary is **x86_64** (runs under Rosetta on Apple Silicon): the
+project's released `lime.ndll` is x86_64-only. An arm64 native build requires
+rebuilding `lime.ndll` for `MacArm64`, which is out of scope here.
+
+## Crash fix (2026-11-27): segfault on re-entering a song and hitting a note
+
+**Symptom**: EXC_BAD_ACCESS at address 0xc after restarting a song and hitting
+a note. The crash report only had raw addresses; symbolising it against the
+matching binary UUID showed the faulting instruction was in flixel 6.2.0
+`FlxSprite.set_frames()`, specifically `frames->frames->__get(0)` reading a
+null/dangling frame-array pointer.
+
+**Trigger chain**: `goodNoteHit` -> `spawnNoteSplash` -> `new NoteSplash` ->
+`set_frames(NoteSkin.splashFrames())`. `NoteSkin` cached its `FlxAtlasFrames`
+in static fields, but flixel calls `FlxG.bitmap.clearCache()` on every
+`switchState()`, destroying cached `FlxGraphic` objects whose `useCount` hit 0.
+After a song restart, the static cache still held a freed atlas, so the first
+note hit created a splash from a dangling collection and crashed.
+
+**Fix**: `NoteSkin.invalidateAll()` is called once in `PlayState.create()`
+before `Note.skin` is chosen, so the atlases are re-parsed against the current
+bitmap cache on every song entry. Also added null guards around
+`animation.curAnim` reads in `Character`/`Boyfriend` (flixel sets it to null
+when a skin is missing an animation, e.g. a mod without a `miss` frame).
+
+## Widescreen support (ported from FNF-MeteoricEngine)
+
+Ported `MeteoricScaleMode` from FNF-MeteoricEngine as
+`source/flixel/system/scaleModes/RebirthScaleMode.hx`. It adapts the logical
+resolution to the window aspect ratio so wide and narrow windows both fill
+the screen without black bars or distortion:
+
+- window >= 16:9: height locked at 720, width = 720 x aspect, clamped
+  [1280, 1600] (16:9 ~ 20:9);
+- window < 16:9: width locked at 1280, height = 1280 / aspect, clamped
+  [720, 1440];
+- outside those ranges: falls back to proportional scale + centred bars.
+
+Wiring (mirrors the Meteoric commits):
+- `ClientPrefs.wideScreen` (default **off** = original 1:1 `StageSizeScaleMode`,
+  zero behaviour change), persisted in the save file;
+- `TitleState` applies the mode after prefs load, with a one-shot anti-loop
+  `FlxG.resetState()` when the logical width changes;
+- Options menu "Widescreen" toggle applies the mode immediately (new screens
+  pick up the new layout; already-open screens are not reflowed);
+- en/zh strings added to `core/Lang.hx`.
+
+Debug: `NC_WIDE=1` / `NC_WIDE=0` on the command line forces the mode on/off
+for one launch without editing the save.
+
+Verified: clean build; `NC_WIDE=1` gives logical 1280x755 on a narrow window,
+`NC_WIDE=0` leaves the raw 1440x808 default. No crashes.
+
+## Stage scaling + HD display (ported from FNF-MeteoricEngine)
+
+**Stage follows widescreen**: RebirthScaleMode.stageFactor() returns
+max(FlxG.width/1280, FlxG.height/720) (clamped >= 1) when widescreen is on.
+PlayState stores it in stageZoomFactor and applies it through gameZoom() at
+every camera-zoom site (initial zoom, cutscene tween, beat zoom lerp), so the
+whole world - stage scenery AND characters - scales together and the 1280x720
+base composition fills the widescreen view instead of leaving empty space.
+Widescreen off => factor 1, zero behaviour change.
+
+**HD display**: ported three pieces from Meteoric:
+- Project.xml: allow-high-dpi="true" on the window (native framebuffer at
+  physical pixel density on Retina/scaled displays);
+- ClientPrefs.highDPIRender (default on) + applyHighDPIRenderMode() writes
+  meteoric_dpi_mode.txt next to the executable - the patched lime SDLWindow
+  reads it at startup ('1' = 2x high-DPI, '0' = 1x performance); restart needed;
+- source/flixel/text/FlxText.hx: project-local copy of flixel 6.2.0 FlxText
+  patched with DPI supersampling from Meteoric - text bitmaps rasterise at
+  ceil(window.scale) (1..4), draw() temporarily divides scale by the same
+  factor so layout/scale semantics stay identical.
+
+Both exposed in the Options menu ("Widescreen" / "HD Rendering") with en/zh
+strings; stage scaling takes effect on entering a song, HD on restart.
+
+Verified: clean build; widescreen + stage scaling runs with no crash; HD mode
+file written as '1' on boot; Retina screenshot captured at 2880x1864.
+
+### Fix: HUD text segments overlapped with HD + widescreen
+
+Porting the FlxText DPI patch verbatim from Meteoric (flixel 5.2.2) to this
+engine's flixel 6.2.0 caused a layout bug: ScoreDisplay positions its seven
+colored FlxText segments by accumulating s.width. In 6.2, regenGraphic sets
+the width field to the LOGICAL width already (unlike 5.2.2 where it is the
+supersampled width), so also dividing by dpi in get_width/get_height made
+each segment report half width -> all segments stacked on top of each other.
+Fix: the project-local FlxText get_width/get_height no longer divide by dpi.
+Verified by OCR of a Retina screenshot: the four HUD groups are spaced
+correctly across the bottom (Score / Combo Breaks / Accuracy / Rank).
+
+## Widescreen: menu relayout (not a rewrite)
+
+Menus were laid out for a fixed 1280x720 and broke under the wider logical
+resolution: fixed-size backgrounds left empty edges, and several anchors used
+FlxG.width ratios that drifted left.
+
+Added source/core/WideLayout.hx with two helpers:
+- cover(spr): scale a background to COVER the logical screen (computed from
+  frameWidth/frameHeight so it is safe to call after setGraphicSize), centred;
+  never shrinks. Applied to MainMenuState (bg + magenta overlay), Freeplay,
+  Options and Credits backgrounds.
+- centerX / rightX / fromBase: small anchor helpers.
+
+Other fixes:
+- MainMenuState: menu items already used screenCenter(X); background/magenta
+  now cover, so no empty bands.
+- FreeplayState: score + PERSONAL BEST text switched from FlxG.width * 0.7
+  to a right-anchored box (width - 320 - 12), with its black bar resized.
+- StoryMenuState: tracklist "screenCenter(X) - FlxG.width*0.35" (negative on
+  wide screens) replaced with a 5% left margin; the three week characters
+  anchor to their 1280-base positions plus a centred offset.
+- CreditsState: layout constants are now runtime statics refreshed per create()
+  (1280-base + centred offset); bottom hint panel spans the real width.
+
+Verified by screenshot pixel-scanning at three heights across all five menus:
+left/mid/right samples are non-black (full coverage), and OCR shows the four
+main-menu items horizontally centred and evenly spaced.
+
+## Font: Chinese UI font
+
+- assets/fonts/NotoSansSC-Regular.ttf is the COMPLETE Noto Sans SC (16.4 MB,
+  ~44810 glyphs) and source/core/Lang.hx ZH_FONT points at it. Chinese text is
+  rendered by simply naming that font in setFormat() — the same way Meteoric
+  handles fonts, with no special CJK code.
+- IMPORTANT: do NOT cut the CJK font into a character subset. New UI strings
+  and mod translations would silently render as tofu. Always use the complete
+  font file.
+
+Verified by screenshot + OCR (zh language): 偏好设置 / 延迟校准 / 重置分数 /
+退出 / 玩法、音频与显示相关的设置都在这里 / 上下键 选择回车 确认 ESC 返回
+all render correctly.
+
+## Memory: streaming audio
+
+Music was fully decoded into RAM. A 3-minute OGG decodes to ~25-30 MB of PCM,
+and the instrumental and vocals were both resident at once.
+
+- PlayState: instrumental + vocals use FlxSound.loadStreamed() on desktop with
+  .ogg (chunked reads). Non-desktop / .mp3 keeps the embedded path.
+- TitleState: the menu loop (freakyMenu) streams too - it plays for as long as
+  the player sits in menus.
+
+Measured RSS (NC_WIDE=1, tools/mem-probe.sh):
+  in-song before: 1119 MB   after: 701 MB   (-37%, ~418 MB saved)
+  main menu:       220 MB
+  freeplay:        181 MB
+
+Note: the remaining in-song footprint is decoded textures (character/stage
+atlases are large PNGs expanded to RGBA in memory), not audio.
+
+
+## Memory round 2 (Codename Engine / Meteoric ports)
+
+Studied CodenameCrew/CodenameEngine (and its cne-flixel fork) plus the local
+FNF-MeteoricEngine. Ported what was safe and measurable:
+
+### GPU texture memory (core/GfxPolicy.hx, from Meteoric/SeiunEngine)
+Large atlases (≥2048px) are uploaded to the GPU up front at the end of
+PlayState.create(), then their CPU-side RGBA copy is disposed. OpenFL uploads
+lazily, so without this each new atlas hitches on first draw AND costs two
+copies (CPU+GPU) of ~64 MB per 4096² atlas. Memory drops ~50% for textures;
+upload hitches disappear. Records released images so the registry can be
+pruned; never releases a bitmap that has not been uploaded to the GPU.
+Toggle: ClientPrefs.gfxCpuRelease (default ON), exposed in Options ▸ GPU
+Texture Memory. Verified working on this Mac build.
+
+### Dual-layer asset cache (core/DualLayerCache.hx, from Codename Engine)
+Replaces openfl's AssetCache with two tiers: current-scene assets and
+previous-scene assets. On preStateSwitch the previous tier is cleared (also
+from Lime's cache); getBitmapData/getFont/getSound promote a hit from the old
+tier back to the current one. Result: cross-scene asset reuse without the
+"cache only grows" behaviour of the default openfl cache.
+
+### GC on scene switch (Main.hx)
+postStateSwitch runs a full Gc.run(true)+Gc.compact() in the natural gap
+between scenes, so load-time garbage does not trigger a GC during gameplay.
+
+### Deliberately NOT ported
+- HXCPP_GC_NURSERY / HXCPP_GC_BLOCK_16K: caused startup crashes with this
+  project's patched flixel (and made incremental builds unreliable).
+- FlxSoundData-style length-graded streaming: needs Codename's custom flixel
+  fork; OpenFL already caches SFX, so marginal benefit is small.
+- Built-in RSS readout in FpsCounter: external tools/mem-probe.sh covers it.
+
+### Measured (NC_WIDE=1, --song=bopeebo, same scene)
+  baseline (629b876):        686 MB RSS
+  + cache + GC hooks:        715 MB (retains previous-scene assets briefly)
+  + GfxPolicy:               290-582 MB RSS (usually ~320 MB; variance from
+                             the 5 s background release sweep)
+  main menu:                 214 MB
+
+IMPORTANT verification note: when testing repeatedly, macOS "reopen windows"
+/ crash-report dialogs can block new game processes (empty log, ~60 MB RSS,
+no Haxe traces). Kill UserNotificationCenter and use a CLEAN rebuild after
+changing haxedefs; incremental builds left stale generated code that crashed.
+
+
+## FreeplayState: behaviour port from Meteoric (UI untouched)
+
+Ported the *behavioural* logic of FNF-MeteoricEngine's FreeplayState into our
+vanilla-UI FreeplayState (the visual redesign is deliberately NOT ported):
+
+- Score text is rebuilt only when the displayed number changes (was every
+  frame — the densest GC-feeding spot in a menu that sits still).
+- Per-song difficulty memory: returning to a song keeps its last difficulty.
+- Mouse wheel / click selection with throttling, HOME/END jumps, held-arrow
+  acceleration, SHIFT x3, and a mouse-vs-keyboard互斥 lock so tiny jitters do
+  not change selection.
+- 300 ms click-swallow window after closing a substate (prevents click-through).
+- SPACE previews the selected song (inst + voices), same song toggles
+  play/pause, changing song restarts preview after a 180 ms debounce; preview
+  is torn down when leaving the state or entering a song. ENTER (keyboard) or
+  gamepad ACCEPT enters a song, so SPACE no longer accidentally starts it.
+- Menu BPM is reset to 102 on create so returning from a different-BPM song
+  does not speed up the menu beat.
+
+Skipped (needs systems this engine does not have): WeekData/Difficulty class
+hierarchy, BackButton, the various SubStates, Mods, LoadProbe, songColors,
+accuracy/rating storage (this engine only stores scores).
+
+### Freeplay visual port from Meteoric (2026-11-30)
+
+The Meteoric **look** is now ported on top of our vanilla-UI Freeplay, without
+importing any of Meteoric's Psych-only systems (no WeekData / LoadProbe /
+BackButton class / GameplayChangers / Replay / ScriptManager substates):
+
+- Right-hand info panel: song title, `opponent · week · index/total` meta line,
+  a rank badge (derived from the stored score, **no new save fields**), the
+  personal-best score, difficulty and a score progress bar.
+- Bottom frosted hint strip and a circular back button with hover glow.
+- Per-song `HealthIcon` that follows its list row (reads `opponent` straight
+  from the chart JSON, cached; falls back to `dad`).
+- Background tinted per week with a `FlxTween.color` crossfade.
+
+Panels/circles are drawn pixel-by-pixel into `BitmapData` instead of going
+through `FlxSpriteUtil`'s Graphics API, so edges stay crisp under the HD
+supersampling patch. Layout uses `FlxG.width` so it follows the widescreen
+logical resolution (observed 1221×720 with `NC_WIDE`), not a hard-coded 1280.
+
+`StoryMenuState.weekDataStatic` is now exposed so Freeplay can label which week
+a song belongs to.
+
+
+## Chart format: our own flat, per-difficulty format (official note data)
+
+Replaced the old section-heavy FNF 0.2.7 charts with a compact format of our
+own design, carrying the note data from FunkinCrew's official FNF v0.8.x
+charts (so note counts and placement now match the new game, e.g. Bopeebo has
+88/102/124 notes on easy/normal/hard instead of the old identical 117).
+
+### Format (one file per difficulty, at assets/data/<song>/<song>[-diff].json)
+- version: 1, song: name, bpm, speed, notes: flat array
+- each note: [time_ms, dir, sustain_steps?]
+- dir 0-3 = boyfriend (left/down/up/right), 4-7 = opponent.
+- sustain is in steps (engine multiplies by stepCrochet).
+- normal uses bare filename, easy/hard use -easy/-hard (matches Highscore.formatSong).
+- flat array = one Json.parse call, no section wrappers / trailing garbage.
+
+### Source data
+Official builds do not publish chart JSON on GitHub (assets submodule empty).
+Extracted from the official v0.8.6 Linux build (itch.io) — only the 28 chart
+and metadata JSON files were kept, no audio/art.
+tools/convert-charts.py converts them to our format, mapping official ids to
+our folders (philly-nice -> philly) and only the 19 songs whose audio we ship.
+Old section-based charts are still accepted by Song.loadFromJson() for legacy
+mods (ridge/smash stay in the old format).
+
+### Runtime
+source/chart/Song.hx fromFlat() converts flat notes back into the existing
+section layout (grouped per 16 steps), so PlayState / judgement / rendering
+need no changes. mustHitSection stays true; dir>=4 notes are flipped to the
+opponent by PlayState's existing modulo logic.
+Verified: bopeebo normal loads 102 notes, gameplay + botplay works, story mode
+and Freeplay both load charts correctly.
+
+
+## Stages: data-driven, ported from FunkinCrew v0.8.x (batches 1-6)
+
+Replaced the nine hardcoded buildStageXxx() backgrounds with a data-driven
+loader that reads FunkinCrew-style stage JSON, so stage layout matches the new
+game while this engine keeps its own runtime.
+
+### Layout
+- source/stage/StageData.hx   typedefs (props / characters / cameraZoom)
+- source/stage/StageLoader.hx reads assets/stages/<id>.json and builds props:
+  plain images, solid colour props (#RRGGBB), sparrow + spritesheet-packer
+  atlases, per-prop animations (frameIndices or prefix), scroll factors,
+  scale, isPixel, and a skip list for props owned by bespoke engine classes.
+- assets/stages/*.json        official stage data
+- assets/images/stages/       official stage art (~5 MB)
+
+### Ported stages
+mainStage (bopeebo/fresh/dadbattle/tutorial), schoolEvil (thorns),
+spookyMansion (spookeez/south/monster), school (senpai/roses),
+mallXmas (cocoa/eggnog), mallEvil (winter-horrorland),
+phillyTrain (pico/philly/blammed). limoRide keeps the engine's
+BackgroundDancer implementation.
+
+### Notes
+- Props backed by bespoke classes keep their own code and are skipped by the
+  loader: weeb/bgFreaks (BackgroundGirls), christmas boppers + santa
+  (beat-driven members), philly city lights + passing train.
+- spookyMansion ships an Adobe-Animate atlas in the official build; StageLoader
+  aliases it to this engine's equivalent sparrow export and remaps the
+  frame prefixes, so no flxanimate dependency is needed.
+- Every builder falls back to its previous hardcoded layout if the JSON or art
+  is missing.
+
+Verified: each stage loads, renders and runs in botplay with no crashes
+(mainStage, schoolEvil, spookyMansion, school, mallXmas, mallEvil, phillyTrain).

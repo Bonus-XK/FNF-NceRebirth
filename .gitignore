@@ -1,0 +1,15 @@
+# ==== 构建产物 ====
+/export/
+/.haxelib/
+.haxelib-backup-*/
+
+# ==== 本机私有的依赖/隔离仓库指针 ====
+.hmm/
+
+# ==== 运行时生成 ====
+*.log
+*.log.out
+
+# ==== 平台杂项 ====
+.DS_Store
+Thumbs.db

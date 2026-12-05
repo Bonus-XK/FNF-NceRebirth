@@ -1,0 +1,28 @@
+# 默认：交由 core.autocrlf 处理
+* text=auto
+
+# ==== 必须保持 LF 的文件（在 Linux/CI/macOS 上直接执行或解析）====
+*.sh            text eol=lf
+*.py            text eol=lf
+*.hx            text eol=lf
+*.hxml          text eol=lf
+*.xml           text eol=lf
+*.json          text eol=lf
+Project.xml     text eol=lf
+*.md            text eol=lf
+
+# ==== 必须保持 CRLF 的文件（Windows 批处理）====
+*.bat           text eol=crlf
+*.cmd           text eol=crlf
+
+# ==== 二进制：禁止任何换行/文本转换 ====
+*.png           binary
+*.ogg           binary
+*.mp3           binary
+*.ttf           binary
+*.otf           binary
+*.ndll          binary
+*.dll           binary
+*.exe           binary
+*.ico           binary
+*.zip           binary

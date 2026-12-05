@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<project>
+	<!-- _________________________ Application Settings _________________________ -->
+
+	<app title="Friday Night Funkin'" file="Funkin" packageName="com.ninjamuffin99.funkin" main="Main" version="0.2.7.1" company="ninjamuffin99" />
+
+	<!--Switch Export with Unique ApplicationID and Icon-->
+	<set name="APP_ID" value="0x0100f6c013bbc000" />
+
+	<!--The flixel preloader is not accurate in Chrome. You can use it regularly if you embed the swf into a html file
+		or you can set the actual size of your file manually at "FlxPreloaderBase-onUpdate-bytesTotal"-->
+	<!-- <app preloader="Preloader" resizable="true" /> -->
+	<app preloader="flixel.system.FlxPreloader" />
+
+	<!--Minimum without FLX_NO_GAMEPAD: 11.8, without FLX_NO_NATIVE_CURSOR: 11.2-->
+	<set name="SWF_VERSION" value="11.8" />
+
+	<!-- ____________________________ Window Settings ___________________________ -->
+
+	<!--These window settings apply to all targets-->
+	<!-- allow-high-dpi：补丁版 lime 的 SDLWindow 置 SDL_WINDOW_HIGH_PIXEL_DENSITY，
+	     GL 帧缓冲按物理像素渲染（Retina/缩放屏锐利，不再被系统拉伸）。
+	     运行时开关见 ClientPrefs.highDPIRender → meteoric_dpi_mode.txt（重启生效）。 -->
+	<window width="1280" height="720" fps="60" background="#000000" hardware="true" vsync="false" allow-high-dpi="true" />
+
+	<!--HTML5-specific-->
+	<window if="html5" resizable="true" />
+
+	<!--Desktop-specific-->
+	<window if="desktop" orientation="landscape" fullscreen="false" resizable="true" vsync="false"/>
+
+	<!--Mobile-specific-->
+	<window if="mobile" orientation="landscape" fullscreen="true" width="0" height="0" />
+
+	<!--Switch-specific-->
+	<window if="switch" orientation="landscape" fullscreen="true" width="0" height="0" resizable="true" />
+
+	<!-- _____________________________ Path Settings ____________________________ -->
+
+	<set name="BUILD_DIR" value="export/debug" if="debug" />
+	<set name="BUILD_DIR" value="export/release" unless="debug" />
+	<set name="BUILD_DIR" value="export/32bit" if="32bit" />
+
+	<classpath name="source" />
+
+	<assets path="assets/images" />
+	<assets path="assets/data" />
+	<assets path="assets/stages" />
+	<assets path='example_mods' rename='mods' embed='false'/>
+	<assets path='art/readme.txt' rename='do NOT readme.txt' />
+	<!-- <template path='mods' /> -->
+	
+	<!-- <library name="noPreload" preload='false'/> -->
+	<!-- <library name="noPreload"/> -->
+	<assets path="assets/music" include="*.mp3" if="web"/>
+	<assets path="assets/music" include="*.ogg" unless="web"/>
+	<assets path="assets/sounds" include="*.mp3" if="web" />
+	<assets path="assets/sounds" include="*.ogg" unless="web" />
+
+	<assets path="CHANGELOG.md" rename='changelog.txt'/>
+
+	<!-- NOTE FOR FUTURE SELF SINCE FONTS ARE ALWAYS FUCKY 
+		TO FIX ONE OF THEM, I CONVERTED IT TO OTF. DUNNO IF YOU NEED TO
+		THEN UHHH I USED THE NAME OF THE FONT WITH SETFORMAT() ON THE TEXT!!!
+		NOT USING A DIRECT THING TO THE ASSET!!!
+	-->
+	<!-- Fonts must stay on disk (not embedded): code loads them by PATH via
+	     FlxText.setFormat("assets/fonts/vcr.ttf", ...). With embed='true' OpenFL
+	     bakes them into the binary, the path no longer resolves at runtime, and
+	     every text silently falls back to the blurry platform font. -->
+	<assets path="assets/fonts" embed='false'/>
+	<!-- _______________________________ Libraries ______________________________ -->
+
+	<!-- Version pins live in the project so the build is reproducible without
+	     mutating the machine-wide haxelib pointers (haxelib set). Lime resolves
+	     `<haxelib name="x" version="a.b.c"/>` to that exact installed version.
+	     flixel 6.2 needs openfl >= 9.2.2; 9.4.1 is the compatible line used here.
+	     lime is pinned to the local dev checkout via HAXELIB_PATH/CURRENT dev.
+	     Keep these first: lime's "first to declare a library wins" rule means a
+	     versioned declaration must precede any indirect include of the same lib. -->
+	<haxelib name="openfl" version="9.5.2" />
+	<haxelib name="flixel" version="6.2.1" />
+	<haxelib name="flixel-addons" version="4.0.2" />
+	<haxelib name="flixel-ui" version="2.6.5" />
+	<haxedev set='webgl' />
+
+	<haxelib name="hscript-meteoric" />
+
+	<haxelib name="newgrounds"/>
+	<haxelib name="faxe" if='switch'/>
+
+	<!-- <haxelib name="markdown" /> -->
+	<!-- <haxelib name="HtmlParser" /> -->
+
+	<!--In case you want to use nape with flixel-->
+	<!--<haxelib name="nape-haxe4" />-->
+
+	<!-- ______________________________ Haxedefines _____________________________ -->
+
+	<!--Enable the Flixel core recording system-->
+	<!--<haxedef name="FLX_RECORD" />-->
+
+	<!--Disable the right and middle mouse buttons-->
+	<!-- <haxedef name="FLX_NO_MOUSE_ADVANCED" /> -->
+
+	<!--Disable the native cursor API on Flash-->
+	<!--<haxedef name="FLX_NO_NATIVE_CURSOR" />-->
+
+	<!--Optimise inputs, be careful you will get null errors if you don't use conditionals in your game-->
+	<haxedef name="FLX_NO_MOUSE" if="mobile" />
+	<haxedef name="FLX_NO_KEYBOARD" if="mobile" />
+	<haxedef name="FLX_NO_TOUCH" if="desktop" />
+	<!--<haxedef name="FLX_NO_GAMEPAD" />-->
+
+	<!--Disable the Flixel core sound tray-->
+	<!--<haxedef name="FLX_NO_SOUND_TRAY" />-->
+
+	<!--Disable the Flixel sound management code-->
+	<!--<haxedef name="FLX_NO_SOUND_SYSTEM" />-->
+
+	<!--Disable the Flixel core focus lost screen-->
+	<haxedef name="FLX_NO_FOCUS_LOST_SCREEN" />
+
+	<!--Disable the Flixel core debugger. Automatically gets set whenever you compile in release mode!-->
+	<haxedef name="FLX_NO_DEBUG" unless="debug" />
+
+	<!--Enable this for Nape release builds for a serious peformance improvement-->
+	<haxedef name="NAPE_RELEASE_BUILD" unless="debug" />
+
+	<!--Microsecond-precision game clock (NCE): overwrites FlxG.elapsed on flixel's
+	    preUpdate signal using hxcpp __time_stamp() (µs precision on cpp) instead
+	    of the Int-ms Lib.getTimer() path. At uncapped framerates the ms-quantised
+	    clock makes frame deltas oscillate 0/1/2 ms, so FlxG.elapsed swings ±100%
+	    frame to frame and motion micro-stutters even when the FPS counter looks
+	    fine. Implemented entirely in-repo (source/core/MicroTime.hx) - no haxelib
+	    patch required. Comment out to fall back to flixel's stock clock.-->
+	<haxedef name="NCE_MICRO_TIME" />
+	<!-- hxcpp GC 调优暂缓：GC_NURSERY 在本项目 patched flixel 下导致启动崩溃 -->
+
+	<!-- _________________________________ Custom _______________________________ -->
+
+	<!--Place custom nodes like icons here (higher priority to override the HaxeFlixel icon)-->
+	
+	<icon path="art/icon16.png" size='16'/>
+	<icon path="art/icon32.png" size='32'/>
+	<icon path="art/icon64.png" size='64'/>
+
+
+	<!-- <haxedef name="SKIP_TO_PLAYSTATE" if="debug" /> -->
+	<haxedef name="NG_LOGIN" if="newgrounds" />
+	
+</project>
