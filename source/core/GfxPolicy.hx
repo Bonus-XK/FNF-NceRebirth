@@ -29,7 +29,7 @@ import sys.FileSystem;
 class GfxPolicy
 {
 	/** 只处理长或宽 >= 此值的纹理 */
-	public static var minDimension:Int = 2048;
+	public static var minDimension:Int = 512;
 
 	/** create 后延迟多久做首次 sweep（ms），给首帧渲染留出上传时间 */
 	public static var initialSweepDelayMs:Float = 600;

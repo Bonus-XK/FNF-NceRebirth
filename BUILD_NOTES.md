@@ -434,6 +434,22 @@ Windows release 实测（`tools/mem-probe.ps1`，RSS，修复后版本）：
 画面验证：`--song=bopeebo --botplay` 截图，角色/音符/舞台/HUD 全部正确，
 BOTPLAY 判定 Score 0 / Combo Breaks 0 / Accuracy 100% / Rank S。
 
+### GfxPolicy 阈值调优：2048 → 512（额外 ~20 MB）
+
+`GfxPolicy.minDimension` 原为 2048，意味着**小于 2048px 的图集仍保留 CPU 副本**
+（143 张图）。降低阈值让更多图走"上传 GPU 后释放 CPU 副本"的路径：
+
+| 阈值 | 进曲稳定 RSS（3 次） | preloadWarm |
+|---|---|---|
+| 2048（原值） | 175.2 / 181.8 / 176.4 MB | 7 textures uploaded, 6 released |
+| **512（采用）** | **162.6 / 163.2 / 151.0 MB** | 19 uploaded, 11 released |
+| 256 | 164.5 / 162.0 / 168.9 MB（无额外收益） | — |
+
+512 是收益与稳定性的平衡点，256 没有继续改善。BOTPLAY 截图确认画面正常
+（Score 0 / Breaks 0 / Accuracy 100% / Rank S）。
+注意 `releasedBytesLive` 这个名字有误导：它是**累计已释放**的字节数（324 MB），
+不是仍占用的内存。
+
 ### 为什么进曲稳定值没有跟着下降 —— 已到平台下限
 
 图集画布大幅缩小后，进曲 RSS 仍稳定在 ~175 MB，说明剩余部分不是纹理。
