@@ -468,6 +468,36 @@ Haxe/OpenFL/Lime/hxcpp 空载 105 MB RSS 是这套技术栈的下限；在此之
 舞台与角色，约 160 MB 已是可持续的最低水平。**100 MB 以下对这个技术栈不可达**，
 除非更换渲染后端（如自行实现 SDL3/Vulkan 路径并绕开 OpenGL 驱动）或改写成原生程序。
 
+### "爆改 lib" 路线：三条实验全部否决 (2026-12-06)
+
+用户要求从底层库层面继续压内存。以下实验均为**可完全回退**的临时改动，
+每次实测后都已恢复干净状态（工作区无残留）。
+
+1. **hxcpp GC 调优**（`HXCPP_GC_NURSERY` + `HXCPP_GC_BLOCK_16K`，CNE 的
+   `project.xml` 就开着这两项）：
+   - clean rebuild 成功，且**没有崩溃**——AGENTS.md 里"会启动崩溃"的结论
+     对当前代码已经过时。
+   - 但进曲 RSS 为 168.2 / 168.4 / 163.3 MB，与基线 164 MB **持平，无收益**。
+   - 结论：不启用。
+
+2. **让 CPU 像素缓冲真正释放**：openfl 9.5.2 的 `BitmapData.disposeImage()`
+   源码（`BitmapData.hx:823`）只有一行 `readable = false`，**并不释放**
+   `image.data`（`UInt8Array`，才是真正占内存的 decoded RGBA）。
+   在 `GfxPolicy.tryRelease()` 中于 GPU 上传后追加 `img.data = null`：
+   - 实测 163.4 / 163.6 MB，与基线持平。
+   - 说明 hxcpp GC 本来就会回收 `readable=false` 的 buffer，手动清 data 多余，
+     且会引入 GL context loss 后无法从 asset 重载的风险。
+   - 结论：回退。
+
+3. **清空 Lime 底层缓存** `lime.utils.Assets.cache.clear()`（每 120 帧一次）：
+   - 进程直接段错误，`exit=-1073741819`（access violation）。
+   - 原因：flixel 仍持有这些 `Image` 对象引用，强清后渲染访问悬空指针。
+   - 结论：不可行，已回退。
+
+三条路径共同说明：剩余 ~160 MB 不是 API 层面的"缓存忘了清"，而是
+**活跃纹理 + 技术栈固定开销**。进一步降低只能改渲染架构（绕开 OpenGL
+驱动或改用压缩纹理的原生路径），不是调库参数能解决的。
+
 ### 注意
 
 - PNG 磁盘体积与内存无关，此项不作为目标。
