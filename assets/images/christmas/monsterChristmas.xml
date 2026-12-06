@@ -2,108 +2,108 @@
 <TextureAtlas imagePath="monsterChristmas.png">
 	
 	
-	<SubTexture name="Monster Right note0000" x="5260" y="710" width="375" height="719" frameX="-4" frameY="0" frameWidth="381" frameHeight="719" />
-	<SubTexture name="Monster Right note0001" x="5260" y="1429" width="375" height="719" frameX="-4" frameY="0" frameWidth="381" frameHeight="719" />
-	<SubTexture name="Monster Right note0002" x="4469" y="2936" width="381" height="713" frameX="0" frameY="-3" frameWidth="381" frameHeight="719" />
-	<SubTexture name="Monster Right note0003" x="4469" y="3649" width="381" height="713" frameX="0" frameY="-3" frameWidth="381" frameHeight="719" />
-	<SubTexture name="Monster Right note0004" x="4469" y="1506" width="381" height="715" frameX="0" frameY="-1" frameWidth="381" frameHeight="719" />
-	<SubTexture name="Monster Right note0005" x="4469" y="2221" width="381" height="715" frameX="0" frameY="-1" frameWidth="381" frameHeight="719" />
-	<SubTexture name="Monster Right note0006" x="4469" y="4362" width="381" height="710" frameX="0" frameY="-6" frameWidth="381" frameHeight="719" />
-	<SubTexture name="Monster Right note0007" x="4879" y="0" width="381" height="710" frameX="0" frameY="-6" frameWidth="381" frameHeight="719" />
-	<SubTexture name="Monster Right note0008" x="4879" y="710" width="381" height="710" frameX="0" frameY="-6" frameWidth="381" frameHeight="719" />
-	<SubTexture name="Monster Right note0009" x="4879" y="1420" width="381" height="710" frameX="0" frameY="-6" frameWidth="381" frameHeight="719" />
-	<SubTexture name="Monster Right note0010" x="4879" y="2130" width="381" height="710" frameX="0" frameY="-6" frameWidth="381" frameHeight="719" />
-	<SubTexture name="Monster Right note0011" x="4879" y="2840" width="381" height="710" frameX="0" frameY="-6" frameWidth="381" frameHeight="719" />
-	<SubTexture name="Monster Right note0012" x="4879" y="3550" width="381" height="710" frameX="0" frameY="-6" frameWidth="381" frameHeight="719" />
-	<SubTexture name="Monster Right note0013" x="4879" y="4260" width="381" height="710" frameX="0" frameY="-6" frameWidth="381" frameHeight="719" />
-	<SubTexture name="Monster Right note0014" x="5260" y="0" width="381" height="710" frameX="0" frameY="-6" frameWidth="381" frameHeight="719" />
-	<SubTexture name="Monster left note0000" x="1436" y="2106" width="460" height="711" frameX="-15" frameY="0" frameWidth="475" frameHeight="713" />
-	<SubTexture name="Monster left note0001" x="1436" y="2817" width="460" height="711" frameX="-15" frameY="0" frameWidth="475" frameHeight="713" />
-	<SubTexture name="Monster left note0002" x="484" y="1396" width="471" height="705" frameX="0" frameY="-8" frameWidth="475" frameHeight="713" />
-	<SubTexture name="Monster left note0003" x="484" y="2101" width="471" height="705" frameX="0" frameY="-8" frameWidth="475" frameHeight="713" />
-	<SubTexture name="Monster left note0004" x="1436" y="1406" width="471" height="700" frameX="0" frameY="-13" frameWidth="475" frameHeight="713" />
-	<SubTexture name="Monster left note0005" x="484" y="2806" width="471" height="703" frameX="0" frameY="-10" frameWidth="475" frameHeight="713" />
-	<SubTexture name="Monster left note0006" x="484" y="3509" width="471" height="703" frameX="0" frameY="-10" frameWidth="475" frameHeight="713" />
-	<SubTexture name="Monster left note0007" x="484" y="4212" width="471" height="703" frameX="0" frameY="-10" frameWidth="475" frameHeight="713" />
-	<SubTexture name="Monster left note0008" x="965" y="0" width="471" height="703" frameX="0" frameY="-10" frameWidth="475" frameHeight="713" />
-	<SubTexture name="Monster left note0009" x="965" y="703" width="471" height="703" frameX="0" frameY="-10" frameWidth="475" frameHeight="713" />
-	<SubTexture name="Monster left note0010" x="965" y="1406" width="471" height="703" frameX="0" frameY="-10" frameWidth="475" frameHeight="713" />
-	<SubTexture name="Monster left note0011" x="965" y="2109" width="471" height="703" frameX="0" frameY="-10" frameWidth="475" frameHeight="713" />
-	<SubTexture name="Monster left note0012" x="965" y="2812" width="471" height="703" frameX="0" frameY="-10" frameWidth="475" frameHeight="713" />
-	<SubTexture name="Monster left note0013" x="965" y="3515" width="471" height="703" frameX="0" frameY="-10" frameWidth="475" frameHeight="713" />
-	<SubTexture name="Monster left note0014" x="965" y="4218" width="471" height="703" frameX="0" frameY="-10" frameWidth="475" frameHeight="713" />
-	<SubTexture name="Monster left note0015" x="1436" y="0" width="471" height="703" frameX="0" frameY="-10" frameWidth="475" frameHeight="713" />
-	<SubTexture name="Monster left note0016" x="1436" y="703" width="471" height="703" frameX="0" frameY="-10" frameWidth="475" frameHeight="713" />
-	<SubTexture name="Monster left note0017" x="484" y="2806" width="471" height="703" frameX="0" frameY="-10" frameWidth="475" frameHeight="713" />
-	<SubTexture name="Monster left note0018" x="484" y="3509" width="471" height="703" frameX="0" frameY="-10" frameWidth="475" frameHeight="713" />
-	<SubTexture name="Monster left note0019" x="484" y="4212" width="471" height="703" frameX="0" frameY="-10" frameWidth="475" frameHeight="713" />
-	<SubTexture name="monster down0000" x="2775" y="3068" width="428" height="612" frameX="-12" frameY="-5" frameWidth="440" frameHeight="617" />
-	<SubTexture name="monster down0001" x="2775" y="3680" width="428" height="612" frameX="-12" frameY="-5" frameWidth="440" frameHeight="617" />
-	<SubTexture name="monster down0002" x="2775" y="2458" width="434" height="610" frameX="0" frameY="-6" frameWidth="440" frameHeight="617" />
-	<SubTexture name="monster down0003" x="2775" y="0" width="434" height="615" frameX="0" frameY="-1" frameWidth="440" frameHeight="617" />
-	<SubTexture name="monster down0004" x="2775" y="615" width="434" height="615" frameX="0" frameY="-1" frameWidth="440" frameHeight="617" />
-	<SubTexture name="monster down0005" x="2775" y="1230" width="434" height="614" frameX="0" frameY="-2" frameWidth="440" frameHeight="617" />
-	<SubTexture name="monster down0006" x="2775" y="1844" width="434" height="614" frameX="0" frameY="-2" frameWidth="440" frameHeight="617" />
-	<SubTexture name="monster down0007" x="1907" y="0" width="434" height="616" frameX="0" frameY="0" frameWidth="440" frameHeight="617" />
-	<SubTexture name="monster down0008" x="1907" y="616" width="434" height="616" frameX="0" frameY="0" frameWidth="440" frameHeight="617" />
-	<SubTexture name="monster down0009" x="1907" y="1232" width="434" height="616" frameX="0" frameY="0" frameWidth="440" frameHeight="617" />
-	<SubTexture name="monster down0010" x="1907" y="1848" width="434" height="616" frameX="0" frameY="0" frameWidth="440" frameHeight="617" />
-	<SubTexture name="monster down0011" x="1907" y="2464" width="434" height="616" frameX="0" frameY="0" frameWidth="440" frameHeight="617" />
-	<SubTexture name="monster down0012" x="1907" y="3080" width="434" height="616" frameX="0" frameY="0" frameWidth="440" frameHeight="617" />
-	<SubTexture name="monster down0013" x="1907" y="3696" width="434" height="616" frameX="0" frameY="0" frameWidth="440" frameHeight="617" />
-	<SubTexture name="monster down0014" x="1907" y="4312" width="434" height="616" frameX="0" frameY="0" frameWidth="440" frameHeight="617" />
-	<SubTexture name="monster down0015" x="2341" y="0" width="434" height="616" frameX="0" frameY="0" frameWidth="440" frameHeight="617" />
-	<SubTexture name="monster down0016" x="2341" y="616" width="434" height="616" frameX="0" frameY="0" frameWidth="440" frameHeight="617" />
-	<SubTexture name="monster down0017" x="2341" y="1232" width="434" height="616" frameX="0" frameY="0" frameWidth="440" frameHeight="617" />
-	<SubTexture name="monster down0018" x="2341" y="1848" width="434" height="616" frameX="0" frameY="0" frameWidth="440" frameHeight="617" />
-	<SubTexture name="monster down0019" x="1907" y="0" width="434" height="616" frameX="0" frameY="0" frameWidth="440" frameHeight="617" />
-	<SubTexture name="monster down0020" x="1907" y="616" width="434" height="616" frameX="0" frameY="0" frameWidth="440" frameHeight="617" />
-	<SubTexture name="monster down0021" x="1907" y="1232" width="434" height="616" frameX="0" frameY="0" frameWidth="440" frameHeight="617" />
-	<SubTexture name="monster down0022" x="2341" y="2464" width="434" height="616" frameX="0" frameY="0" frameWidth="440" frameHeight="617" />
-	<SubTexture name="monster down0023" x="2341" y="3080" width="434" height="616" frameX="0" frameY="0" frameWidth="440" frameHeight="617" />
-	<SubTexture name="monster down0024" x="1907" y="1232" width="434" height="616" frameX="0" frameY="0" frameWidth="440" frameHeight="617" />
-	<SubTexture name="monster down0025" x="2341" y="3696" width="434" height="616" frameX="0" frameY="0" frameWidth="440" frameHeight="617" />
-	<SubTexture name="monster down0026" x="2341" y="3080" width="434" height="616" frameX="0" frameY="0" frameWidth="440" frameHeight="617" />
-	<SubTexture name="monster down0027" x="2341" y="0" width="434" height="616" frameX="0" frameY="0" frameWidth="440" frameHeight="617" />
-	<SubTexture name="monster down0028" x="2341" y="3696" width="434" height="616" frameX="0" frameY="0" frameWidth="440" frameHeight="617" />
-	<SubTexture name="monster down0029" x="2341" y="4312" width="434" height="616" frameX="0" frameY="0" frameWidth="440" frameHeight="617" />
-	<SubTexture name="monster idle0000" x="2775" y="4292" width="424" height="636" frameX="-46" frameY="-75" frameWidth="484" frameHeight="711" />
-	<SubTexture name="monster idle0001" x="3209" y="0" width="424" height="636" frameX="-46" frameY="-75" frameWidth="484" frameHeight="711" />
-	<SubTexture name="monster idle0002" x="3209" y="636" width="422" height="651" frameX="-49" frameY="-57" frameWidth="484" frameHeight="711" />
-	<SubTexture name="monster idle0003" x="3209" y="1287" width="422" height="651" frameX="-49" frameY="-57" frameWidth="484" frameHeight="711" />
-	<SubTexture name="monster idle0004" x="1436" y="4191" width="439" height="641" frameX="-38" frameY="-64" frameWidth="484" frameHeight="711" />
-	<SubTexture name="monster idle0005" x="1436" y="3528" width="439" height="663" frameX="-38" frameY="-42" frameWidth="484" frameHeight="711" />
-	<SubTexture name="monster idle0006" x="484" y="0" width="481" height="698" frameX="-3" frameY="-8" frameWidth="484" frameHeight="711" />
-	<SubTexture name="monster idle0007" x="484" y="698" width="481" height="698" frameX="-3" frameY="-8" frameWidth="484" frameHeight="711" />
-	<SubTexture name="monster idle0008" x="0" y="3529" width="484" height="702" frameX="0" frameY="-5" frameWidth="484" frameHeight="711" />
-	<SubTexture name="monster idle0009" x="0" y="4231" width="484" height="702" frameX="0" frameY="-5" frameWidth="484" frameHeight="711" />
-	<SubTexture name="monster idle0010" x="0" y="2121" width="484" height="704" frameX="0" frameY="-3" frameWidth="484" frameHeight="711" />
-	<SubTexture name="monster idle0011" x="0" y="2825" width="484" height="704" frameX="0" frameY="-3" frameWidth="484" frameHeight="711" />
-	<SubTexture name="monster idle0012" x="0" y="0" width="484" height="707" frameX="0" frameY="0" frameWidth="484" frameHeight="711" />
-	<SubTexture name="monster idle0013" x="0" y="707" width="484" height="707" frameX="0" frameY="0" frameWidth="484" frameHeight="711" />
-	<SubTexture name="monster idle0014" x="0" y="1414" width="484" height="707" frameX="0" frameY="0" frameWidth="484" frameHeight="711" />
-	<SubTexture name="monster up note0000" x="4469" y="0" width="410" height="753" frameX="-7" frameY="0" frameWidth="418" frameHeight="759" />
-	<SubTexture name="monster up note0001" x="4469" y="753" width="410" height="753" frameX="-7" frameY="0" frameWidth="418" frameHeight="759" />
-	<SubTexture name="monster up note0002" x="3209" y="1938" width="418" height="725" frameX="0" frameY="-34" frameWidth="418" frameHeight="759" />
-	<SubTexture name="monster up note0003" x="3209" y="2663" width="418" height="725" frameX="0" frameY="-34" frameWidth="418" frameHeight="759" />
-	<SubTexture name="monster up note0004" x="3209" y="3388" width="418" height="725" frameX="0" frameY="-34" frameWidth="418" frameHeight="759" />
-	<SubTexture name="monster up note0005" x="3209" y="4113" width="418" height="725" frameX="0" frameY="-34" frameWidth="418" frameHeight="759" />
-	<SubTexture name="monster up note0006" x="3633" y="0" width="418" height="725" frameX="0" frameY="-34" frameWidth="418" frameHeight="759" />
-	<SubTexture name="monster up note0007" x="3633" y="725" width="418" height="725" frameX="0" frameY="-34" frameWidth="418" frameHeight="759" />
-	<SubTexture name="monster up note0008" x="3633" y="1450" width="418" height="725" frameX="0" frameY="-34" frameWidth="418" frameHeight="759" />
-	<SubTexture name="monster up note0009" x="3633" y="2175" width="418" height="725" frameX="0" frameY="-34" frameWidth="418" frameHeight="759" />
-	<SubTexture name="monster up note0010" x="3633" y="2900" width="418" height="725" frameX="0" frameY="-34" frameWidth="418" frameHeight="759" />
-	<SubTexture name="monster up note0011" x="3633" y="3625" width="418" height="725" frameX="0" frameY="-34" frameWidth="418" frameHeight="759" />
-	<SubTexture name="monster up note0012" x="3633" y="4350" width="418" height="725" frameX="0" frameY="-34" frameWidth="418" frameHeight="759" />
-	<SubTexture name="monster up note0013" x="4051" y="0" width="418" height="725" frameX="0" frameY="-34" frameWidth="418" frameHeight="759" />
-	<SubTexture name="monster up note0014" x="4051" y="725" width="418" height="725" frameX="0" frameY="-34" frameWidth="418" frameHeight="759" />
-	<SubTexture name="monster up note0015" x="4051" y="1450" width="418" height="725" frameX="0" frameY="-34" frameWidth="418" frameHeight="759" />
-	<SubTexture name="monster up note0016" x="4051" y="2175" width="418" height="725" frameX="0" frameY="-34" frameWidth="418" frameHeight="759" />
-	<SubTexture name="monster up note0017" x="4051" y="2900" width="418" height="725" frameX="0" frameY="-34" frameWidth="418" frameHeight="759" />
-	<SubTexture name="monster up note0018" x="4051" y="3625" width="418" height="725" frameX="0" frameY="-34" frameWidth="418" frameHeight="759" />
-	<SubTexture name="monster up note0019" x="4051" y="4350" width="418" height="725" frameX="0" frameY="-34" frameWidth="418" frameHeight="759" />
-	<SubTexture name="monster up note0020" x="3633" y="1450" width="418" height="725" frameX="0" frameY="-34" frameWidth="418" frameHeight="759" />
-	<SubTexture name="monster up note0021" x="3633" y="2175" width="418" height="725" frameX="0" frameY="-34" frameWidth="418" frameHeight="759" />
-	<SubTexture name="monster up note0022" x="3633" y="2900" width="418" height="725" frameX="0" frameY="-34" frameWidth="418" frameHeight="759" />
-	<SubTexture name="monster up note0023" x="3633" y="3625" width="418" height="725" frameX="0" frameY="-34" frameWidth="418" frameHeight="759" />
+	<SubTexture name="Monster Right note0000" x="2926" y="753" width="375" height="719" frameX="-4" frameY="0" frameWidth="381" frameHeight="719" />
+	<SubTexture name="Monster Right note0001" x="3301" y="753" width="375" height="719" frameX="-4" frameY="0" frameWidth="381" frameHeight="719" />
+	<SubTexture name="Monster Right note0002" x="4438" y="753" width="381" height="713" frameX="0" frameY="-3" frameWidth="381" frameHeight="719" />
+	<SubTexture name="Monster Right note0003" x="4819" y="753" width="381" height="713" frameX="0" frameY="-3" frameWidth="381" frameHeight="719" />
+	<SubTexture name="Monster Right note0004" x="3676" y="753" width="381" height="715" frameX="0" frameY="-1" frameWidth="381" frameHeight="719" />
+	<SubTexture name="Monster Right note0005" x="4057" y="753" width="381" height="715" frameX="0" frameY="-1" frameWidth="381" frameHeight="719" />
+	<SubTexture name="Monster Right note0006" x="460" y="1478" width="381" height="710" frameX="0" frameY="-6" frameWidth="381" frameHeight="719" />
+	<SubTexture name="Monster Right note0007" x="841" y="1478" width="381" height="710" frameX="0" frameY="-6" frameWidth="381" frameHeight="719" />
+	<SubTexture name="Monster Right note0008" x="1222" y="1478" width="381" height="710" frameX="0" frameY="-6" frameWidth="381" frameHeight="719" />
+	<SubTexture name="Monster Right note0009" x="1603" y="1478" width="381" height="710" frameX="0" frameY="-6" frameWidth="381" frameHeight="719" />
+	<SubTexture name="Monster Right note0010" x="1984" y="1478" width="381" height="710" frameX="0" frameY="-6" frameWidth="381" frameHeight="719" />
+	<SubTexture name="Monster Right note0011" x="2365" y="1478" width="381" height="710" frameX="0" frameY="-6" frameWidth="381" frameHeight="719" />
+	<SubTexture name="Monster Right note0012" x="2746" y="1478" width="381" height="710" frameX="0" frameY="-6" frameWidth="381" frameHeight="719" />
+	<SubTexture name="Monster Right note0013" x="3127" y="1478" width="381" height="710" frameX="0" frameY="-6" frameWidth="381" frameHeight="719" />
+	<SubTexture name="Monster Right note0014" x="3508" y="1478" width="381" height="710" frameX="0" frameY="-6" frameWidth="381" frameHeight="719" />
+	<SubTexture name="Monster left note0000" x="5200" y="753" width="460" height="711" frameX="-15" frameY="0" frameWidth="475" frameHeight="713" />
+	<SubTexture name="Monster left note0001" x="0" y="1478" width="460" height="711" frameX="-15" frameY="0" frameWidth="475" frameHeight="713" />
+	<SubTexture name="Monster left note0002" x="0" y="2189" width="471" height="705" frameX="0" frameY="-8" frameWidth="475" frameHeight="713" />
+	<SubTexture name="Monster left note0003" x="471" y="2189" width="471" height="705" frameX="0" frameY="-8" frameWidth="475" frameHeight="713" />
+	<SubTexture name="Monster left note0004" x="2852" y="2894" width="471" height="700" frameX="0" frameY="-13" frameWidth="475" frameHeight="713" />
+	<SubTexture name="Monster left note0005" x="1910" y="2189" width="471" height="703" frameX="0" frameY="-10" frameWidth="475" frameHeight="713" />
+	<SubTexture name="Monster left note0006" x="2381" y="2189" width="471" height="703" frameX="0" frameY="-10" frameWidth="475" frameHeight="713" />
+	<SubTexture name="Monster left note0007" x="2852" y="2189" width="471" height="703" frameX="0" frameY="-10" frameWidth="475" frameHeight="713" />
+	<SubTexture name="Monster left note0008" x="3323" y="2189" width="471" height="703" frameX="0" frameY="-10" frameWidth="475" frameHeight="713" />
+	<SubTexture name="Monster left note0009" x="3794" y="2189" width="471" height="703" frameX="0" frameY="-10" frameWidth="475" frameHeight="713" />
+	<SubTexture name="Monster left note0010" x="4265" y="2189" width="471" height="703" frameX="0" frameY="-10" frameWidth="475" frameHeight="713" />
+	<SubTexture name="Monster left note0011" x="4736" y="2189" width="471" height="703" frameX="0" frameY="-10" frameWidth="475" frameHeight="713" />
+	<SubTexture name="Monster left note0012" x="5207" y="2189" width="471" height="703" frameX="0" frameY="-10" frameWidth="475" frameHeight="713" />
+	<SubTexture name="Monster left note0013" x="0" y="2894" width="471" height="703" frameX="0" frameY="-10" frameWidth="475" frameHeight="713" />
+	<SubTexture name="Monster left note0014" x="471" y="2894" width="471" height="703" frameX="0" frameY="-10" frameWidth="475" frameHeight="713" />
+	<SubTexture name="Monster left note0015" x="942" y="2894" width="471" height="703" frameX="0" frameY="-10" frameWidth="475" frameHeight="713" />
+	<SubTexture name="Monster left note0016" x="1413" y="2894" width="471" height="703" frameX="0" frameY="-10" frameWidth="475" frameHeight="713" />
+	<SubTexture name="Monster left note0017" x="1910" y="2189" width="471" height="703" frameX="0" frameY="-10" frameWidth="475" frameHeight="713" />
+	<SubTexture name="Monster left note0018" x="2381" y="2189" width="471" height="703" frameX="0" frameY="-10" frameWidth="475" frameHeight="713" />
+	<SubTexture name="Monster left note0019" x="2852" y="2189" width="471" height="703" frameX="0" frameY="-10" frameWidth="475" frameHeight="713" />
+	<SubTexture name="monster down0000" x="4340" y="4238" width="428" height="612" frameX="-12" frameY="-5" frameWidth="440" frameHeight="617" />
+	<SubTexture name="monster down0001" x="4768" y="4238" width="428" height="612" frameX="-12" frameY="-5" frameWidth="440" frameHeight="617" />
+	<SubTexture name="monster down0002" x="5196" y="4238" width="434" height="610" frameX="0" frameY="-6" frameWidth="440" frameHeight="617" />
+	<SubTexture name="monster down0003" x="2604" y="4238" width="434" height="615" frameX="0" frameY="-1" frameWidth="440" frameHeight="617" />
+	<SubTexture name="monster down0004" x="3038" y="4238" width="434" height="615" frameX="0" frameY="-1" frameWidth="440" frameHeight="617" />
+	<SubTexture name="monster down0005" x="3472" y="4238" width="434" height="614" frameX="0" frameY="-2" frameWidth="440" frameHeight="617" />
+	<SubTexture name="monster down0006" x="3906" y="4238" width="434" height="614" frameX="0" frameY="-2" frameWidth="440" frameHeight="617" />
+	<SubTexture name="monster down0007" x="1287" y="3597" width="434" height="616" frameX="0" frameY="0" frameWidth="440" frameHeight="617" />
+	<SubTexture name="monster down0008" x="1721" y="3597" width="434" height="616" frameX="0" frameY="0" frameWidth="440" frameHeight="617" />
+	<SubTexture name="monster down0009" x="2155" y="3597" width="434" height="616" frameX="0" frameY="0" frameWidth="440" frameHeight="617" />
+	<SubTexture name="monster down0010" x="2589" y="3597" width="434" height="616" frameX="0" frameY="0" frameWidth="440" frameHeight="617" />
+	<SubTexture name="monster down0011" x="3023" y="3597" width="434" height="616" frameX="0" frameY="0" frameWidth="440" frameHeight="617" />
+	<SubTexture name="monster down0012" x="3457" y="3597" width="434" height="616" frameX="0" frameY="0" frameWidth="440" frameHeight="617" />
+	<SubTexture name="monster down0013" x="3891" y="3597" width="434" height="616" frameX="0" frameY="0" frameWidth="440" frameHeight="617" />
+	<SubTexture name="monster down0014" x="4325" y="3597" width="434" height="616" frameX="0" frameY="0" frameWidth="440" frameHeight="617" />
+	<SubTexture name="monster down0015" x="4759" y="3597" width="434" height="616" frameX="0" frameY="0" frameWidth="440" frameHeight="617" />
+	<SubTexture name="monster down0016" x="5193" y="3597" width="434" height="616" frameX="0" frameY="0" frameWidth="440" frameHeight="617" />
+	<SubTexture name="monster down0017" x="0" y="4238" width="434" height="616" frameX="0" frameY="0" frameWidth="440" frameHeight="617" />
+	<SubTexture name="monster down0018" x="434" y="4238" width="434" height="616" frameX="0" frameY="0" frameWidth="440" frameHeight="617" />
+	<SubTexture name="monster down0019" x="1287" y="3597" width="434" height="616" frameX="0" frameY="0" frameWidth="440" frameHeight="617" />
+	<SubTexture name="monster down0020" x="1721" y="3597" width="434" height="616" frameX="0" frameY="0" frameWidth="440" frameHeight="617" />
+	<SubTexture name="monster down0021" x="2155" y="3597" width="434" height="616" frameX="0" frameY="0" frameWidth="440" frameHeight="617" />
+	<SubTexture name="monster down0022" x="868" y="4238" width="434" height="616" frameX="0" frameY="0" frameWidth="440" frameHeight="617" />
+	<SubTexture name="monster down0023" x="1302" y="4238" width="434" height="616" frameX="0" frameY="0" frameWidth="440" frameHeight="617" />
+	<SubTexture name="monster down0024" x="2155" y="3597" width="434" height="616" frameX="0" frameY="0" frameWidth="440" frameHeight="617" />
+	<SubTexture name="monster down0025" x="1736" y="4238" width="434" height="616" frameX="0" frameY="0" frameWidth="440" frameHeight="617" />
+	<SubTexture name="monster down0026" x="1302" y="4238" width="434" height="616" frameX="0" frameY="0" frameWidth="440" frameHeight="617" />
+	<SubTexture name="monster down0027" x="4759" y="3597" width="434" height="616" frameX="0" frameY="0" frameWidth="440" frameHeight="617" />
+	<SubTexture name="monster down0028" x="1736" y="4238" width="434" height="616" frameX="0" frameY="0" frameWidth="440" frameHeight="617" />
+	<SubTexture name="monster down0029" x="2170" y="4238" width="434" height="616" frameX="0" frameY="0" frameWidth="440" frameHeight="617" />
+	<SubTexture name="monster idle0000" x="439" y="3597" width="424" height="636" frameX="-46" frameY="-75" frameWidth="484" frameHeight="711" />
+	<SubTexture name="monster idle0001" x="863" y="3597" width="424" height="636" frameX="-46" frameY="-75" frameWidth="484" frameHeight="711" />
+	<SubTexture name="monster idle0002" x="4724" y="2894" width="422" height="651" frameX="-49" frameY="-57" frameWidth="484" frameHeight="711" />
+	<SubTexture name="monster idle0003" x="5146" y="2894" width="422" height="651" frameX="-49" frameY="-57" frameWidth="484" frameHeight="711" />
+	<SubTexture name="monster idle0004" x="0" y="3597" width="439" height="641" frameX="-38" frameY="-64" frameWidth="484" frameHeight="711" />
+	<SubTexture name="monster idle0005" x="4285" y="2894" width="439" height="663" frameX="-38" frameY="-42" frameWidth="484" frameHeight="711" />
+	<SubTexture name="monster idle0006" x="3323" y="2894" width="481" height="698" frameX="-3" frameY="-8" frameWidth="484" frameHeight="711" />
+	<SubTexture name="monster idle0007" x="3804" y="2894" width="481" height="698" frameX="-3" frameY="-8" frameWidth="484" frameHeight="711" />
+	<SubTexture name="monster idle0008" x="1884" y="2894" width="484" height="702" frameX="0" frameY="-5" frameWidth="484" frameHeight="711" />
+	<SubTexture name="monster idle0009" x="2368" y="2894" width="484" height="702" frameX="0" frameY="-5" frameWidth="484" frameHeight="711" />
+	<SubTexture name="monster idle0010" x="942" y="2189" width="484" height="704" frameX="0" frameY="-3" frameWidth="484" frameHeight="711" />
+	<SubTexture name="monster idle0011" x="1426" y="2189" width="484" height="704" frameX="0" frameY="-3" frameWidth="484" frameHeight="711" />
+	<SubTexture name="monster idle0012" x="3889" y="1478" width="484" height="707" frameX="0" frameY="0" frameWidth="484" frameHeight="711" />
+	<SubTexture name="monster idle0013" x="4373" y="1478" width="484" height="707" frameX="0" frameY="0" frameWidth="484" frameHeight="711" />
+	<SubTexture name="monster idle0014" x="4857" y="1478" width="484" height="707" frameX="0" frameY="0" frameWidth="484" frameHeight="711" />
+	<SubTexture name="monster up note0000" x="0" y="0" width="410" height="753" frameX="-7" frameY="0" frameWidth="418" frameHeight="759" />
+	<SubTexture name="monster up note0001" x="410" y="0" width="410" height="753" frameX="-7" frameY="0" frameWidth="418" frameHeight="759" />
+	<SubTexture name="monster up note0002" x="820" y="0" width="418" height="725" frameX="0" frameY="-34" frameWidth="418" frameHeight="759" />
+	<SubTexture name="monster up note0003" x="1238" y="0" width="418" height="725" frameX="0" frameY="-34" frameWidth="418" frameHeight="759" />
+	<SubTexture name="monster up note0004" x="1656" y="0" width="418" height="725" frameX="0" frameY="-34" frameWidth="418" frameHeight="759" />
+	<SubTexture name="monster up note0005" x="2074" y="0" width="418" height="725" frameX="0" frameY="-34" frameWidth="418" frameHeight="759" />
+	<SubTexture name="monster up note0006" x="2492" y="0" width="418" height="725" frameX="0" frameY="-34" frameWidth="418" frameHeight="759" />
+	<SubTexture name="monster up note0007" x="2910" y="0" width="418" height="725" frameX="0" frameY="-34" frameWidth="418" frameHeight="759" />
+	<SubTexture name="monster up note0008" x="3328" y="0" width="418" height="725" frameX="0" frameY="-34" frameWidth="418" frameHeight="759" />
+	<SubTexture name="monster up note0009" x="3746" y="0" width="418" height="725" frameX="0" frameY="-34" frameWidth="418" frameHeight="759" />
+	<SubTexture name="monster up note0010" x="4164" y="0" width="418" height="725" frameX="0" frameY="-34" frameWidth="418" frameHeight="759" />
+	<SubTexture name="monster up note0011" x="4582" y="0" width="418" height="725" frameX="0" frameY="-34" frameWidth="418" frameHeight="759" />
+	<SubTexture name="monster up note0012" x="5000" y="0" width="418" height="725" frameX="0" frameY="-34" frameWidth="418" frameHeight="759" />
+	<SubTexture name="monster up note0013" x="0" y="753" width="418" height="725" frameX="0" frameY="-34" frameWidth="418" frameHeight="759" />
+	<SubTexture name="monster up note0014" x="418" y="753" width="418" height="725" frameX="0" frameY="-34" frameWidth="418" frameHeight="759" />
+	<SubTexture name="monster up note0015" x="836" y="753" width="418" height="725" frameX="0" frameY="-34" frameWidth="418" frameHeight="759" />
+	<SubTexture name="monster up note0016" x="1254" y="753" width="418" height="725" frameX="0" frameY="-34" frameWidth="418" frameHeight="759" />
+	<SubTexture name="monster up note0017" x="1672" y="753" width="418" height="725" frameX="0" frameY="-34" frameWidth="418" frameHeight="759" />
+	<SubTexture name="monster up note0018" x="2090" y="753" width="418" height="725" frameX="0" frameY="-34" frameWidth="418" frameHeight="759" />
+	<SubTexture name="monster up note0019" x="2508" y="753" width="418" height="725" frameX="0" frameY="-34" frameWidth="418" frameHeight="759" />
+	<SubTexture name="monster up note0020" x="3328" y="0" width="418" height="725" frameX="0" frameY="-34" frameWidth="418" frameHeight="759" />
+	<SubTexture name="monster up note0021" x="3746" y="0" width="418" height="725" frameX="0" frameY="-34" frameWidth="418" frameHeight="759" />
+	<SubTexture name="monster up note0022" x="4164" y="0" width="418" height="725" frameX="0" frameY="-34" frameWidth="418" frameHeight="759" />
+	<SubTexture name="monster up note0023" x="4582" y="0" width="418" height="725" frameX="0" frameY="-34" frameWidth="418" frameHeight="759" />
 </TextureAtlas>

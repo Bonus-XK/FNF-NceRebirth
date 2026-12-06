@@ -22,138 +22,138 @@
 	<SubTexture name="Angry Senpai Idle instance 10003" x="0" y="492" width="125" height="164" />
 	<SubTexture name="Angry Senpai Idle instance 10004" x="0" y="656" width="125" height="164" />
 	<SubTexture name="Angry Senpai Idle instance 10005" x="0" y="656" width="125" height="164" />
-	<SubTexture name="Angry Senpai Idle instance 10006" x="125" y="0" width="125" height="164" />
-	<SubTexture name="Angry Senpai Idle instance 10007" x="125" y="0" width="125" height="164" />
-	<SubTexture name="Angry Senpai Idle instance 10008" x="125" y="164" width="125" height="164" />
-	<SubTexture name="Angry Senpai Idle instance 10009" x="125" y="164" width="125" height="164" />
-	<SubTexture name="Angry Senpai Idle instance 10010" x="125" y="164" width="125" height="164" />
-	<SubTexture name="Angry Senpai Idle instance 10011" x="125" y="164" width="125" height="164" />
-	<SubTexture name="Angry Senpai Idle instance 10012" x="125" y="164" width="125" height="164" />
-	<SubTexture name="Angry Senpai Idle instance 10013" x="125" y="164" width="125" height="164" />
-	<SubTexture name="Angry Senpai LEFT NOTE instance 10000" x="125" y="328" width="125" height="164" />
-	<SubTexture name="Angry Senpai LEFT NOTE instance 10001" x="125" y="328" width="125" height="164" />
-	<SubTexture name="Angry Senpai LEFT NOTE instance 10002" x="125" y="492" width="125" height="164" />
-	<SubTexture name="Angry Senpai LEFT NOTE instance 10003" x="125" y="492" width="125" height="164" />
-	<SubTexture name="Angry Senpai LEFT NOTE instance 10004" x="125" y="492" width="125" height="164" />
-	<SubTexture name="Angry Senpai LEFT NOTE instance 10005" x="125" y="492" width="125" height="164" />
-	<SubTexture name="Angry Senpai LEFT NOTE instance 10006" x="125" y="492" width="125" height="164" />
-	<SubTexture name="Angry Senpai LEFT NOTE instance 10007" x="125" y="492" width="125" height="164" />
-	<SubTexture name="Angry Senpai LEFT NOTE instance 10008" x="125" y="492" width="125" height="164" />
-	<SubTexture name="Angry Senpai LEFT NOTE instance 10009" x="125" y="492" width="125" height="164" />
-	<SubTexture name="Angry Senpai LEFT NOTE instance 10010" x="125" y="492" width="125" height="164" />
-	<SubTexture name="Angry Senpai LEFT NOTE instance 10011" x="125" y="492" width="125" height="164" />
-	<SubTexture name="Angry Senpai LEFT NOTE instance 10012" x="125" y="492" width="125" height="164" />
-	<SubTexture name="Angry Senpai LEFT NOTE instance 10013" x="125" y="492" width="125" height="164" />
-	<SubTexture name="Angry Senpai RIGHT NOTE instance 10000" x="125" y="656" width="125" height="164" />
-	<SubTexture name="Angry Senpai RIGHT NOTE instance 10001" x="125" y="656" width="125" height="164" />
-	<SubTexture name="Angry Senpai RIGHT NOTE instance 10002" x="250" y="0" width="125" height="164" />
-	<SubTexture name="Angry Senpai RIGHT NOTE instance 10003" x="250" y="0" width="125" height="164" />
-	<SubTexture name="Angry Senpai RIGHT NOTE instance 10004" x="250" y="0" width="125" height="164" />
-	<SubTexture name="Angry Senpai RIGHT NOTE instance 10005" x="250" y="0" width="125" height="164" />
-	<SubTexture name="Angry Senpai RIGHT NOTE instance 10006" x="250" y="0" width="125" height="164" />
-	<SubTexture name="Angry Senpai RIGHT NOTE instance 10007" x="250" y="0" width="125" height="164" />
-	<SubTexture name="Angry Senpai RIGHT NOTE instance 10008" x="250" y="0" width="125" height="164" />
-	<SubTexture name="Angry Senpai RIGHT NOTE instance 10009" x="250" y="0" width="125" height="164" />
-	<SubTexture name="Angry Senpai RIGHT NOTE instance 10010" x="250" y="0" width="125" height="164" />
-	<SubTexture name="Angry Senpai RIGHT NOTE instance 10011" x="250" y="0" width="125" height="164" />
-	<SubTexture name="Angry Senpai RIGHT NOTE instance 10012" x="250" y="0" width="125" height="164" />
-	<SubTexture name="Angry Senpai RIGHT NOTE instance 10013" x="250" y="0" width="125" height="164" />
-	<SubTexture name="Angry Senpai UP NOTE instance 10000" x="250" y="164" width="125" height="164" />
-	<SubTexture name="Angry Senpai UP NOTE instance 10001" x="250" y="164" width="125" height="164" />
-	<SubTexture name="Angry Senpai UP NOTE instance 10002" x="250" y="328" width="125" height="164" />
-	<SubTexture name="Angry Senpai UP NOTE instance 10003" x="250" y="328" width="125" height="164" />
-	<SubTexture name="Angry Senpai UP NOTE instance 10004" x="250" y="328" width="125" height="164" />
-	<SubTexture name="Angry Senpai UP NOTE instance 10005" x="250" y="328" width="125" height="164" />
-	<SubTexture name="Angry Senpai UP NOTE instance 10006" x="250" y="328" width="125" height="164" />
-	<SubTexture name="Angry Senpai UP NOTE instance 10007" x="250" y="328" width="125" height="164" />
-	<SubTexture name="Angry Senpai UP NOTE instance 10008" x="250" y="328" width="125" height="164" />
-	<SubTexture name="Angry Senpai UP NOTE instance 10009" x="250" y="328" width="125" height="164" />
-	<SubTexture name="Angry Senpai UP NOTE instance 10010" x="250" y="328" width="125" height="164" />
-	<SubTexture name="Angry Senpai UP NOTE instance 10011" x="250" y="328" width="125" height="164" />
-	<SubTexture name="Angry Senpai UP NOTE instance 10012" x="250" y="328" width="125" height="164" />
-	<SubTexture name="Angry Senpai UP NOTE instance 10013" x="250" y="328" width="125" height="164" />
-	<SubTexture name="SENPAI DOWN NOTE instance 10000" x="250" y="492" width="125" height="163" />
-	<SubTexture name="SENPAI DOWN NOTE instance 10001" x="250" y="492" width="125" height="163" />
-	<SubTexture name="SENPAI DOWN NOTE instance 10002" x="250" y="655" width="125" height="163" />
-	<SubTexture name="SENPAI DOWN NOTE instance 10003" x="250" y="655" width="125" height="163" />
-	<SubTexture name="SENPAI DOWN NOTE instance 10004" x="250" y="655" width="125" height="163" />
-	<SubTexture name="SENPAI DOWN NOTE instance 10005" x="250" y="655" width="125" height="163" />
-	<SubTexture name="SENPAI DOWN NOTE instance 10006" x="250" y="655" width="125" height="163" />
-	<SubTexture name="SENPAI DOWN NOTE instance 10007" x="250" y="655" width="125" height="163" />
-	<SubTexture name="SENPAI DOWN NOTE instance 10008" x="250" y="655" width="125" height="163" />
-	<SubTexture name="SENPAI DOWN NOTE instance 10009" x="250" y="655" width="125" height="163" />
-	<SubTexture name="SENPAI DOWN NOTE instance 10010" x="250" y="655" width="125" height="163" />
-	<SubTexture name="SENPAI DOWN NOTE instance 10011" x="250" y="655" width="125" height="163" />
-	<SubTexture name="SENPAI DOWN NOTE instance 10012" x="250" y="655" width="125" height="163" />
-	<SubTexture name="SENPAI DOWN NOTE instance 10013" x="250" y="655" width="125" height="163" />
-	<SubTexture name="SENPAI LEFT NOTE instance 10000" x="375" y="0" width="125" height="163" />
-	<SubTexture name="SENPAI LEFT NOTE instance 10001" x="375" y="0" width="125" height="163" />
-	<SubTexture name="SENPAI LEFT NOTE instance 10002" x="375" y="163" width="125" height="163" />
-	<SubTexture name="SENPAI LEFT NOTE instance 10003" x="375" y="163" width="125" height="163" />
-	<SubTexture name="SENPAI LEFT NOTE instance 10004" x="375" y="163" width="125" height="163" />
-	<SubTexture name="SENPAI LEFT NOTE instance 10005" x="375" y="163" width="125" height="163" />
-	<SubTexture name="SENPAI LEFT NOTE instance 10006" x="375" y="163" width="125" height="163" />
-	<SubTexture name="SENPAI LEFT NOTE instance 10007" x="375" y="163" width="125" height="163" />
-	<SubTexture name="SENPAI LEFT NOTE instance 10008" x="375" y="163" width="125" height="163" />
-	<SubTexture name="SENPAI LEFT NOTE instance 10009" x="375" y="163" width="125" height="163" />
-	<SubTexture name="SENPAI LEFT NOTE instance 10010" x="375" y="163" width="125" height="163" />
-	<SubTexture name="SENPAI LEFT NOTE instance 10011" x="375" y="163" width="125" height="163" />
-	<SubTexture name="SENPAI LEFT NOTE instance 10012" x="375" y="163" width="125" height="163" />
-	<SubTexture name="SENPAI LEFT NOTE instance 10013" x="375" y="163" width="125" height="163" />
-	<SubTexture name="SENPAI RIGHT NOTE instance 10000" x="375" y="326" width="125" height="163" />
-	<SubTexture name="SENPAI RIGHT NOTE instance 10001" x="375" y="326" width="125" height="163" />
-	<SubTexture name="SENPAI RIGHT NOTE instance 10002" x="375" y="489" width="125" height="163" />
-	<SubTexture name="SENPAI RIGHT NOTE instance 10003" x="375" y="489" width="125" height="163" />
-	<SubTexture name="SENPAI RIGHT NOTE instance 10004" x="375" y="489" width="125" height="163" />
-	<SubTexture name="SENPAI RIGHT NOTE instance 10005" x="375" y="489" width="125" height="163" />
-	<SubTexture name="SENPAI RIGHT NOTE instance 10006" x="375" y="489" width="125" height="163" />
-	<SubTexture name="SENPAI RIGHT NOTE instance 10007" x="375" y="489" width="125" height="163" />
-	<SubTexture name="SENPAI RIGHT NOTE instance 10008" x="375" y="489" width="125" height="163" />
-	<SubTexture name="SENPAI RIGHT NOTE instance 10009" x="375" y="489" width="125" height="163" />
-	<SubTexture name="SENPAI RIGHT NOTE instance 10010" x="375" y="489" width="125" height="163" />
-	<SubTexture name="SENPAI RIGHT NOTE instance 10011" x="375" y="489" width="125" height="163" />
-	<SubTexture name="SENPAI RIGHT NOTE instance 10012" x="375" y="489" width="125" height="163" />
-	<SubTexture name="SENPAI RIGHT NOTE instance 10013" x="375" y="489" width="125" height="163" />
-	<SubTexture name="SENPAI UP NOTE instance 10000" x="375" y="652" width="125" height="163" />
-	<SubTexture name="SENPAI UP NOTE instance 10001" x="375" y="652" width="125" height="163" />
-	<SubTexture name="SENPAI UP NOTE instance 10002" x="500" y="0" width="125" height="163" />
-	<SubTexture name="SENPAI UP NOTE instance 10003" x="500" y="0" width="125" height="163" />
-	<SubTexture name="SENPAI UP NOTE instance 10004" x="500" y="0" width="125" height="163" />
-	<SubTexture name="SENPAI UP NOTE instance 10005" x="500" y="0" width="125" height="163" />
-	<SubTexture name="SENPAI UP NOTE instance 10006" x="500" y="0" width="125" height="163" />
-	<SubTexture name="SENPAI UP NOTE instance 10007" x="500" y="0" width="125" height="163" />
-	<SubTexture name="SENPAI UP NOTE instance 10008" x="500" y="0" width="125" height="163" />
-	<SubTexture name="SENPAI UP NOTE instance 10009" x="500" y="0" width="125" height="163" />
-	<SubTexture name="SENPAI UP NOTE instance 10010" x="500" y="0" width="125" height="163" />
-	<SubTexture name="SENPAI UP NOTE instance 10011" x="500" y="0" width="125" height="163" />
-	<SubTexture name="SENPAI UP NOTE instance 10012" x="500" y="0" width="125" height="163" />
-	<SubTexture name="SENPAI UP NOTE instance 10013" x="500" y="0" width="125" height="163" />
-	<SubTexture name="Senpai Idle instance 10000" x="500" y="163" width="124" height="163" />
-	<SubTexture name="Senpai Idle instance 10001" x="500" y="163" width="124" height="163" />
-	<SubTexture name="Senpai Idle instance 10002" x="500" y="326" width="124" height="163" />
-	<SubTexture name="Senpai Idle instance 10003" x="500" y="326" width="124" height="163" />
-	<SubTexture name="Senpai Idle instance 10004" x="500" y="489" width="124" height="163" />
-	<SubTexture name="Senpai Idle instance 10005" x="500" y="489" width="124" height="163" />
-	<SubTexture name="Senpai Idle instance 10006" x="500" y="652" width="124" height="163" />
-	<SubTexture name="Senpai Idle instance 10007" x="500" y="652" width="124" height="163" />
-	<SubTexture name="Senpai Idle instance 10008" x="625" y="0" width="124" height="163" />
-	<SubTexture name="Senpai Idle instance 10009" x="625" y="0" width="124" height="163" />
-	<SubTexture name="Senpai Idle instance 10010" x="625" y="163" width="124" height="163" />
-	<SubTexture name="Senpai Idle instance 10011" x="625" y="163" width="124" height="163" />
-	<SubTexture name="Senpai Idle instance 10012" x="625" y="326" width="124" height="163" />
-	<SubTexture name="Senpai Idle instance 10013" x="625" y="489" width="124" height="163" />
-	<SubTexture name="Senpai Idle instance 10014" x="625" y="652" width="124" height="163" />
-	<SubTexture name="Senpai Idle instance 10015" x="749" y="0" width="124" height="163" />
-	<SubTexture name="Senpai Idle instance 10016" x="749" y="163" width="124" height="163" />
-	<SubTexture name="Senpai Idle instance 10017" x="749" y="326" width="124" height="163" />
-	<SubTexture name="Senpai Idle instance 10018" x="749" y="489" width="124" height="163" />
-	<SubTexture name="Senpai Idle instance 10019" x="749" y="652" width="124" height="163" />
-	<SubTexture name="Senpai Idle instance 10020" x="873" y="0" width="124" height="163" />
-	<SubTexture name="Senpai Idle instance 10021" x="873" y="163" width="124" height="163" />
-	<SubTexture name="Senpai Idle instance 10022" x="873" y="326" width="124" height="163" />
-	<SubTexture name="Senpai Idle instance 10023" x="625" y="163" width="124" height="163" />
-	<SubTexture name="Senpai Idle instance 10024" x="625" y="163" width="124" height="163" />
-	<SubTexture name="Senpai Idle instance 10025" x="625" y="326" width="124" height="163" />
-	<SubTexture name="Senpai Idle instance 10026" x="873" y="489" width="124" height="163" />
-	<SubTexture name="Senpai Idle instance 10027" x="873" y="652" width="124" height="163" />
+	<SubTexture name="Angry Senpai Idle instance 10006" x="0" y="820" width="125" height="164" />
+	<SubTexture name="Angry Senpai Idle instance 10007" x="0" y="820" width="125" height="164" />
+	<SubTexture name="Angry Senpai Idle instance 10008" x="0" y="984" width="125" height="164" />
+	<SubTexture name="Angry Senpai Idle instance 10009" x="0" y="984" width="125" height="164" />
+	<SubTexture name="Angry Senpai Idle instance 10010" x="0" y="984" width="125" height="164" />
+	<SubTexture name="Angry Senpai Idle instance 10011" x="0" y="984" width="125" height="164" />
+	<SubTexture name="Angry Senpai Idle instance 10012" x="0" y="984" width="125" height="164" />
+	<SubTexture name="Angry Senpai Idle instance 10013" x="0" y="984" width="125" height="164" />
+	<SubTexture name="Angry Senpai LEFT NOTE instance 10000" x="0" y="1148" width="125" height="164" />
+	<SubTexture name="Angry Senpai LEFT NOTE instance 10001" x="0" y="1148" width="125" height="164" />
+	<SubTexture name="Angry Senpai LEFT NOTE instance 10002" x="0" y="1312" width="125" height="164" />
+	<SubTexture name="Angry Senpai LEFT NOTE instance 10003" x="0" y="1312" width="125" height="164" />
+	<SubTexture name="Angry Senpai LEFT NOTE instance 10004" x="0" y="1312" width="125" height="164" />
+	<SubTexture name="Angry Senpai LEFT NOTE instance 10005" x="0" y="1312" width="125" height="164" />
+	<SubTexture name="Angry Senpai LEFT NOTE instance 10006" x="0" y="1312" width="125" height="164" />
+	<SubTexture name="Angry Senpai LEFT NOTE instance 10007" x="0" y="1312" width="125" height="164" />
+	<SubTexture name="Angry Senpai LEFT NOTE instance 10008" x="0" y="1312" width="125" height="164" />
+	<SubTexture name="Angry Senpai LEFT NOTE instance 10009" x="0" y="1312" width="125" height="164" />
+	<SubTexture name="Angry Senpai LEFT NOTE instance 10010" x="0" y="1312" width="125" height="164" />
+	<SubTexture name="Angry Senpai LEFT NOTE instance 10011" x="0" y="1312" width="125" height="164" />
+	<SubTexture name="Angry Senpai LEFT NOTE instance 10012" x="0" y="1312" width="125" height="164" />
+	<SubTexture name="Angry Senpai LEFT NOTE instance 10013" x="0" y="1312" width="125" height="164" />
+	<SubTexture name="Angry Senpai RIGHT NOTE instance 10000" x="0" y="1476" width="125" height="164" />
+	<SubTexture name="Angry Senpai RIGHT NOTE instance 10001" x="0" y="1476" width="125" height="164" />
+	<SubTexture name="Angry Senpai RIGHT NOTE instance 10002" x="0" y="1640" width="125" height="164" />
+	<SubTexture name="Angry Senpai RIGHT NOTE instance 10003" x="0" y="1640" width="125" height="164" />
+	<SubTexture name="Angry Senpai RIGHT NOTE instance 10004" x="0" y="1640" width="125" height="164" />
+	<SubTexture name="Angry Senpai RIGHT NOTE instance 10005" x="0" y="1640" width="125" height="164" />
+	<SubTexture name="Angry Senpai RIGHT NOTE instance 10006" x="0" y="1640" width="125" height="164" />
+	<SubTexture name="Angry Senpai RIGHT NOTE instance 10007" x="0" y="1640" width="125" height="164" />
+	<SubTexture name="Angry Senpai RIGHT NOTE instance 10008" x="0" y="1640" width="125" height="164" />
+	<SubTexture name="Angry Senpai RIGHT NOTE instance 10009" x="0" y="1640" width="125" height="164" />
+	<SubTexture name="Angry Senpai RIGHT NOTE instance 10010" x="0" y="1640" width="125" height="164" />
+	<SubTexture name="Angry Senpai RIGHT NOTE instance 10011" x="0" y="1640" width="125" height="164" />
+	<SubTexture name="Angry Senpai RIGHT NOTE instance 10012" x="0" y="1640" width="125" height="164" />
+	<SubTexture name="Angry Senpai RIGHT NOTE instance 10013" x="0" y="1640" width="125" height="164" />
+	<SubTexture name="Angry Senpai UP NOTE instance 10000" x="0" y="1804" width="125" height="164" />
+	<SubTexture name="Angry Senpai UP NOTE instance 10001" x="0" y="1804" width="125" height="164" />
+	<SubTexture name="Angry Senpai UP NOTE instance 10002" x="0" y="1968" width="125" height="164" />
+	<SubTexture name="Angry Senpai UP NOTE instance 10003" x="0" y="1968" width="125" height="164" />
+	<SubTexture name="Angry Senpai UP NOTE instance 10004" x="0" y="1968" width="125" height="164" />
+	<SubTexture name="Angry Senpai UP NOTE instance 10005" x="0" y="1968" width="125" height="164" />
+	<SubTexture name="Angry Senpai UP NOTE instance 10006" x="0" y="1968" width="125" height="164" />
+	<SubTexture name="Angry Senpai UP NOTE instance 10007" x="0" y="1968" width="125" height="164" />
+	<SubTexture name="Angry Senpai UP NOTE instance 10008" x="0" y="1968" width="125" height="164" />
+	<SubTexture name="Angry Senpai UP NOTE instance 10009" x="0" y="1968" width="125" height="164" />
+	<SubTexture name="Angry Senpai UP NOTE instance 10010" x="0" y="1968" width="125" height="164" />
+	<SubTexture name="Angry Senpai UP NOTE instance 10011" x="0" y="1968" width="125" height="164" />
+	<SubTexture name="Angry Senpai UP NOTE instance 10012" x="0" y="1968" width="125" height="164" />
+	<SubTexture name="Angry Senpai UP NOTE instance 10013" x="0" y="1968" width="125" height="164" />
+	<SubTexture name="SENPAI DOWN NOTE instance 10000" x="0" y="2132" width="125" height="163" />
+	<SubTexture name="SENPAI DOWN NOTE instance 10001" x="0" y="2132" width="125" height="163" />
+	<SubTexture name="SENPAI DOWN NOTE instance 10002" x="0" y="2295" width="125" height="163" />
+	<SubTexture name="SENPAI DOWN NOTE instance 10003" x="0" y="2295" width="125" height="163" />
+	<SubTexture name="SENPAI DOWN NOTE instance 10004" x="0" y="2295" width="125" height="163" />
+	<SubTexture name="SENPAI DOWN NOTE instance 10005" x="0" y="2295" width="125" height="163" />
+	<SubTexture name="SENPAI DOWN NOTE instance 10006" x="0" y="2295" width="125" height="163" />
+	<SubTexture name="SENPAI DOWN NOTE instance 10007" x="0" y="2295" width="125" height="163" />
+	<SubTexture name="SENPAI DOWN NOTE instance 10008" x="0" y="2295" width="125" height="163" />
+	<SubTexture name="SENPAI DOWN NOTE instance 10009" x="0" y="2295" width="125" height="163" />
+	<SubTexture name="SENPAI DOWN NOTE instance 10010" x="0" y="2295" width="125" height="163" />
+	<SubTexture name="SENPAI DOWN NOTE instance 10011" x="0" y="2295" width="125" height="163" />
+	<SubTexture name="SENPAI DOWN NOTE instance 10012" x="0" y="2295" width="125" height="163" />
+	<SubTexture name="SENPAI DOWN NOTE instance 10013" x="0" y="2295" width="125" height="163" />
+	<SubTexture name="SENPAI LEFT NOTE instance 10000" x="0" y="2458" width="125" height="163" />
+	<SubTexture name="SENPAI LEFT NOTE instance 10001" x="0" y="2458" width="125" height="163" />
+	<SubTexture name="SENPAI LEFT NOTE instance 10002" x="0" y="2621" width="125" height="163" />
+	<SubTexture name="SENPAI LEFT NOTE instance 10003" x="0" y="2621" width="125" height="163" />
+	<SubTexture name="SENPAI LEFT NOTE instance 10004" x="0" y="2621" width="125" height="163" />
+	<SubTexture name="SENPAI LEFT NOTE instance 10005" x="0" y="2621" width="125" height="163" />
+	<SubTexture name="SENPAI LEFT NOTE instance 10006" x="0" y="2621" width="125" height="163" />
+	<SubTexture name="SENPAI LEFT NOTE instance 10007" x="0" y="2621" width="125" height="163" />
+	<SubTexture name="SENPAI LEFT NOTE instance 10008" x="0" y="2621" width="125" height="163" />
+	<SubTexture name="SENPAI LEFT NOTE instance 10009" x="0" y="2621" width="125" height="163" />
+	<SubTexture name="SENPAI LEFT NOTE instance 10010" x="0" y="2621" width="125" height="163" />
+	<SubTexture name="SENPAI LEFT NOTE instance 10011" x="0" y="2621" width="125" height="163" />
+	<SubTexture name="SENPAI LEFT NOTE instance 10012" x="0" y="2621" width="125" height="163" />
+	<SubTexture name="SENPAI LEFT NOTE instance 10013" x="0" y="2621" width="125" height="163" />
+	<SubTexture name="SENPAI RIGHT NOTE instance 10000" x="0" y="2784" width="125" height="163" />
+	<SubTexture name="SENPAI RIGHT NOTE instance 10001" x="0" y="2784" width="125" height="163" />
+	<SubTexture name="SENPAI RIGHT NOTE instance 10002" x="0" y="2947" width="125" height="163" />
+	<SubTexture name="SENPAI RIGHT NOTE instance 10003" x="0" y="2947" width="125" height="163" />
+	<SubTexture name="SENPAI RIGHT NOTE instance 10004" x="0" y="2947" width="125" height="163" />
+	<SubTexture name="SENPAI RIGHT NOTE instance 10005" x="0" y="2947" width="125" height="163" />
+	<SubTexture name="SENPAI RIGHT NOTE instance 10006" x="0" y="2947" width="125" height="163" />
+	<SubTexture name="SENPAI RIGHT NOTE instance 10007" x="0" y="2947" width="125" height="163" />
+	<SubTexture name="SENPAI RIGHT NOTE instance 10008" x="0" y="2947" width="125" height="163" />
+	<SubTexture name="SENPAI RIGHT NOTE instance 10009" x="0" y="2947" width="125" height="163" />
+	<SubTexture name="SENPAI RIGHT NOTE instance 10010" x="0" y="2947" width="125" height="163" />
+	<SubTexture name="SENPAI RIGHT NOTE instance 10011" x="0" y="2947" width="125" height="163" />
+	<SubTexture name="SENPAI RIGHT NOTE instance 10012" x="0" y="2947" width="125" height="163" />
+	<SubTexture name="SENPAI RIGHT NOTE instance 10013" x="0" y="2947" width="125" height="163" />
+	<SubTexture name="SENPAI UP NOTE instance 10000" x="0" y="3110" width="125" height="163" />
+	<SubTexture name="SENPAI UP NOTE instance 10001" x="0" y="3110" width="125" height="163" />
+	<SubTexture name="SENPAI UP NOTE instance 10002" x="0" y="3273" width="125" height="163" />
+	<SubTexture name="SENPAI UP NOTE instance 10003" x="0" y="3273" width="125" height="163" />
+	<SubTexture name="SENPAI UP NOTE instance 10004" x="0" y="3273" width="125" height="163" />
+	<SubTexture name="SENPAI UP NOTE instance 10005" x="0" y="3273" width="125" height="163" />
+	<SubTexture name="SENPAI UP NOTE instance 10006" x="0" y="3273" width="125" height="163" />
+	<SubTexture name="SENPAI UP NOTE instance 10007" x="0" y="3273" width="125" height="163" />
+	<SubTexture name="SENPAI UP NOTE instance 10008" x="0" y="3273" width="125" height="163" />
+	<SubTexture name="SENPAI UP NOTE instance 10009" x="0" y="3273" width="125" height="163" />
+	<SubTexture name="SENPAI UP NOTE instance 10010" x="0" y="3273" width="125" height="163" />
+	<SubTexture name="SENPAI UP NOTE instance 10011" x="0" y="3273" width="125" height="163" />
+	<SubTexture name="SENPAI UP NOTE instance 10012" x="0" y="3273" width="125" height="163" />
+	<SubTexture name="SENPAI UP NOTE instance 10013" x="0" y="3273" width="125" height="163" />
+	<SubTexture name="Senpai Idle instance 10000" x="0" y="3436" width="124" height="163" />
+	<SubTexture name="Senpai Idle instance 10001" x="0" y="3436" width="124" height="163" />
+	<SubTexture name="Senpai Idle instance 10002" x="0" y="3599" width="124" height="163" />
+	<SubTexture name="Senpai Idle instance 10003" x="0" y="3599" width="124" height="163" />
+	<SubTexture name="Senpai Idle instance 10004" x="0" y="3762" width="124" height="163" />
+	<SubTexture name="Senpai Idle instance 10005" x="0" y="3762" width="124" height="163" />
+	<SubTexture name="Senpai Idle instance 10006" x="0" y="3925" width="124" height="163" />
+	<SubTexture name="Senpai Idle instance 10007" x="0" y="3925" width="124" height="163" />
+	<SubTexture name="Senpai Idle instance 10008" x="0" y="4088" width="124" height="163" />
+	<SubTexture name="Senpai Idle instance 10009" x="0" y="4088" width="124" height="163" />
+	<SubTexture name="Senpai Idle instance 10010" x="0" y="4251" width="124" height="163" />
+	<SubTexture name="Senpai Idle instance 10011" x="0" y="4251" width="124" height="163" />
+	<SubTexture name="Senpai Idle instance 10012" x="0" y="4414" width="124" height="163" />
+	<SubTexture name="Senpai Idle instance 10013" x="0" y="4577" width="124" height="163" />
+	<SubTexture name="Senpai Idle instance 10014" x="0" y="4740" width="124" height="163" />
+	<SubTexture name="Senpai Idle instance 10015" x="0" y="4903" width="124" height="163" />
+	<SubTexture name="Senpai Idle instance 10016" x="0" y="5066" width="124" height="163" />
+	<SubTexture name="Senpai Idle instance 10017" x="0" y="5229" width="124" height="163" />
+	<SubTexture name="Senpai Idle instance 10018" x="0" y="5392" width="124" height="163" />
+	<SubTexture name="Senpai Idle instance 10019" x="0" y="5555" width="124" height="163" />
+	<SubTexture name="Senpai Idle instance 10020" x="0" y="5718" width="124" height="163" />
+	<SubTexture name="Senpai Idle instance 10021" x="0" y="5881" width="124" height="163" />
+	<SubTexture name="Senpai Idle instance 10022" x="0" y="6044" width="124" height="163" />
+	<SubTexture name="Senpai Idle instance 10023" x="0" y="4251" width="124" height="163" />
+	<SubTexture name="Senpai Idle instance 10024" x="0" y="4251" width="124" height="163" />
+	<SubTexture name="Senpai Idle instance 10025" x="0" y="4414" width="124" height="163" />
+	<SubTexture name="Senpai Idle instance 10026" x="0" y="6207" width="124" height="163" />
+	<SubTexture name="Senpai Idle instance 10027" x="0" y="6370" width="124" height="163" />
 </TextureAtlas>

@@ -66,48 +66,109 @@ def pack_columns(rects, max_size):
 
 
 def pack_rows(rects, max_size):
-    """Best-fit-decreasing shelf pack: rows are opened near `target_w`, and
-    each item goes into the first row it fits rather than a fixed stripe."""
+    """Best-fit-decreasing shelf pack: each item goes into the first existing
+    row it fits, otherwise a new shelf is opened below the last one."""
     items = sorted(rects.keys(), key=lambda r: (-r[3], -r[2]))
     total_area = sum(w * h for (_, _, w, h) in items)
     target_w = min(max_size, max(1, int(total_area ** 0.5)))
 
-    # rows: [y, height, cursor_x]
+    # rows: y (top), h (row height), cursor (next free x)
     rows = []
     placements = {}
     for (rx, ry, w, h) in items:
-        placed = False
         for row in rows:
-            if row["w"] + w <= target_w and h <= row["h"]:
-                placements[(rx, ry, w, h)] = (row["w"], row["y"])
-                row["w"] += w
-                placed = True
+            if row["cursor"] + w <= target_w and h <= row["h"]:
+                placements[(rx, ry, w, h)] = (row["cursor"], row["y"])
+                row["cursor"] += w
                 break
-        if placed:
-            continue
-        # new shelf directly below the last one
-        y = rows[-1]["y"] + rows[-1]["h"] if rows else 0
-        rows.append({"y": y, "h": h, "w": w})
-        placements[(rx, ry, w, h)] = (0, y)
+        else:
+            y = rows[-1]["y"] + rows[-1]["h"] if rows else 0
+            rows.append({"y": y, "h": h, "cursor": w})
+            placements[(rx, ry, w, h)] = (0, y)
 
-    out_w = max((r["w"] for r in rows), default=0)
+    out_w = max((r["cursor"] for r in rows), default=0)
     out_h = max((r["y"] + r["h"] for r in rows), default=0)
     return placements, (out_w, out_h)
 
 
+def pack_shelves(rects, max_size):
+    """Shelves whose width target is SOLVED for, not guessed by sqrt(area).
+
+    FNF atlases are large numbers of near-identical rects; the canvas area is
+    dominated by how full the last shelf is. Sweep candidate shelf widths and
+    keep the one that yields the smallest canvas.
+    """
+    items = sorted(rects.keys(), key=lambda r: (-r[3], -r[2]))
+
+    def layout(target_w):
+        placements = {}
+        y = 0
+        shelf_h = 0
+        x = 0
+        ow = 0
+        for (rx, ry, w, h) in items:
+            if x > 0 and x + w > target_w:
+                y += shelf_h
+                x = 0
+                shelf_h = 0
+            placements[(rx, ry, w, h)] = (x, y)
+            x += w
+            shelf_h = max(shelf_h, h)
+            ow = max(ow, x)
+        return placements, (ow, y + shelf_h)
+
+    best = None
+    widest = max(w for (_, _, w, h) in items)
+    step = max(1, widest // 4)
+    candidates = set(range(max(widest, 1), max_size + 1, step))
+    candidates.add(max_size)
+    for tw in sorted(candidates):
+        placements, (ow, oh) = layout(tw)
+        if ow > max_size or oh > max_size:
+            continue
+        area = ow * oh
+        if best is None or area < best[0]:
+            best = (area, placements, (ow, oh))
+    if best is None:
+        raise SystemExit(f"does not fit in {max_size}x{max_size}")
+    return best[1], best[2]
+
+
+def pack_grid(rects, max_size):
+    """Uniform grid: FNF atlases are typically N near-identical sprites, where
+    a grid is optimal and shelves leave huge ragged edges."""
+    items = sorted(rects.keys(), key=lambda r: -(r[2] * r[3]))
+    cell_w = max(w for (_, _, w, h) in items) + 2
+    cell_h = max(h for (_, _, w, h) in items) + 2
+    cols = max(1, max_size // cell_w)
+    rows = (len(items) + cols - 1) // cols
+
+    placements = {}
+    for i, key in enumerate(items):
+        placements[key] = ((i % cols) * cell_w, (i // cols) * cell_h)
+
+    ow = min(cols, len(items)) * cell_w
+    oh = rows * cell_h
+    return placements, (ow, oh)
+
+
 def pack(rects, max_size):
-    """Try both orientations and keep whichever fits / wastes least area."""
+    """Try every strategy and keep whichever canvas wastes least area."""
     for (_, _, w, h) in rects:
         if w > max_size or h > max_size:
             raise SystemExit(f"frame {w}x{h} exceeds max size {max_size}")
 
     best = None
-    for fn in (pack_rows, pack_columns):
+    for fn in (pack_shelves, pack_grid, pack_rows, pack_columns):
         try:
-            placements, (ow, oh) = fn(rects, max_size)
+            placements, _ = fn(rects, max_size)
         except Exception:
             continue
-        if ow > max_size or oh > max_size:
+        # Trust the placements, not the packer's bookkeeping: the canvas must
+        # contain every rect or the resulting atlas is corrupt.
+        ow = max((x + w for (rx, ry, w, h), (x, y) in placements.items()), default=0)
+        oh = max((y + h for (rx, ry, w, h), (x, y) in placements.items()), default=0)
+        if ow > max_size or oh > max_size or ow == 0 or oh == 0:
             continue
         area = ow * oh
         if best is None or area < best[0]:
@@ -140,10 +201,20 @@ def main():
         sys.exit(f"atlas image not found: {img_path}")
 
     frames, rects = collect(atlas)
+    src_img = Image.open(img_path).convert("RGBA")
+
+    # The canvas size must come from the actual PNG, never from the XML: the
+    # two can disagree, and packing against a stale assumption produces an
+    # atlas whose frame coordinates fall outside the image.
+    W, H = src_img.width, src_img.height
+    for (rx, ry, w, h) in rects:
+        if rx < 0 or ry < 0 or rx + w > W or ry + h > H:
+            sys.exit(f"frame {w}x{h} at ({rx},{ry}) lies outside the PNG "
+                     f"canvas {W}x{H} - refusing to repack a broken atlas")
+
     placements, (ow, oh) = pack(rects, args.max_size)
 
-    src_img = Image.open(img_path).convert("RGBA")
-    before = src_img.width * src_img.height * 4
+    before = W * H * 4
     after = ow * oh * 4
 
     print(f"{os.path.basename(src)}")
@@ -169,12 +240,10 @@ def main():
 
     out_png = os.path.join(out_dir, img_name)
     out_xml = os.path.join(out_dir, os.path.basename(src))
-    bak_png = out_png + ".orig"
-    bak_xml = out_xml + ".orig"
-    if not os.path.exists(bak_png):
-        os.replace(out_png, bak_png)
-        os.replace(out_xml, bak_xml)
-
+    # The ORIGINAL is whatever is in the working tree / git. No *.orig backups:
+    # a "back up once" scheme silently freezes an already-repacked file as the
+    # new baseline, so a second run repacks a repacked atlas and its
+    # coordinates drift outside the real canvas.
     dst_img.save(out_png, optimize=True)
 
     for st, key in frames:
@@ -182,6 +251,14 @@ def main():
         st.set("x", str(nx))
         st.set("y", str(ny))
     tree.write(out_xml, encoding="utf-8", xml_declaration=True)
+
+    # Self-check: every frame must now land inside the canvas we just wrote.
+    for st in frames:
+        x, y = int(st[0].get("x")), int(st[0].get("y"))
+        w, h = int(st[0].get("width")), int(st[0].get("height"))
+        if x + w > ow or y + h > oh:
+            sys.exit(f"BUG: frame {st[0].get('name')} outside packed canvas")
+
     print(f"  written:     {out_png}")
     print(f"  written:     {out_xml}")
 

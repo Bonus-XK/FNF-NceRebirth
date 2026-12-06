@@ -2,15 +2,15 @@
 <TextureAtlas imagePath="titleEnter.png">
 	
 	
-	<SubTexture name="ENTER PRESSED0000" x="1495" y="1536" width="1477" height="79" />
-	<SubTexture name="ENTER PRESSED0001" x="1495" y="1615" width="1477" height="79" />
-	<SubTexture name="ENTER PRESSED0002" x="1495" y="1536" width="1477" height="79" />
-	<SubTexture name="ENTER PRESSED0003" x="1495" y="1615" width="1477" height="79" />
-	<SubTexture name="ENTER PRESSED0004" x="1495" y="1536" width="1477" height="79" />
-	<SubTexture name="ENTER PRESSED0005" x="1495" y="1615" width="1477" height="79" />
-	<SubTexture name="ENTER PRESSED0006" x="1495" y="1615" width="1477" height="79" />
-	<SubTexture name="ENTER PRESSED0007" x="1495" y="1536" width="1477" height="79" />
-	<SubTexture name="ENTER PRESSED0008" x="1495" y="1615" width="1477" height="79" />
+	<SubTexture name="ENTER PRESSED0000" x="0" y="4032" width="1477" height="79" />
+	<SubTexture name="ENTER PRESSED0001" x="0" y="4111" width="1477" height="79" />
+	<SubTexture name="ENTER PRESSED0002" x="0" y="4032" width="1477" height="79" />
+	<SubTexture name="ENTER PRESSED0003" x="0" y="4111" width="1477" height="79" />
+	<SubTexture name="ENTER PRESSED0004" x="0" y="4032" width="1477" height="79" />
+	<SubTexture name="ENTER PRESSED0005" x="0" y="4111" width="1477" height="79" />
+	<SubTexture name="ENTER PRESSED0006" x="0" y="4111" width="1477" height="79" />
+	<SubTexture name="ENTER PRESSED0007" x="0" y="4032" width="1477" height="79" />
+	<SubTexture name="ENTER PRESSED0008" x="0" y="4111" width="1477" height="79" />
 	<SubTexture name="Press Enter to Begin0000" x="0" y="0" width="1495" height="96" />
 	<SubTexture name="Press Enter to Begin0001" x="0" y="96" width="1495" height="96" />
 	<SubTexture name="Press Enter to Begin0002" x="0" y="192" width="1495" height="96" />
@@ -39,21 +39,21 @@
 	<SubTexture name="Press Enter to Begin0025" x="0" y="1920" width="1495" height="96" />
 	<SubTexture name="Press Enter to Begin0026" x="0" y="2304" width="1495" height="96" />
 	<SubTexture name="Press Enter to Begin0027" x="0" y="2400" width="1495" height="96" />
-	<SubTexture name="Press Enter to Begin0028" x="1495" y="0" width="1495" height="96" />
-	<SubTexture name="Press Enter to Begin0029" x="1495" y="96" width="1495" height="96" />
-	<SubTexture name="Press Enter to Begin0030" x="1495" y="192" width="1495" height="96" />
-	<SubTexture name="Press Enter to Begin0031" x="1495" y="288" width="1495" height="96" />
-	<SubTexture name="Press Enter to Begin0032" x="1495" y="384" width="1495" height="96" />
-	<SubTexture name="Press Enter to Begin0033" x="1495" y="480" width="1495" height="96" />
-	<SubTexture name="Press Enter to Begin0034" x="1495" y="576" width="1495" height="96" />
-	<SubTexture name="Press Enter to Begin0035" x="1495" y="672" width="1495" height="96" />
-	<SubTexture name="Press Enter to Begin0036" x="1495" y="768" width="1495" height="96" />
-	<SubTexture name="Press Enter to Begin0037" x="1495" y="864" width="1495" height="96" />
-	<SubTexture name="Press Enter to Begin0038" x="1495" y="960" width="1495" height="96" />
-	<SubTexture name="Press Enter to Begin0039" x="1495" y="1056" width="1495" height="96" />
-	<SubTexture name="Press Enter to Begin0040" x="1495" y="1152" width="1495" height="96" />
-	<SubTexture name="Press Enter to Begin0041" x="1495" y="1248" width="1495" height="96" />
-	<SubTexture name="Press Enter to Begin0042" x="1495" y="1344" width="1495" height="96" />
-	<SubTexture name="Press Enter to Begin0043" x="1495" y="1440" width="1495" height="96" />
+	<SubTexture name="Press Enter to Begin0028" x="0" y="2496" width="1495" height="96" />
+	<SubTexture name="Press Enter to Begin0029" x="0" y="2592" width="1495" height="96" />
+	<SubTexture name="Press Enter to Begin0030" x="0" y="2688" width="1495" height="96" />
+	<SubTexture name="Press Enter to Begin0031" x="0" y="2784" width="1495" height="96" />
+	<SubTexture name="Press Enter to Begin0032" x="0" y="2880" width="1495" height="96" />
+	<SubTexture name="Press Enter to Begin0033" x="0" y="2976" width="1495" height="96" />
+	<SubTexture name="Press Enter to Begin0034" x="0" y="3072" width="1495" height="96" />
+	<SubTexture name="Press Enter to Begin0035" x="0" y="3168" width="1495" height="96" />
+	<SubTexture name="Press Enter to Begin0036" x="0" y="3264" width="1495" height="96" />
+	<SubTexture name="Press Enter to Begin0037" x="0" y="3360" width="1495" height="96" />
+	<SubTexture name="Press Enter to Begin0038" x="0" y="3456" width="1495" height="96" />
+	<SubTexture name="Press Enter to Begin0039" x="0" y="3552" width="1495" height="96" />
+	<SubTexture name="Press Enter to Begin0040" x="0" y="3648" width="1495" height="96" />
+	<SubTexture name="Press Enter to Begin0041" x="0" y="3744" width="1495" height="96" />
+	<SubTexture name="Press Enter to Begin0042" x="0" y="3840" width="1495" height="96" />
+	<SubTexture name="Press Enter to Begin0043" x="0" y="3936" width="1495" height="96" />
 	<SubTexture name="Press Enter to Begin0044" x="0" y="0" width="1495" height="96" />
 </TextureAtlas>

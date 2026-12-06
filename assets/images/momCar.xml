@@ -2,68 +2,68 @@
 <TextureAtlas imagePath="momCar.png">
 	
 	
-	<SubTexture name="MOM DOWN POSE0000" x="3766" y="1719" width="452" height="594" frameX="-1" frameY="-19" frameWidth="459" frameHeight="613" />
-	<SubTexture name="MOM DOWN POSE0001" x="4218" y="0" width="444" height="586" frameX="-3" frameY="-27" frameWidth="459" frameHeight="613" />
-	<SubTexture name="MOM DOWN POSE0002" x="4218" y="1193" width="441" height="613" frameX="-18" frameY="0" frameWidth="459" frameHeight="613" />
-	<SubTexture name="MOM DOWN POSE0003" x="4218" y="586" width="442" height="607" frameX="-7" frameY="-6" frameWidth="459" frameHeight="613" />
-	<SubTexture name="MOM DOWN POSE0004" x="3766" y="3151" width="451" height="613" frameX="0" frameY="0" frameWidth="459" frameHeight="613" />
-	<SubTexture name="MOM DOWN POSE0005" x="4218" y="1806" width="438" height="607" frameX="-7" frameY="-6" frameWidth="459" frameHeight="613" />
-	<SubTexture name="MOM DOWN POSE0006" x="4218" y="1193" width="441" height="613" frameX="-18" frameY="0" frameWidth="459" frameHeight="613" />
-	<SubTexture name="MOM DOWN POSE0007" x="4218" y="586" width="442" height="607" frameX="-7" frameY="-6" frameWidth="459" frameHeight="613" />
-	<SubTexture name="MOM DOWN POSE0008" x="3766" y="3151" width="451" height="613" frameX="0" frameY="0" frameWidth="459" frameHeight="613" />
-	<SubTexture name="MOM DOWN POSE0009" x="4218" y="1806" width="438" height="607" frameX="-7" frameY="-6" frameWidth="459" frameHeight="613" />
-	<SubTexture name="MOM DOWN POSE0010" x="4218" y="1193" width="441" height="613" frameX="-18" frameY="0" frameWidth="459" frameHeight="613" />
-	<SubTexture name="MOM DOWN POSE0011" x="4218" y="586" width="442" height="607" frameX="-7" frameY="-6" frameWidth="459" frameHeight="613" />
-	<SubTexture name="MOM DOWN POSE0012" x="3766" y="3151" width="451" height="613" frameX="0" frameY="0" frameWidth="459" frameHeight="613" />
-	<SubTexture name="MOM DOWN POSE0013" x="4218" y="1806" width="438" height="607" frameX="-7" frameY="-6" frameWidth="459" frameHeight="613" />
-	<SubTexture name="MOM DOWN POSE0014" x="4218" y="1193" width="441" height="613" frameX="-18" frameY="0" frameWidth="459" frameHeight="613" />
-	<SubTexture name="Mom Idle0000" x="2374" y="2473" width="467" height="811" frameX="0" frameY="-2" frameWidth="479" frameHeight="814" />
-	<SubTexture name="Mom Idle0001" x="1330" y="3219" width="478" height="810" frameX="0" frameY="-3" frameWidth="479" frameHeight="814" />
-	<SubTexture name="Mom Idle0002" x="2374" y="3284" width="467" height="797" frameX="0" frameY="-17" frameWidth="479" frameHeight="814" />
-	<SubTexture name="Mom Idle0003" x="1896" y="0" width="478" height="792" frameX="0" frameY="-22" frameWidth="479" frameHeight="814" />
-	<SubTexture name="Mom Idle0004" x="2845" y="0" width="461" height="805" frameX="-4" frameY="-9" frameWidth="479" frameHeight="814" />
-	<SubTexture name="Mom Idle0005" x="1896" y="1604" width="472" height="801" frameX="-4" frameY="-13" frameWidth="479" frameHeight="814" />
-	<SubTexture name="Mom Idle0006" x="3306" y="0" width="460" height="807" frameX="-4" frameY="-7" frameWidth="479" frameHeight="814" />
-	<SubTexture name="Mom Idle0007" x="2374" y="811" width="471" height="804" frameX="-4" frameY="-10" frameWidth="479" frameHeight="814" />
-	<SubTexture name="Mom Idle0008" x="2845" y="2476" width="460" height="813" frameX="-4" frameY="-1" frameWidth="479" frameHeight="814" />
-	<SubTexture name="Mom Idle0009" x="2374" y="0" width="471" height="811" frameX="-4" frameY="-3" frameWidth="479" frameHeight="814" />
-	<SubTexture name="Mom Idle0010" x="1896" y="2405" width="471" height="814" frameX="-4" frameY="0" frameWidth="479" frameHeight="814" />
-	<SubTexture name="Mom Idle0011" x="1896" y="792" width="475" height="812" frameX="-4" frameY="-2" frameWidth="479" frameHeight="814" />
-	<SubTexture name="Mom Idle0012" x="2845" y="1662" width="460" height="814" frameX="-4" frameY="0" frameWidth="479" frameHeight="814" />
-	<SubTexture name="Mom Idle0013" x="1896" y="3219" width="471" height="812" frameX="-4" frameY="-2" frameWidth="479" frameHeight="814" />
-	<SubTexture name="Mom Left Pose0000" x="1330" y="806" width="564" height="803" frameX="-1" frameY="-7" frameWidth="570" frameHeight="810" />
-	<SubTexture name="Mom Left Pose0001" x="1330" y="1609" width="561" height="800" frameX="-4" frameY="-10" frameWidth="570" frameHeight="810" />
-	<SubTexture name="Mom Left Pose0002" x="1330" y="2409" width="558" height="810" frameX="-12" frameY="0" frameWidth="570" frameHeight="810" />
-	<SubTexture name="Mom Left Pose0003" x="672" y="3047" width="568" height="806" frameX="-2" frameY="-4" frameWidth="570" frameHeight="810" />
-	<SubTexture name="Mom Left Pose0004" x="672" y="2237" width="570" height="810" />
-	<SubTexture name="Mom Left Pose0005" x="1330" y="0" width="566" height="806" frameX="-4" frameY="-4" frameWidth="570" frameHeight="810" />
-	<SubTexture name="Mom Left Pose0006" x="1330" y="2409" width="558" height="810" frameX="-12" frameY="0" frameWidth="570" frameHeight="810" />
-	<SubTexture name="Mom Left Pose0007" x="672" y="3047" width="568" height="806" frameX="-2" frameY="-4" frameWidth="570" frameHeight="810" />
-	<SubTexture name="Mom Left Pose0008" x="672" y="2237" width="570" height="810" />
-	<SubTexture name="Mom Left Pose0009" x="1330" y="0" width="566" height="806" frameX="-4" frameY="-4" frameWidth="570" frameHeight="810" />
-	<SubTexture name="Mom Pose Left0000" x="0" y="762" width="662" height="762" frameX="0" frameY="0" frameWidth="672" frameHeight="762" />
-	<SubTexture name="Mom Pose Left0001" x="0" y="0" width="672" height="762" />
-	<SubTexture name="Mom Pose Left0002" x="672" y="1492" width="648" height="745" frameX="0" frameY="-17" frameWidth="672" frameHeight="762" />
-	<SubTexture name="Mom Pose Left0003" x="672" y="0" width="658" height="743" frameX="0" frameY="-19" frameWidth="672" frameHeight="762" />
-	<SubTexture name="Mom Pose Left0004" x="0" y="2271" width="658" height="749" frameX="0" frameY="-13" frameWidth="672" frameHeight="762" />
-	<SubTexture name="Mom Pose Left0005" x="0" y="1524" width="662" height="747" frameX="0" frameY="-15" frameWidth="672" frameHeight="762" />
-	<SubTexture name="Mom Pose Left0006" x="672" y="743" width="648" height="749" frameX="0" frameY="-13" frameWidth="672" frameHeight="762" />
-	<SubTexture name="Mom Pose Left0007" x="0" y="3020" width="658" height="747" frameX="0" frameY="-15" frameWidth="672" frameHeight="762" />
-	<SubTexture name="Mom Pose Left0008" x="0" y="2271" width="658" height="749" frameX="0" frameY="-13" frameWidth="672" frameHeight="762" />
-	<SubTexture name="Mom Pose Left0009" x="0" y="1524" width="662" height="747" frameX="0" frameY="-15" frameWidth="672" frameHeight="762" />
-	<SubTexture name="Mom Up Pose0000" x="3306" y="2524" width="455" height="840" frameX="0" frameY="-14" frameWidth="473" frameHeight="861" />
-	<SubTexture name="Mom Up Pose0001" x="3766" y="2313" width="451" height="838" frameX="-10" frameY="-16" frameWidth="473" frameHeight="861" />
-	<SubTexture name="Mom Up Pose0002" x="3306" y="807" width="455" height="860" frameX="-6" frameY="-1" frameWidth="473" frameHeight="861" />
-	<SubTexture name="Mom Up Pose0003" x="3766" y="0" width="452" height="861" frameX="-16" frameY="0" frameWidth="473" frameHeight="861" />
-	<SubTexture name="Mom Up Pose0004" x="2845" y="805" width="460" height="857" frameX="-10" frameY="-4" frameWidth="473" frameHeight="861" />
-	<SubTexture name="Mom Up Pose0005" x="2374" y="1615" width="467" height="858" frameX="-6" frameY="-3" frameWidth="473" frameHeight="861" />
-	<SubTexture name="Mom Up Pose0006" x="3306" y="1667" width="455" height="857" frameX="-6" frameY="-4" frameWidth="473" frameHeight="861" />
-	<SubTexture name="Mom Up Pose0007" x="3766" y="861" width="452" height="858" frameX="-16" frameY="-3" frameWidth="473" frameHeight="861" />
-	<SubTexture name="Mom Up Pose0008" x="2845" y="805" width="460" height="857" frameX="-10" frameY="-4" frameWidth="473" frameHeight="861" />
-	<SubTexture name="Mom Up Pose0009" x="2374" y="1615" width="467" height="858" frameX="-6" frameY="-3" frameWidth="473" frameHeight="861" />
-	<SubTexture name="Mom Up Pose0010" x="3306" y="1667" width="455" height="857" frameX="-6" frameY="-4" frameWidth="473" frameHeight="861" />
-	<SubTexture name="Mom Up Pose0011" x="3766" y="861" width="452" height="858" frameX="-16" frameY="-3" frameWidth="473" frameHeight="861" />
-	<SubTexture name="Mom Up Pose0012" x="2845" y="805" width="460" height="857" frameX="-10" frameY="-4" frameWidth="473" frameHeight="861" />
-	<SubTexture name="Mom Up Pose0013" x="2374" y="1615" width="467" height="858" frameX="-6" frameY="-3" frameWidth="473" frameHeight="861" />
-	<SubTexture name="Mom Up Pose0014" x="3306" y="1667" width="455" height="857" frameX="-6" frameY="-4" frameWidth="473" frameHeight="861" />
+	<SubTexture name="MOM DOWN POSE0000" x="4398" y="2476" width="452" height="594" frameX="-1" frameY="-19" frameWidth="459" frameHeight="613" />
+	<SubTexture name="MOM DOWN POSE0001" x="4850" y="2476" width="444" height="586" frameX="-3" frameY="-27" frameWidth="459" frameHeight="613" />
+	<SubTexture name="MOM DOWN POSE0002" x="3077" y="2476" width="441" height="613" frameX="-18" frameY="0" frameWidth="459" frameHeight="613" />
+	<SubTexture name="MOM DOWN POSE0003" x="3518" y="2476" width="442" height="607" frameX="-7" frameY="-6" frameWidth="459" frameHeight="613" />
+	<SubTexture name="MOM DOWN POSE0004" x="2626" y="2476" width="451" height="613" frameX="0" frameY="0" frameWidth="459" frameHeight="613" />
+	<SubTexture name="MOM DOWN POSE0005" x="3960" y="2476" width="438" height="607" frameX="-7" frameY="-6" frameWidth="459" frameHeight="613" />
+	<SubTexture name="MOM DOWN POSE0006" x="3077" y="2476" width="441" height="613" frameX="-18" frameY="0" frameWidth="459" frameHeight="613" />
+	<SubTexture name="MOM DOWN POSE0007" x="3518" y="2476" width="442" height="607" frameX="-7" frameY="-6" frameWidth="459" frameHeight="613" />
+	<SubTexture name="MOM DOWN POSE0008" x="2626" y="2476" width="451" height="613" frameX="0" frameY="0" frameWidth="459" frameHeight="613" />
+	<SubTexture name="MOM DOWN POSE0009" x="3960" y="2476" width="438" height="607" frameX="-7" frameY="-6" frameWidth="459" frameHeight="613" />
+	<SubTexture name="MOM DOWN POSE0010" x="3077" y="2476" width="441" height="613" frameX="-18" frameY="0" frameWidth="459" frameHeight="613" />
+	<SubTexture name="MOM DOWN POSE0011" x="3518" y="2476" width="442" height="607" frameX="-7" frameY="-6" frameWidth="459" frameHeight="613" />
+	<SubTexture name="MOM DOWN POSE0012" x="2626" y="2476" width="451" height="613" frameX="0" frameY="0" frameWidth="459" frameHeight="613" />
+	<SubTexture name="MOM DOWN POSE0013" x="3960" y="2476" width="438" height="607" frameX="-7" frameY="-6" frameWidth="459" frameHeight="613" />
+	<SubTexture name="MOM DOWN POSE0014" x="3077" y="2476" width="441" height="613" frameX="-18" frameY="0" frameWidth="459" frameHeight="613" />
+	<SubTexture name="Mom Idle0000" x="942" y="861" width="467" height="811" frameX="0" frameY="-2" frameWidth="479" frameHeight="814" />
+	<SubTexture name="Mom Idle0001" x="2537" y="861" width="478" height="810" frameX="0" frameY="-3" frameWidth="479" frameHeight="814" />
+	<SubTexture name="Mom Idle0002" x="1597" y="1673" width="467" height="797" frameX="0" frameY="-17" frameWidth="479" frameHeight="814" />
+	<SubTexture name="Mom Idle0003" x="2064" y="1673" width="478" height="792" frameX="0" frameY="-22" frameWidth="479" frameHeight="814" />
+	<SubTexture name="Mom Idle0004" x="4609" y="861" width="461" height="805" frameX="-4" frameY="-9" frameWidth="479" frameHeight="814" />
+	<SubTexture name="Mom Idle0005" x="564" y="1673" width="472" height="801" frameX="-4" frameY="-13" frameWidth="479" frameHeight="814" />
+	<SubTexture name="Mom Idle0006" x="3015" y="861" width="460" height="807" frameX="-4" frameY="-7" frameWidth="479" frameHeight="814" />
+	<SubTexture name="Mom Idle0007" x="5070" y="861" width="471" height="804" frameX="-4" frameY="-10" frameWidth="479" frameHeight="814" />
+	<SubTexture name="Mom Idle0008" x="4578" y="0" width="460" height="813" frameX="-4" frameY="-1" frameWidth="479" frameHeight="814" />
+	<SubTexture name="Mom Idle0009" x="471" y="861" width="471" height="811" frameX="-4" frameY="-3" frameWidth="479" frameHeight="814" />
+	<SubTexture name="Mom Idle0010" x="3647" y="0" width="471" height="814" frameX="-4" frameY="0" frameWidth="479" frameHeight="814" />
+	<SubTexture name="Mom Idle0011" x="5038" y="0" width="475" height="812" frameX="-4" frameY="-2" frameWidth="479" frameHeight="814" />
+	<SubTexture name="Mom Idle0012" x="4118" y="0" width="460" height="814" frameX="-4" frameY="0" frameWidth="479" frameHeight="814" />
+	<SubTexture name="Mom Idle0013" x="0" y="861" width="471" height="812" frameX="-4" frameY="-2" frameWidth="479" frameHeight="814" />
+	<SubTexture name="Mom Left Pose0000" x="0" y="1673" width="564" height="803" frameX="-1" frameY="-7" frameWidth="570" frameHeight="810" />
+	<SubTexture name="Mom Left Pose0001" x="1036" y="1673" width="561" height="800" frameX="-4" frameY="-10" frameWidth="570" frameHeight="810" />
+	<SubTexture name="Mom Left Pose0002" x="1979" y="861" width="558" height="810" frameX="-12" frameY="0" frameWidth="570" frameHeight="810" />
+	<SubTexture name="Mom Left Pose0003" x="3475" y="861" width="568" height="806" frameX="-2" frameY="-4" frameWidth="570" frameHeight="810" />
+	<SubTexture name="Mom Left Pose0004" x="1409" y="861" width="570" height="810" />
+	<SubTexture name="Mom Left Pose0005" x="4043" y="861" width="566" height="806" frameX="-4" frameY="-4" frameWidth="570" frameHeight="810" />
+	<SubTexture name="Mom Left Pose0006" x="1979" y="861" width="558" height="810" frameX="-12" frameY="0" frameWidth="570" frameHeight="810" />
+	<SubTexture name="Mom Left Pose0007" x="3475" y="861" width="568" height="806" frameX="-2" frameY="-4" frameWidth="570" frameHeight="810" />
+	<SubTexture name="Mom Left Pose0008" x="1409" y="861" width="570" height="810" />
+	<SubTexture name="Mom Left Pose0009" x="4043" y="861" width="566" height="806" frameX="-4" frameY="-4" frameWidth="570" frameHeight="810" />
+	<SubTexture name="Mom Pose Left0000" x="3214" y="1673" width="662" height="762" frameX="0" frameY="0" frameWidth="672" frameHeight="762" />
+	<SubTexture name="Mom Pose Left0001" x="2542" y="1673" width="672" height="762" />
+	<SubTexture name="Mom Pose Left0002" x="1320" y="2476" width="648" height="745" frameX="0" frameY="-17" frameWidth="672" frameHeight="762" />
+	<SubTexture name="Mom Pose Left0003" x="1968" y="2476" width="658" height="743" frameX="0" frameY="-19" frameWidth="672" frameHeight="762" />
+	<SubTexture name="Mom Pose Left0004" x="3876" y="1673" width="658" height="749" frameX="0" frameY="-13" frameWidth="672" frameHeight="762" />
+	<SubTexture name="Mom Pose Left0005" x="0" y="2476" width="662" height="747" frameX="0" frameY="-15" frameWidth="672" frameHeight="762" />
+	<SubTexture name="Mom Pose Left0006" x="4534" y="1673" width="648" height="749" frameX="0" frameY="-13" frameWidth="672" frameHeight="762" />
+	<SubTexture name="Mom Pose Left0007" x="662" y="2476" width="658" height="747" frameX="0" frameY="-15" frameWidth="672" frameHeight="762" />
+	<SubTexture name="Mom Pose Left0008" x="3876" y="1673" width="658" height="749" frameX="0" frameY="-13" frameWidth="672" frameHeight="762" />
+	<SubTexture name="Mom Pose Left0009" x="0" y="2476" width="662" height="747" frameX="0" frameY="-15" frameWidth="672" frameHeight="762" />
+	<SubTexture name="Mom Up Pose0000" x="2741" y="0" width="455" height="840" frameX="0" frameY="-14" frameWidth="473" frameHeight="861" />
+	<SubTexture name="Mom Up Pose0001" x="3196" y="0" width="451" height="838" frameX="-10" frameY="-16" frameWidth="473" frameHeight="861" />
+	<SubTexture name="Mom Up Pose0002" x="452" y="0" width="455" height="860" frameX="-6" frameY="-1" frameWidth="473" frameHeight="861" />
+	<SubTexture name="Mom Up Pose0003" x="0" y="0" width="452" height="861" frameX="-16" frameY="0" frameWidth="473" frameHeight="861" />
+	<SubTexture name="Mom Up Pose0004" x="1826" y="0" width="460" height="857" frameX="-10" frameY="-4" frameWidth="473" frameHeight="861" />
+	<SubTexture name="Mom Up Pose0005" x="907" y="0" width="467" height="858" frameX="-6" frameY="-3" frameWidth="473" frameHeight="861" />
+	<SubTexture name="Mom Up Pose0006" x="2286" y="0" width="455" height="857" frameX="-6" frameY="-4" frameWidth="473" frameHeight="861" />
+	<SubTexture name="Mom Up Pose0007" x="1374" y="0" width="452" height="858" frameX="-16" frameY="-3" frameWidth="473" frameHeight="861" />
+	<SubTexture name="Mom Up Pose0008" x="1826" y="0" width="460" height="857" frameX="-10" frameY="-4" frameWidth="473" frameHeight="861" />
+	<SubTexture name="Mom Up Pose0009" x="907" y="0" width="467" height="858" frameX="-6" frameY="-3" frameWidth="473" frameHeight="861" />
+	<SubTexture name="Mom Up Pose0010" x="2286" y="0" width="455" height="857" frameX="-6" frameY="-4" frameWidth="473" frameHeight="861" />
+	<SubTexture name="Mom Up Pose0011" x="1374" y="0" width="452" height="858" frameX="-16" frameY="-3" frameWidth="473" frameHeight="861" />
+	<SubTexture name="Mom Up Pose0012" x="1826" y="0" width="460" height="857" frameX="-10" frameY="-4" frameWidth="473" frameHeight="861" />
+	<SubTexture name="Mom Up Pose0013" x="907" y="0" width="467" height="858" frameX="-6" frameY="-3" frameWidth="473" frameHeight="861" />
+	<SubTexture name="Mom Up Pose0014" x="2286" y="0" width="455" height="857" frameX="-6" frameY="-4" frameWidth="473" frameHeight="861" />
 </TextureAtlas>

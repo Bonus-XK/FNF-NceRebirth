@@ -3,6 +3,6 @@
 	
 	
 	<SubTexture name="BG tank w lighting instance 10000" x="0" y="0" width="319" height="328" />
-	<SubTexture name="BG tank w lighting instance 10001" x="319" y="0" width="318" height="325" frameX="-1" frameY="-3" frameWidth="319" frameHeight="328" />
-	<SubTexture name="BG tank w lighting instance 10002" x="637" y="0" width="318" height="325" frameX="-1" frameY="-3" frameWidth="319" frameHeight="328" />
+	<SubTexture name="BG tank w lighting instance 10001" x="0" y="328" width="318" height="325" frameX="-1" frameY="-3" frameWidth="319" frameHeight="328" />
+	<SubTexture name="BG tank w lighting instance 10002" x="0" y="653" width="318" height="325" frameX="-1" frameY="-3" frameWidth="319" frameHeight="328" />
 </TextureAtlas>
