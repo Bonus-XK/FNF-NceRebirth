@@ -19,3 +19,5 @@ Thumbs.db
 
 # 图集重打包的原始备份（tools/repack-atlas.py 生成，仅供本地回滚）
 *.orig
+
+.DS_Store
