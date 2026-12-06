@@ -91,6 +91,7 @@ class FpsCounter extends Sprite
 	var bg:Sprite;
 
 	var lastSide:Float = -1;
+	var lastBadgeH:Float = -1;
 	var baseX:Float;
 	var baseY:Float = 6;
 
@@ -183,17 +184,26 @@ class FpsCounter extends Sprite
 		numTxt.text = Std.string(currentFPS);
 		numTxt.textColor = fpsColor(currentFPS);
 
-		var lines:Array<String> = [
-			'MEM ' + formatMem(mem),
-			'PEAK ' + formatMem(peakMem),
+		var gcMem:Float = gcMemoryBytes();
+		// Compact single-line layout: everything on one thin strip so the
+		// overlay barely covers the game. GC is the Haxe heap (the number CNE
+		// shows as its "MEM"); OS is the real process RSS (task manager).
+		var memPart:String = gcMem >= 0
+			? 'GC ' + formatMem(gcMem) + ' | OS ' + formatMem(mem)
+			: 'MEM ' + formatMem(mem);
+		// Keep the strip short: version info was dropped from the HUD (it is
+		// still in GitVersion for logs/crash reports) because it made the bar
+		// span a third of the screen and defeated the "barely occludes" goal.
+		var extra:String = ' PEAK ' + formatMem(peakMem)
 			#if sys
-			'CPU ' + Math.round(cpuPct) + '%',
+			+ ' CPU ' + Math.round(cpuPct) + '%'
 			#end
-			'VER ' + GitVersion.SUMMARY
-		];
-		subTxt.text = lines.join('\n');
+			;
+		// single line, but keep subTxt multiline-capable in case a future build
+		// re-enables the tall layout
+		subTxt.text = memPart + extra;
 
-		layoutBadge(lines.length);
+		layoutBadge(0);
 	}
 
 	/** Green when smooth, yellow when dipping, red when struggling. */
@@ -206,49 +216,68 @@ class FpsCounter extends Sprite
 
 	function layoutBadge(subLines:Int):Void
 	{
-		var side:Float = Math.round(subLines <= 0 ? BG_SIDE : (subLines <= 2 ? BG_SIDE_2 : BG_SIDE_MAX));
-		redrawBadge(side);
+		// Horizontal strip: big FPS number on the left, stats on one line to
+		// its right. Height is driven by the FPS font, not by line count, so
+		// the overlay stays a thin bar instead of a big occluding square.
+		var padX:Float = 6;
+		var gap:Float = 8;
+		var badgeH:Float = Math.round(Math.max(numTxt.textHeight, subTxt.textHeight) + 6);
+		var badgeW:Float = Math.round(padX * 2 + numTxt.width + gap + subTxt.width);
+		redrawBadge(badgeW, badgeH);
 
-		// centre the number + stat block vertically inside the badge
-		var numH:Float = numTxt.textHeight;
-		var lineH:Float = 13;
-		var blockH:Float = numH + (subLines > 0 ? 2 + subLines * lineH : 0);
-		var top:Float = (side - blockH) * 0.5;
-		if (top < 4) top = 4;
+		// vertically centre both fields
+		var numY:Float = (badgeH - numTxt.textHeight) * 0.5;
+		if (numY < 0) numY = 0;
+		if (numTxt.x != padX) numTxt.x = padX;
+		if (numTxt.y != numY) numTxt.y = numY;
 
-		var wantX:Float = Math.round((side - numTxt.width) * 0.5);
-		if (wantX < 0) wantX = 0;
-		if (numTxt.x != wantX) numTxt.x = wantX;
-		if (numTxt.y != top) numTxt.y = top;
-
-		if (subLines > 0)
-		{
-			var subX:Float = Math.round((side - subTxt.width) * 0.5);
-			var subY:Float = top + numH + 2;
-			if (subTxt.x != subX) subTxt.x = subX;
-			if (subTxt.y != subY) subTxt.y = subY;
-		}
+		var subX:Float = Math.round(padX + numTxt.width + gap);
+		var subY:Float = (badgeH - subTxt.textHeight) * 0.5;
+		if (subY < 0) subY = 0;
+		if (subTxt.x != subX) subTxt.x = subX;
+		if (subTxt.y != subY) subTxt.y = subY;
 	}
 
-	/** Badge bitmap is only redrawn when the tier changes. */
-	function redrawBadge(side:Float):Void
+	/** Badge bitmap is only redrawn when its size changes. */
+	function redrawBadge(w:Float, h:Float):Void
 	{
-		var s:Float = Math.round(side);
-		if (s == lastSide)
+		var rw:Float = Math.round(w);
+		var rh:Float = Math.round(h);
+		if (rw == lastSide && rh == lastBadgeH)
 			return;
-		lastSide = s;
+		lastSide = rw;
+		lastBadgeH = rh;
 
 		bg.graphics.clear();
 		bg.graphics.beginFill(BG_RGB, BG_ALPHA);
-		bg.graphics.drawRoundRect(0, 0, s, s, BG_CORNER, BG_CORNER);
+		bg.graphics.drawRoundRect(0, 0, rw, rh, BG_CORNER, BG_CORNER);
 		bg.graphics.lineStyle(1, BG_LINE_RGB, BG_LINE_A);
-		bg.graphics.drawRoundRect(0.5, 0.5, s - 1, s - 1, BG_CORNER, BG_CORNER);
+		bg.graphics.drawRoundRect(0.5, 0.5, rw - 1, rh - 1, BG_CORNER, BG_CORNER);
 		bg.graphics.endFill();
 	}
 
 	// ------------------------------------------------------------------
 	// system stats
 	// ------------------------------------------------------------------
+
+	/**
+	 * Haxe GC heap usage, i.e. only objects allocated through Haxe.
+	 * This is the SAME counter Codename Engine shows as its primary "MEM"
+	 * number (Gc.MEM_INFO_USAGE); it deliberately excludes textures, audio,
+	 * native DLLs and everything else the GC does not manage.
+	 * Shown next to the OS figure so the two are never confused again.
+	 */
+	static function gcMemoryBytes():Float
+	{
+		#if cpp
+		try
+		{
+			return cpp.vm.Gc.memInfo64(cpp.vm.Gc.MEM_INFO_USAGE);
+		}
+		catch (e:Dynamic) {}
+		#end
+		return -1;
+	}
 
 	/**
 	 * "Memory" as the OS sees it (resident set), so the number actually
