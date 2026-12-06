@@ -465,7 +465,7 @@ BOTPLAY 判定 Score 0 / Combo Breaks 0 / Accuracy 100% / Rank S。
 
 即**约 70 MB 是显卡驱动 DLL，完全不在游戏代码控制范围内**。
 Haxe/OpenFL/Lime/hxcpp 空载 105 MB RSS 是这套技术栈的下限；在此之上再加载一首歌的
-舞台与角色，175 MB 已是可持续的最低水平。**100 MB 以下对这个技术栈不可达**，
+舞台与角色，约 160 MB 已是可持续的最低水平。**100 MB 以下对这个技术栈不可达**，
 除非更换渲染后端（如自行实现 SDL3/Vulkan 路径并绕开 OpenGL 驱动）或改写成原生程序。
 
 ### 注意
